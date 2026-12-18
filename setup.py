@@ -51,7 +51,7 @@ def web():
 def project():
     json.dump({"name": "dunya-radyo", "version": "1.0.0", "private": True,
         "scripts": {"build:ms": "esbuild build-ms.js --bundle --format=iife --minify --outfile=www/ms.js"},
-        "dependencies": {"@capacitor/android": "^6.0.0", "@capacitor/core": "^6.0.0", "@capacitor/local-notifications": "^6.0.0", "@jofr/capacitor-media-session": "4.0.0"},
+        "dependencies": {"@capacitor/android": "^6.0.0", "@capacitor/core": "^6.0.0", "@capacitor/local-notifications": "^6.0.0", "@capacitor/app": "^6.0.0", "@jofr/capacitor-media-session": "4.0.0"},
         "devDependencies": {"@capacitor/cli": "^6.0.0", "esbuild": "^0.24.2"}}, open("package.json", "w"), indent=1)
     json.dump({"appId": "com.dunyaradyo.app", "appName": "Voxora", "webDir": "www",
         "server": {"androidScheme": "http", "cleartext": True}, "android": {"allowMixedContent": True}, "plugins": {"CapacitorHttp": {"enabled": True}}},
