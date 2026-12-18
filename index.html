@@ -2081,6 +2081,15 @@ chart("songs"); renderChips(); loadCountries(); renderView(); setTimeout(()=>{dr
     }
     return out.sort((a,b)=>a.geo-b.geo||a.name.localeCompare(b.name,"tr"));
   }
+  async function hget(url){
+    const H=plug("CapacitorHttp");
+    if(isNative()&&H&&H.get){
+      const o=await H.get({url,headers:{"User-Agent":"VLC/3.0.18 LibVLC/3.0.18","Accept":"*/*"},responseType:"text",readTimeout:45000,connectTimeout:20000});
+      const d=typeof o.data==="string"?o.data:JSON.stringify(o.data);
+      return {ok:o.status>=200&&o.status<300,status:o.status,text:async()=>d};
+    }
+    return fetch(url);
+  }
   async function fetchUser(l){
     if(l.type==="file") return l.channels;
     const urls=l.type==="xt"
@@ -2089,8 +2098,8 @@ chart("songs"); renderChips(); loadCountries(); renderView(); setTimeout(()=>{dr
     let why="";
     for(const url of urls){
       let r;
-      try{ r=await fetch(url); }
-      catch(e){ why="Tarayıcı bağlantıyı engelledi (güvenlik/CORS) ya da sunucuya ulaşılamadı."; if(location.protocol==="https:"&&/^http:/i.test(url)) why="Güvenli (https) sayfa, güvenli olmayan (http) sunucuya bağlanamaz."; break; }
+      try{ r=await hget(url); }
+      catch(e){ why=isNative()?("Uygulama sunucuya bağlanamadı: "+String(e&&e.message||e).slice(0,140)):"Tarayıcı bağlantıyı engelledi (güvenlik/CORS) ya da sunucuya ulaşılamadı."; if(!isNative()&&location.protocol==="https:"&&/^http:/i.test(url)) why="Güvenli (https) sayfa, güvenli olmayan (http) sunucuya bağlanamaz."; break; }
       if(!r.ok){ why="Sunucu "+r.status+" döndürdü"+(r.status===401||r.status===403?" (kullanıcı adı, şifre ya da abonelik kontrol edilmeli)":"")+"."; continue; }
       const t=await r.text();
       if(/#EXT-X-(STREAM-INF|TARGETDURATION)/.test(t)&&!/#EXTINF:-1/.test(t)) return [{name:l.name,logo:"",grp:"",url:l.url,geo:false}];
