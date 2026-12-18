@@ -542,6 +542,7 @@ body.playing .player::before{content:"";position:absolute;left:0;right:0;top:0;h
 [data-theme="sun"] .tv-sheet{background:rgba(255,255,255,.92);border-color:#f3e3cc}
 .tv-sh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px}.tv-sh b{font-size:15px}.tv-sh span{color:var(--mute);font-size:12px}
 .tv-list{flex:1;overflow:auto;padding:0 12px 24px;display:grid;gap:8px;align-content:start;-webkit-overflow-scrolling:touch}
+.tv-more{display:block;width:100%;padding:14px;margin:6px 0;border-radius:16px;border:1px dashed var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .tv-ch{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer;width:100%}
 [data-theme="sun"] .tv-ch{background:#fff;border-color:#f3e3cc}
 .tv-ch.on{border-color:#ff5a36;box-shadow:0 0 0 2px #ff5a3640}.tv-ch.bad{opacity:.45}
@@ -2079,7 +2080,7 @@ chart("songs"); renderChips(); loadCountries(); renderView(); setTimeout(()=>{dr
       if(l.startsWith("#EXTINF")){const n=(l.split(",").pop()||"").trim(); meta={n,lg:(l.match(/tvg-logo="([^"]*)"/)||[])[1]||"",g:(l.match(/group-title="([^"]*)"/)||[])[1]||""};}
       else if(meta&&/^https?:/i.test(l.trim())){const u=l.trim(); if(!seen.has(u)){seen.add(u); out.push({name:meta.n||"Kanal",logo:meta.lg,grp:meta.g,url:u,geo:/geo-?blocked/i.test(meta.n),kind:/\/movie\//i.test(u)?"film":/\/series\//i.test(u)?"dizi":"canli"});} meta=null;}
     }
-    return out.sort((a,b)=>a.geo-b.geo||a.name.localeCompare(b.name,"tr"));
+    return out.sort((a,b)=>(a.geo-b.geo)||(a.name<b.name?-1:a.name>b.name?1:0));
   }
   async function hget(url){
     const H=plug("CapacitorHttp");
@@ -2136,7 +2137,13 @@ chart("songs"); renderChips(); loadCountries(); renderView(); setTimeout(()=>{dr
     cur=-1; $("#tvCount").textContent=shown.length+" kanal";
     const el=$("#tvList");
     if(!shown.length){el.innerHTML='<div class="tv-empty">'+(mode.t==="f"?"Henüz favori yok. Kanal açıkken ☆ düğmesine bas.":"Kanal bulunamadı.")+'</div>';return;}
-    el.innerHTML=shown.map((c,i)=>`<button class="tv-ch${bad.has(c.url)?" bad":""}" data-i="${i}">${c.logo?`<img loading="lazy" src="${esc(c.logo)}" alt="" onerror="this.outerHTML='<span class=tv-ph>TV</span>'">`:'<span class="tv-ph">TV</span>'}<span><b>${esc(c.name)}</b><small>${c.geo?"Bölge kısıtlı olabilir":esc(c.grp||"")}${bad.has(c.url)?" · açılmadı":""}</small></span></button>`).join("");
+    const mk=(a,b)=>shown.slice(a,b).map((c,j)=>{const i=a+j; return `<button class="tv-ch${bad.has(c.url)?" bad":""}" data-i="${i}">${c.logo?`<img loading="lazy" src="${esc(c.logo)}" alt="" onerror="this.outerHTML='<span class=tv-ph>TV</span>'">`:'<span class="tv-ph">TV</span>'}<span><b>${esc(c.name)}</b><small>${c.geo?"Bölge kısıtlı olabilir":esc(c.grp||"")}${bad.has(c.url)?" · açılmadı":""}</small></span></button>`}).join("");
+    const PG=100; let upto=Math.min(PG,shown.length);
+    const more=()=>shown.length>upto?`<button type="button" class="tv-more" id="tvMore">Daha fazla göster (${shown.length-upto} kanal daha)</button>`:"";
+    el.innerHTML=mk(0,upto)+more();
+    const loadMore=()=>{ const mb=document.getElementById("tvMore"); if(!mb) return; const from=upto; upto=Math.min(upto+PG,shown.length); mb.remove(); el.insertAdjacentHTML("beforeend",mk(from,upto)+more()); watch(); };
+    let io=null; const watch=()=>{ const mb=document.getElementById("tvMore"); if(!mb) return; mb.onclick=loadMore; if(window.IntersectionObserver){ if(io) io.disconnect(); io=new IntersectionObserver(en=>{ if(en.some(x=>x.isIntersecting)) loadMore(); },{root:null,rootMargin:"400px"}); io.observe(mb); } };
+    watch();
   }
   function loadHls(){ if(window.Hls) return Promise.resolve(); if(hlsP) return hlsP;
     return hlsP=new Promise((ok,no)=>{const s=document.createElement("script"); s.src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"; s.onload=ok; s.onerror=()=>{hlsP=null;no();}; document.head.appendChild(s);}); }
