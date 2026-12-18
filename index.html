@@ -607,6 +607,19 @@ body.playing .player::before{content:"";position:absolute;left:0;right:0;top:0;h
 [data-theme="sun"] .tv-sheet{background:rgba(255,255,255,.92);border-color:#f3e3cc}
 .tv-sh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px}.tv-sh b{font-size:15px}.tv-sh span{color:var(--mute);font-size:12px}
 .tv-list{flex:1;overflow:auto;padding:0 12px 24px;display:grid;gap:8px;align-content:start;-webkit-overflow-scrolling:touch}
+
+.tv-vbox{position:relative;width:100%}.tv-vbox .tv-ch{position:absolute;left:0;right:0;height:64px;box-sizing:border-box;contain:layout paint}
+.tvfilt{display:flex;gap:8px;padding:0 12px 8px;flex:none}.tvfilt[hidden]{display:none}
+.tvfilt button{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.tvfilt button[hidden]{display:none}.tvfilt button i{font-style:normal;flex:none}.tvfilt button span{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tvfilt button em{font-style:normal;opacity:.6;flex:none}
+.tvfilt button.on{background:linear-gradient(135deg,#ff9a3c,#ff3d77);color:#fff;border-color:transparent}
+.tvpick{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}.tvpick[hidden]{display:none}
+.tvpick-b{width:100%;max-width:560px;max-height:82%;display:flex;flex-direction:column;background:var(--panel);color:var(--ink);border-radius:24px 24px 0 0;border:1px solid var(--line);padding:14px 14px 0;box-shadow:0 -12px 40px rgba(0,0,0,.4)}
+.tvpick-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.tvpick-h b{font-size:16px}.tvpick-h button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;cursor:pointer}
+.tvpick-b input{width:100%;padding:12px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;margin-bottom:8px}
+.tvpick-l{overflow:auto;display:grid;gap:6px;align-content:start;padding-bottom:22px;-webkit-overflow-scrolling:touch}
+.tvpick-l button{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.tvpick-l button small{color:var(--mute);font-weight:700}.tvpick-l button.on{border-color:#ff5a36;box-shadow:0 0 0 2px #ff5a3640}
 .tv-more{display:block;width:100%;padding:14px;margin:6px 0;border-radius:16px;border:1px dashed var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .tv-ch{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer;width:100%}
 [data-theme="sun"] .tv-ch{background:#fff;border-color:#f3e3cc}
@@ -2304,11 +2317,34 @@ chart("songs"); renderChips(); loadCountries(); renderView(); setTimeout(()=>{dr
   let myLists=load("dr-tvlists",[]); let hideBad=load("dr-tv-hidebad",false), hideGeo=load("dr-tv-hidegeo",false);
   const v=()=>$("#tvVideo");
   const msg=t=>{const m=$("#tvMsg"); m.textContent=t||""; m.classList.toggle("hide",!t);};
+
+  /* ---- v26: ülke / tür tespiti, kalıcı önbellek ---- */
+  const fold=t=>String(t||"").replace(/ı/g,"i").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  let CCSET=null,CCN=null,CCRE=null; const ALI={UK:"GB",TUR:"TR",USA:"US",DEU:"DE",GER:"DE",FRA:"FR",ITA:"IT",ESP:"ES",NLD:"NL",GBR:"GB",RUS:"RU"};
+  const PFXG=/^[\s\[\(|\-_*#•>]*([A-Za-z]{2,3})(?=[\s\]\)|:\-_.,]|$)/, PFXN=/^[\s\[\(|*#•>]*([A-Za-z]{2,3})(?:\s*[\]\)|:]|\s+[-–]\s)/;
+  function ccInit(){ if(CCN) return; CCN=new Map(); CCSET=new Set(); let en=null; try{en=new Intl.DisplayNames(["en"],{type:"region"});}catch(e){}
+    const A="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    for(const a of A) for(const b of A){ const c=a+b; if(/^(TV|SD|FM|AM|EU|UN|XX|ZZ|QO|AC|CP|DG|EA|IC|TA|XA|XB|CQ|DD|SU|YU|CS|ZR|TP|BU|NT|FX|YD|AN|SF)$/.test(c)) continue; let t="",e2=""; try{ t=names.of(c)||""; e2=en?(en.of(c)||""):""; }catch(x){ continue; } if((!t||t===c)&&(!e2||e2===c)) continue; CCSET.add(c); [t,e2].forEach(n=>{ if(n&&n!==c){ const f=fold(n); if(f.length>=4&&!CCN.has(f)) CCN.set(f,c); } }); }
+    [["turkiye","TR"],["turkey","TR"],["turkish","TR"],["usa","US"],["america","US"],["united states","US"],["england","GB"],["united kingdom","GB"],["britain","GB"],["scotland","GB"],["korea","KR"],["uae","AE"],["emirates","AE"],["czech","CZ"],["bosnia","BA"],["holland","NL"],["rusya","RU"],["almanya","DE"],["fransa","FR"],["ingiltere","GB"],["arabia","SA"],["kibris","CY"]].forEach(x=>CCN.set(x[0],x[1]));
+    const alt=[...CCN.keys()].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|");
+    CCRE=new RegExp("(?:^|[^a-z])("+alt+")(?![a-z])"); }
+  function detCC(c){ ccInit(); const g=c.grp||"", n=c.name||"";
+    for(const [t,re] of [[g,PFXG],[n,PFXN]]){ const m=t&&re.exec(t); if(m){ let k=m[1].toUpperCase(); k=ALI[k]||k; if(CCSET.has(k)) return k; } }
+    if(c.id){ const t=/\.([a-z]{2})(?:@|$)/i.exec(c.id); if(t){ let k=t[1].toUpperCase(); k=ALI[k]||k; if(CCSET.has(k)) return k; } }
+    const r=CCRE.exec(fold(g+" | "+n)); return r?(CCN.get(r[1])||"ZZ"):"ZZ"; }
+  const CATL={news:"Haber",sports:"Spor",music:"Müzik",movies:"Film",kids:"Çocuk",documentary:"Belgesel",religion:"Dini",entertainment:"Eğlence",other:"Diğer"};
+  const CATRE=[["kids",/\b(cocuk|kids?|child(ren)?|cartoon|toon|disney|nick(elodeon)?|junior|baby|anime|cbeebies|boomerang|minika)\b/],["news",/\b(haber|news|nachrichten|noticias|actualites?|information|cnn|bloomberg|euronews|al ?jazeera|tgrt)\b/],["sports",/\b(spor|sports?|futbol|football|soccer|bein|nba|nfl|ufc|wwe|golf|tennis|tenis|f1|formula|eurosport|espn|dazn|arena|super lig|basket(ball)?|motogp|racing|fight)\b/],["music",/\b(muzik|music|musik|mtv|kral|power ?(tv|turk)|hits?|clip|dance|radio|vevo|rap|rock|jazz|karaoke)\b/],["movies",/\b(film|filmler|movies?|cinema|sinema|kino|cine|yesilcam|vod|action|horror|thriller|drama|bollywood)\b/],["documentary",/\b(belgesel|documentary|docu|discovery|nat ?geo|national geographic|history|animal|nature|science|wild|planet)\b/],["religion",/\b(dini|islam(ic)?|quran|kuran|religio(us|n)?|church|christian|gospel|bible|diyanet|hidayet)\b/],["entertainment",/\b(eglence|entertainment|comedy|komedi|reality|show|lifestyle|yasam|magazin|kitchen|yemek|food|fashion|moda|dizi|series)\b/]];
+  function detCat(c){ const f=fold((c.grp||"")+" "+(c.name||"")); for(const [k,re] of CATRE) if(re.test(f)) return k; return "other"; }
+  async function enrich(ch,prog){ const n=ch.length,S=3000; for(let i=0;i<n;i+=S){ const e=Math.min(n,i+S); for(let j=i;j<e;j++){ const c=ch[j]; if(c.cc===undefined){ c.cc=detCC(c); c.cat=detCat(c); c.q=String(c.name||"").toLocaleLowerCase("tr"); } } if(n>S){ if(prog) prog(e/n); await new Promise(r=>setTimeout(r,0)); } } }
+  let idbP=null; const idb=()=>idbP||(idbP=new Promise((ok,no)=>{ try{ const r=indexedDB.open("vxl",1); r.onupgradeneeded=()=>r.result.createObjectStore("l"); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }catch(e){ no(e); } }));
+  async function idbGet(id){ try{ const d=await idb(); return await new Promise(ok=>{ const q=d.transaction("l").objectStore("l").get(id); q.onsuccess=()=>ok(q.result&&q.result.ch||null); q.onerror=()=>ok(null); }); }catch(e){ return null; } }
+  async function idbPut(id,ch){ try{ const d=await idb(); d.transaction("l","readwrite").objectStore("l").put({t:Date.now(),ch},id); }catch(e){} }
+  async function idbDel(id){ try{ const d=await idb(); d.transaction("l","readwrite").objectStore("l").delete(id); }catch(e){} }
   function parse(txt){
     const out=[],seen=new Set(); let meta=null;
     for(const l of txt.split(/\r?\n/)){
-      if(l.startsWith("#EXTINF")){const n=(l.split(",").pop()||"").trim(); meta={n,lg:(l.match(/tvg-logo="([^"]*)"/)||[])[1]||"",g:(l.match(/group-title="([^"]*)"/)||[])[1]||""};}
-      else if(meta&&/^https?:/i.test(l.trim())){const u=l.trim(); if(!seen.has(u)){seen.add(u); out.push({name:meta.n||"Kanal",logo:meta.lg,grp:meta.g,url:u,geo:/geo-?blocked/i.test(meta.n),kind:/\/movie\//i.test(u)?"film":/\/series\//i.test(u)?"dizi":"canli"});} meta=null;}
+      if(l.startsWith("#EXTINF")){const n=(l.split(",").pop()||"").trim(); meta={n,lg:(l.match(/tvg-logo="([^"]*)"/)||[])[1]||"",id:(l.match(/tvg-id="([^"]*)"/)||[])[1]||"",g:(l.match(/group-title="([^"]*)"/)||[])[1]||""};}
+      else if(meta&&/^https?:/i.test(l.trim())){const u=l.trim(); if(!seen.has(u)){seen.add(u); out.push({name:meta.n||"Kanal",logo:meta.lg,grp:meta.g,id:meta.id,url:u,geo:/geo-?blocked/i.test(meta.n),kind:/\/movie\//i.test(u)?"film":/\/series\//i.test(u)?"dizi":"canli"});} meta=null;}
     }
     return out.sort((a,b)=>(a.geo-b.geo)||(a.name<b.name?-1:a.name>b.name?1:0));
   }
@@ -2339,15 +2375,24 @@ chart("songs"); renderChips(); loadCountries(); renderView(); setTimeout(()=>{dr
     }
     const er=new Error("bos"); er.vx=why||"Liste açılamadı."; throw er;
   }
+  const KS=["canli","film","dizi"], inflight={};
+  function byKind(all,m){ const kk=m.k&&KS.includes(m.k)?m.k:(KS.find(x=>all.some(c=>(c.kind||"canli")===x))||"canli"); m.k=kk; return all.filter(c=>(c.kind||"canli")===kk); }
+  function loadUser(l,prog){ if(inflight[l.id]) return inflight[l.id];
+    return inflight[l.id]=(async()=>{ try{ const raw=await fetchUser(l); const ch=raw.map(c=>({...c,geo:false})); await enrich(ch,prog); cache["l"+l.id]=ch; idbPut(l.id,ch); return ch; } finally{ delete inflight[l.id]; } })(); }
+  function bgRefresh(l,m){ if(l.type==="file") return; const old=(cache["l"+l.id]||[]).length;
+    loadUser(l).then(ch=>{ if(ch.length!==old){ if(open&&mode.t==="l"&&mode.v===l.id&&cur<0){ list=byKind(ch,mode); renderTop(); renderList(); } try{ toast("Liste güncellendi: "+ch.length+" kanal"); }catch(e){} } }).catch(()=>{}); }
   async function fetchList(m){
-    if(m.t==="l"){ const l=myLists.find(x=>x.id===m.v); if(!l) return []; if(cache["l"+m.v]){ const ks=["canli","film","dizi"]; const all=cache["l"+m.v]; const kk=m.k&&ks.includes(m.k)?m.k:(ks.find(x=>all.some(c=>(c.kind||"canli")===x))||"canli"); m.k=kk; return all.filter(c=>(c.kind||"canli")===kk); } const ch=(await fetchUser(l)).map(c=>({...c,geo:false})); cache["l"+m.v]=ch; const ks=["canli","film","dizi"]; const kk=m.k&&ks.includes(m.k)?m.k:(ks.find(x=>ch.some(c=>(c.kind||"canli")===x))||"canli"); m.k=kk; return ch.filter(c=>(c.kind||"canli")===kk); }
+    if(m.t==="l"){ const l=myLists.find(x=>x.id===m.v); if(!l) return []; let all=cache["l"+m.v];
+      if(!all){ all=await idbGet(m.v); if(all&&all.length){ cache["l"+m.v]=all; bgRefresh(l,m); } else all=null; }
+      if(!all) all=await loadUser(l,p=>{ if(open&&mode.t==="l"&&mode.v===l.id) $("#tvList").innerHTML='<div class="tv-empty">Kanallar hazırlanıyor… %'+Math.round(p*100)+'<br><small>Bir defaya mahsus. Sonra anında açılır.</small></div>'; });
+      return byKind(all,m); }
     const k=m.t+m.v; if(cache[k]) return cache[k];
     const r=await fetch(BASE+(m.t==="c"?"countries/"+m.v.toLowerCase():"categories/"+m.v)+".m3u"); if(!r.ok) throw new Error(r.status);
-    return cache[k]=parse(await r.text());
+    const arr=parse(await r.text()); await enrich(arr); return cache[k]=arr;
   }
   const modeName=()=>mode.t==="c"?cname(mode.v):mode.t==="f"?"Favoriler":mode.t==="r"?"Kayıtlarım":mode.t==="u"?"Listem":mode.t==="l"?((myLists.find(x=>x.id===mode.v)||{}).name||"Listem"):(CATS.find(c=>c[0]===mode.v)||[,""])[1];
   async function setMode(m){
-    if(m.t==="l") save("dr-tvlast",m.v); mode=m; save("dr-tvmode",(m.t==="f"||m.t==="r"||m.t==="u"||m.t==="l")?{t:"c",v:"TR"}:m); renderTop(); if(m.t==="r"){ renderTvRecs(); return; } if(m.t==="u"){ renderTvLists(); return; }
+    fltReset(m); if(m.t==="l") save("dr-tvlast",m.v); mode=m; save("dr-tvmode",(m.t==="f"||m.t==="r"||m.t==="u"||m.t==="l")?{t:"c",v:"TR"}:m); renderTop(); if(m.t==="r"){ renderTvRecs(); return; } if(m.t==="u"){ renderTvLists(); return; }
     $("#tvList").innerHTML='<div class="tv-empty">Kanallar yükleniyor…</div>'; $("#tvCount").textContent="";
     try{ list = m.t==="f" ? favs.slice() : await fetchList(m); }catch(e){ list=[]; $("#tvList").innerHTML= m.t==="l" ? '<div class="tv-empty"><b>Liste açılamadı</b><br>'+esc((e&&e.vx)||"Bağlantı kurulamadı.")+'<br><br>Çözüm: APK uygulamasında dene. Ya da adresi Chrome\'da açıp inen .m3u dosyasını Listem → Liste ekle → Dosya ile ekle.</div>' : '<div class="tv-empty">Kanal listesine ulaşılamadı. İnternetini kontrol edip tekrar dene.</div>'; return; }
     if(m.t==="l") renderTop();
@@ -2359,22 +2404,53 @@ chart("songs"); renderChips(); loadCountries(); renderView(); setTimeout(()=>{dr
     if(mode.t==="l"){ const all=cache["l"+mode.v]||[]; const KN=[["canli","📺 Canlı TV"],["film","🎞 Filmler"],["dizi","🍿 Diziler"]]; $("#tvChips").innerHTML='<button data-t="u" data-v="u">⬅ Listem</button>'+KN.filter(k=>all.some(c=>(c.kind||"canli")===k[0])).map(k=>`<button data-t="l" data-v="${esc(mode.v)}" data-k="${k[0]}" class="${mode.k===k[0]?"on":""}">${k[1]} <small>${all.filter(c=>(c.kind||"canli")===k[0]).length}</small></button>`).join(""); }
     else $("#tvChips").innerHTML=[["u","📁 Listem"],["r","🎬 Kayıtlarım"],["f","⭐ Favoriler"],...CATS].map(c=>`<button data-t="${"urf".includes(c[0])?c[0]:"k"}" data-v="${c[0]}" class="${(((mode.t==="u"||mode.t==="l")&&c[0]==="u")||((mode.t==="f"||mode.t==="r")&&c[0]===mode.t)||(mode.t==="k"&&mode.v===c[0]))?"on":""}">${c[1]}</button>`).join("");
     $("#tvListT").textContent=mode.t==="r"?"TV kayıtlarım":mode.t==="u"?"Kendi listelerim":modeName()+" kanalları";
+    { const _F=$("#tvFilt"); if(_F&&!(mode.t==="c"||mode.t==="k"||mode.t==="l")) _F.hidden=true; }
     $("#tvCddList").innerHTML=CC.map(c=>`<button type="button" role="option" class="cdd-o${mode.t==="c"&&mode.v===c?" on":""}" data-v="${c}">${esc(cname(c))}</button>`).join("");
   }
+  const RH=72; let vl={box:null,a:-1,b:-1,raf:0}, flt={cc:"",cat:"",key:""}, fo={cc:new Map(),cat:new Map()};
+  const CATORD=["news","sports","music","movies","kids","documentary","religion","entertainment","other"];
+  const flag=c=>/^[A-Z]{2}$/.test(c)&&c!=="ZZ"?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):"🌐";
+  const ccName=c=>c==="ZZ"?"Diğer / belirsiz":cname(c);
+  function fltReset(m){ const key=m.t+(m.v||""); if(flt.key!==key) flt={cc:"",cat:"",key}; }
+  function rowHtml(i){ const c=shown[i]; return `<button class="tv-ch${bad.has(c.url)?" bad":""}${i===cur?" on":""}" data-i="${i}" style="top:${i*RH}px">${c.logo?`<img loading="lazy" src="${esc(c.logo)}" alt="" onerror="this.outerHTML='<span class=tv-ph>TV</span>'">`:'<span class="tv-ph">TV</span>'}<span><b>${esc(c.name)}</b><small>${c.geo?"Bölge kısıtlı olabilir":esc(c.grp||"")}${bad.has(c.url)?" · açılmadı":""}</small></span></button>`; }
+  function vlDraw(force){ const el=$("#tvList"); if(!vl.box||vl.box.parentNode!==el) return; const h=el.clientHeight||600, st=el.scrollTop, vs=Math.floor(st/RH), ve=Math.ceil((st+h)/RH);
+    if(!force&&vl.a>=0&&(vs>=vl.a+3||vl.a===0)&&(ve<=vl.b-3||vl.b>=shown.length)) return;
+    const a=Math.max(0,vs-10), b=Math.min(shown.length,ve+10); vl.a=a; vl.b=b; let t=""; for(let i=a;i<b;i++) t+=rowHtml(i); vl.box.innerHTML=t; }
+  function setOn(i){ const el=$("#tvList"); el.querySelectorAll(".tv-ch.on").forEach(b=>b.classList.remove("on")); const b=el.querySelector('.tv-ch[data-i="'+i+'"]'); if(b) b.classList.add("on"); }
+  function scrollToIdx(i){ const el=$("#tvList"), top=i*RH, h=el.clientHeight; if(top<el.scrollTop||top+RH>el.scrollTop+h) el.scrollTop=Math.max(0,top-h/2+RH/2); vlDraw(true); }
+  function fltCount(){ const cc=new Map(),cat=new Map(); for(const c of list){ const a=c.cc||"ZZ",k=c.cat||"other"; if(!flt.cat||k===flt.cat) cc.set(a,(cc.get(a)||0)+1); if(!flt.cc||a===flt.cc) cat.set(k,(cat.get(k)||0)+1); } fo={cc,cat}; }
+  function filtUpdate(){ const on=mode.t==="c"||mode.t==="k"||mode.t==="l"; const F=$("#tvFilt"); F.hidden=!on; if(!on) return; fltCount();
+    const bc=$("#tvFc"), bk=$("#tvFk"); bc.hidden=mode.t==="c";
+    bc.querySelector("i").textContent=flt.cc?flag(flt.cc):"🌍"; bc.querySelector("span").textContent=flt.cc?ccName(flt.cc):"Tüm ülkeler"; bc.classList.toggle("on",!!flt.cc);
+    bk.querySelector("span").textContent=flt.cat?CATL[flt.cat]:"Tüm türler"; bk.classList.toggle("on",!!flt.cat); }
   function renderList(){
     const q=$("#tvQ").value.trim().toLocaleLowerCase("tr");
-    shown=list.filter(c=>(!q||c.name.toLocaleLowerCase("tr").includes(q))&&!(hideBad&&bad.has(c.url))&&!(hideGeo&&c.geo));
+    filtUpdate();
+    shown=list.filter(c=>(!q||(c.q||String(c.name).toLocaleLowerCase("tr")).includes(q))&&(!flt.cc||(c.cc||"ZZ")===flt.cc)&&(!flt.cat||(c.cat||"other")===flt.cat)&&!(hideBad&&bad.has(c.url))&&!(hideGeo&&c.geo));
     cur=-1; $("#tvCount").textContent=shown.length+" kanal";
-    const el=$("#tvList");
+    const el=$("#tvList"); vl.box=null;
     if(!shown.length){el.innerHTML='<div class="tv-empty">'+(mode.t==="f"?"Henüz favori yok. Kanal açıkken ☆ düğmesine bas.":"Kanal bulunamadı.")+'</div>';return;}
-    const mk=(a,b)=>shown.slice(a,b).map((c,j)=>{const i=a+j; return `<button class="tv-ch${bad.has(c.url)?" bad":""}" data-i="${i}">${c.logo?`<img loading="lazy" src="${esc(c.logo)}" alt="" onerror="this.outerHTML='<span class=tv-ph>TV</span>'">`:'<span class="tv-ph">TV</span>'}<span><b>${esc(c.name)}</b><small>${c.geo?"Bölge kısıtlı olabilir":esc(c.grp||"")}${bad.has(c.url)?" · açılmadı":""}</small></span></button>`}).join("");
-    const PG=100; let upto=Math.min(PG,shown.length);
-    const more=()=>shown.length>upto?`<button type="button" class="tv-more" id="tvMore">Daha fazla göster (${shown.length-upto} kanal daha)</button>`:"";
-    el.innerHTML=mk(0,upto)+more();
-    const loadMore=()=>{ const mb=document.getElementById("tvMore"); if(!mb) return; const from=upto; upto=Math.min(upto+PG,shown.length); mb.remove(); el.insertAdjacentHTML("beforeend",mk(from,upto)+more()); watch(); };
-    let io=null; const watch=()=>{ const mb=document.getElementById("tvMore"); if(!mb) return; mb.onclick=loadMore; if(window.IntersectionObserver){ if(io) io.disconnect(); io=new IntersectionObserver(en=>{ if(en.some(x=>x.isIntersecting)) loadMore(); },{root:null,rootMargin:"400px"}); io.observe(mb); } };
-    watch();
+    el.innerHTML='<div class="tv-vbox" style="height:'+(shown.length*RH)+'px"></div>'; vl.box=el.firstChild; vl.a=vl.b=-1; el.scrollTop=0; vlDraw(true);
   }
+  $("#tvList").addEventListener("scroll",()=>{ if(!vl.box||vl.raf) return; vl.raf=requestAnimationFrame(()=>{ vl.raf=0; vlDraw(false); }); },{passive:true});
+  window.addEventListener("resize",()=>{ if(open) vlDraw(true); });
+  /* ülke / tür seçici */
+  const FL=document.createElement("div"); FL.id="tvFilt"; FL.className="tvfilt"; FL.hidden=true;
+  FL.innerHTML='<button type="button" id="tvFc"><i>🌍</i><span>Tüm ülkeler</span><em>▾</em></button><button type="button" id="tvFk"><i>🏷</i><span>Tüm türler</span><em>▾</em></button>';
+  $("#tvChips").parentNode.insertAdjacentElement("afterend",FL);
+  const PK=document.createElement("div"); PK.id="tvPick"; PK.className="tvpick"; PK.hidden=true;
+  PK.innerHTML='<div class="tvpick-b" role="dialog"><div class="tvpick-h"><b id="tvPickT"></b><button type="button" id="tvPickX" aria-label="Kapat">✕</button></div><input id="tvPickQ" type="search" placeholder="Ara…" autocomplete="off"><div class="tvpick-l" id="tvPickL"></div></div>';
+  $("#tv").appendChild(PK); let pk="";
+  function pkRender(){ const q=fold($("#tvPickQ").value.trim()), map=pk==="cc"?fo.cc:fo.cat, sel=pk==="cc"?flt.cc:flt.cat; let tot=0; map.forEach(n=>tot+=n);
+    let rows=[...map.entries()].map(([k,n])=>({k,n,l:pk==="cc"?ccName(k):(CATL[k]||k)}));
+    if(pk==="cc") rows.sort((a,b)=>(a.k==="ZZ")-(b.k==="ZZ")||b.n-a.n||a.l.localeCompare(b.l,"tr")); else rows.sort((a,b)=>CATORD.indexOf(a.k)-CATORD.indexOf(b.k));
+    if(q) rows=rows.filter(r=>fold(r.l).includes(q));
+    $("#tvPickL").innerHTML=(q?"":`<button type="button" data-v="" class="${sel?"":"on"}"><span>${pk==="cc"?"🌍 Tüm ülkeler":"🏷 Tüm türler"}</span><small>${tot}</small></button>`)+rows.map(r=>`<button type="button" data-v="${esc(r.k)}" class="${sel===r.k?"on":""}"><span>${pk==="cc"?flag(r.k)+" ":""}${esc(r.l)}</span><small>${r.n}</small></button>`).join("")||'<div class="tv-empty">Sonuç yok</div>'; }
+  function pkOpen(k){ pk=k; fltCount(); $("#tvPickT").textContent=k==="cc"?"Ülke seç":"Tür seç"; $("#tvPickQ").value=""; $("#tvPickQ").hidden=k!=="cc"; PK.hidden=false; pkRender(); }
+  $("#tvFc").addEventListener("click",()=>pkOpen("cc")); $("#tvFk").addEventListener("click",()=>pkOpen("cat"));
+  $("#tvPickX").addEventListener("click",()=>{PK.hidden=true;}); PK.addEventListener("click",e=>{ if(e.target===PK) PK.hidden=true; });
+  $("#tvPickQ").addEventListener("input",pkRender);
+  $("#tvPickL").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; if(pk==="cc") flt.cc=b.dataset.v; else flt.cat=b.dataset.v; PK.hidden=true; renderList(); });
   function loadHls(){ if(window.Hls) return Promise.resolve(); if(hlsP) return hlsP;
     return hlsP=new Promise((ok,no)=>{const s=document.createElement("script"); s.src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"; s.onload=ok; s.onerror=()=>{hlsP=null;no();}; document.head.appendChild(s);}); }
   function stopPlay(){ clearTimeout(tmo); if(hls){try{hls.destroy();}catch(e){} hls=null;} const e=v(); try{e.pause();e.removeAttribute("src");e.load();}catch(x){} }
@@ -2382,7 +2458,7 @@ chart("songs"); renderChips(); loadCountries(); renderView(); setTimeout(()=>{dr
   function fail(t,my){ if(my!==token)return; clearTimeout(tmo); const c=shown[cur]; if(c) markBad(c); msg(t||"Bu kanal şu an açılmıyor. Sonrakini dene ⏭"); }
   async function play(i){
     const c=shown[i]; if(!c) return; cur=i; const my=++token;
-    document.querySelectorAll(".tv-ch").forEach((b,j)=>b.classList.toggle("on",j===i));
+    setOn(i);
     $("#tvNow").textContent=c.name; $("#tvSub").textContent=c.geo?"Bölge kısıtlı olabilir":(c.grp||modeName()); $("#tvFav").textContent=favs.some(f=>f.url===c.url)?"★":"☆";
     recStop(); stopPlay(); msg("Bağlanıyor…");
     try{ userPause(); }catch(e){}
@@ -2405,7 +2481,7 @@ chart("songs"); renderChips(); loadCountries(); renderView(); setTimeout(()=>{dr
     }
     e.src=pu; e.play().catch(()=>{});
   }
-  function step(d){ if(!shown.length) return; let i=cur<0?(d>0?-1:0):cur; for(let n=0;n<shown.length;n++){ i=(i+d+shown.length)%shown.length; if(!bad.has(shown[i].url)){ play(i); const b=$("#tvList").children[i]; if(b) b.scrollIntoView({block:"nearest"}); return; } } }
+  function step(d){ if(!shown.length) return; let i=cur<0?(d>0?-1:0):cur; for(let n=0;n<shown.length;n++){ i=(i+d+shown.length)%shown.length; if(!bad.has(shown[i].url)){ play(i); scrollToIdx(i); return; } } }
   function openTv(){ if(open) return; open=true; $("#tv").hidden=false; try{history.pushState({tv:1},"");}catch(e){} try{closeDrawer();}catch(e){} if(!list.length){ const lid=load("dr-tvlast",null); if(lid&&myLists.some(x=>x.id===lid)) mode={t:"l",v:lid,k:mode.k}; setMode(mode); } else renderTop(); document.querySelectorAll('.modesw button').forEach(b=>{});}
   function closeTv(fromPop){ if(!open) return; open=false; token++; try{ tvSession(null,"paused"); }catch(x){} try{recStop();}catch(e){} stopPlay(); tvdClose(); $("#tv").hidden=true; msg("Bir kanal seç ↓"); cur=-1; $("#tvNow").textContent="Kanal seçilmedi"; if(!fromPop){ try{ if(history.state&&history.state.tv) history.back(); }catch(e){} } }
   function tvdOpen(openCountry){ $("#tvScrim").hidden=false; requestAnimationFrame(()=>$("#tvScrim").classList.add("show")); $("#tvDrawer").classList.add("open"); $("#tvDrawer").setAttribute("aria-hidden","false"); renderDrawer(); if(openCountry){ $("#tvCdd").classList.add("open"); setTimeout(()=>{const o=$("#tvCddList .on"); if(o) o.scrollIntoView({block:"center"});},350);} }
@@ -2424,7 +2500,7 @@ chart("songs"); renderChips(); loadCountries(); renderView(); setTimeout(()=>{dr
   window.voxTv={active:()=>open&&cur>=0,close:()=>closeTv(false),play:()=>{ v().play().catch(()=>{}); tvSession(shown[cur],"playing"); },pause:()=>{ v().pause(); tvSession(shown[cur],"paused"); },next:()=>step(1),prev:()=>step(-1)};
   v().addEventListener("pause",()=>{ if(document.hidden&&open&&cur>=0) setTimeout(()=>{ if(document.hidden&&open) v().play().catch(()=>{}); },250); });
   document.addEventListener("visibilitychange",()=>{ if(document.hidden&&open&&cur>=0&&v().paused) v().play().catch(()=>{}); });
-  setTimeout(()=>{ const lid=load("dr-tvlast",null), l=myLists.find(x=>x.id===lid); if(l&&l.type!=="file"&&!cache["l"+lid]) fetchUser(l).then(ch=>{ cache["l"+lid]=ch.map(c=>({...c,geo:false})); }).catch(()=>{}); },5000);
+  setTimeout(()=>{ const lid=load("dr-tvlast",null), l=myLists.find(x=>x.id===lid); if(l&&!cache["l"+lid]) idbGet(lid).then(a=>{ if(a&&a.length) cache["l"+lid]=a; else if(l.type!=="file") loadUser(l).catch(()=>{}); }); },3000);
   $("#tvThemes").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; setTheme(b.dataset.t); renderDrawer(); $("#tvThCdd").classList.remove("open"); $("#tvThBtn").setAttribute("aria-expanded","false");});
   $("#tvThBtn").addEventListener("click",()=>{ const o=$("#tvThCdd").classList.toggle("open"); $("#tvThBtn").setAttribute("aria-expanded",o); if(o){ setTimeout(()=>{ const on=$("#tvThemes .on"); if(on) on.scrollIntoView({block:"center"}); },60); } });
   $("#swBad").addEventListener("click",()=>{hideBad=!hideBad; save("dr-tv-hidebad",hideBad); renderDrawer(); renderList();});
@@ -2455,7 +2531,7 @@ chart("songs"); renderChips(); loadCountries(); renderView(); setTimeout(()=>{dr
     if(e.target.closest("#tvAddOpen")){ addOpen(); return; }
     const b=e.target.closest(".tv-rc[data-lid] button"); if(!b) return; const id=b.closest(".tv-rc").dataset.lid;
     if(b.dataset.a==="open"){ $("#tvQ").value=""; setMode({t:"l",v:id}); }
-    else if(b.dataset.a==="ldel"){ if(confirm("Bu liste silinsin mi?")){ myLists=myLists.filter(x=>x.id!==id); delete cache["l"+id]; save("dr-tvlists",myLists); renderTvLists(); } }
+    else if(b.dataset.a==="ldel"){ if(confirm("Bu liste silinsin mi?")){ myLists=myLists.filter(x=>x.id!==id); delete cache["l"+id]; idbDel(id); save("dr-tvlists",myLists); renderTvLists(); } }
   });
   async function renderTvRecs(){
     const el=$("#tvList"); shown=[]; cur=-1;
@@ -2508,7 +2584,7 @@ chart("songs"); renderChips(); loadCountries(); renderView(); setTimeout(()=>{dr
   $("#tvFav").addEventListener("click",()=>{ const c=shown[cur]; if(!c) return; const k=favs.findIndex(f=>f.url===c.url); if(k>=0) favs.splice(k,1); else favs.push(c); save("dr-tvfav",favs); $("#tvFav").textContent=k>=0?"☆":"★"; });
   $("#tvFs").addEventListener("click",()=>{ const st=$("#tvStage"); try{ if(st.requestFullscreen) st.requestFullscreen(); else if(st.webkitRequestFullscreen) st.webkitRequestFullscreen(); else if(v().webkitEnterFullscreen) v().webkitEnterFullscreen(); }catch(x){} });
   $("#tvSearchBtn").addEventListener("click",()=>{ const r=$("#tvSearchRow"); r.hidden=!r.hidden; $("#tvSearchBtn").classList.toggle("on",!r.hidden); if(!r.hidden) $("#tvQ").focus(); else { $("#tvQ").value=""; renderList(); } });
-  $("#tvQ").addEventListener("input",renderList);
+  { let _qt=0; $("#tvQ").addEventListener("input",()=>{ clearTimeout(_qt); _qt=setTimeout(renderList,180); }); }
   $("#tvChips").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; $("#tvQ").value=""; if(b.dataset.t==="l"){ setMode({t:"l",v:b.dataset.v,k:b.dataset.k}); return; } setMode("urf".includes(b.dataset.t)?{t:b.dataset.t,v:b.dataset.t}:{t:"k",v:b.dataset.v});});
   $("#tvCddBtn").addEventListener("click",()=>{const o=$("#tvCdd").classList.toggle("open"); $("#tvCddBtn").setAttribute("aria-expanded",o); if(o){const on=$("#tvCddList .on"); if(on) on.scrollIntoView({block:"center"});}});
   $("#tvCddList").addEventListener("click",e=>{const b=e.target.closest(".cdd-o"); if(!b) return; $("#tvCdd").classList.remove("open"); $("#tvQ").value=""; tvdClose(); setMode({t:"c",v:b.dataset.v});});
