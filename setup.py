@@ -354,6 +354,9 @@ public class IcyPlugin extends Plugin {
 }
 """
 
+VOXORA_KS = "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"
+
+
 def patch():
     res = "android/app/src/main/res"
     # 1) manifest
@@ -509,6 +512,23 @@ public class ScreenKeeperPlugin extends Plugin {
         open(os.path.join(d2, "IcyPlugin.java"), "w", encoding="utf-8").write(ICY_PLUGIN.replace("PKG", pkg2))
         open(os.path.join(d2, "StreamProxy.java"), "w", encoding="utf-8").write(PROXY_JAVA.replace("PKG", pkg2))
         open(os.path.join(d2, "StreamProxyPlugin.java"), "w", encoding="utf-8").write(PROXY_PLUGIN.replace("PKG", pkg2))
+    # 3c) sabit imza anahtarı: her derleme aynı imzayla çıksın, APK silmeden üstüne kurulabilsin
+    import base64
+    try:
+        kp = "android/app/voxora.keystore"
+        open(kp, "wb").write(base64.b64decode(VOXORA_KS))
+        gp = "android/app/build.gradle"
+        g = open(gp, encoding="utf-8").read()
+        if "signingConfigs.voxora" not in g:
+            sc = "    signingConfigs {\n        voxora {\n            storeFile file('voxora.keystore')\n            storePassword 'voxora2026'\n            keyAlias 'voxora'\n            keyPassword 'voxora2026'\n        }\n    }\n"
+            g = re.sub(r"(\nandroid\s*\{\n)", lambda m: m.group(1) + sc, g, count=1)
+            g = re.sub(r"(buildTypes\s*\{\n)", lambda m: m.group(1) + "        debug {\n            signingConfig signingConfigs.voxora\n        }\n", g, count=1)
+            vc = int(os.environ.get("GITHUB_RUN_NUMBER", "1")) + 100
+            g = re.sub(r"versionCode\s+\d+", "versionCode %d" % vc, g, count=1)
+            open(gp, "w", encoding="utf-8").write(g)
+        print("imza ayarlandi:", "signingConfigs.voxora" in open(gp, encoding="utf-8").read())
+    except Exception as e:
+        print("imza ayari yapilamadi:", e)
     # 4) ikonlar ve açılış ekranı
     bgx = glob.glob(res + "/values/ic_launcher_background.xml")
     for f in bgx:
