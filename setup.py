@@ -109,7 +109,7 @@ public class StreamProxy {
     }
 
     private static void handle(Socket c) {
-        HttpURLConnection conn = null;
+        HttpURLConnection conn = null; Socket up0 = null;
         try {
             c.setTcpNoDelay(true);
             InputStream in = c.getInputStream(); OutputStream out = c.getOutputStream();
@@ -127,31 +127,60 @@ public class StreamProxy {
                 if ("t".equals(k)) t = v; else if ("u".equals(k)) u = v;
             }
             if (t == null || !t.equals(token) || u == null || !(u.startsWith("http://") || u.startsWith("https://"))) { reply(out, "403 Forbidden", "Content-Length: 0\r\n"); return; }
-            String url = u; int code = 0;
+            String url = u; int code = 0; String ct = null; InputStream up = null;
             for (int hop = 0; hop < 6; hop++) {
-                conn = (HttpURLConnection) new URL(url).openConnection();
-                conn.setInstanceFollowRedirects(false);
-                conn.setConnectTimeout(8000); conn.setReadTimeout(20000);
-                conn.setRequestProperty("User-Agent", "Mozilla/5.0 Voxora");
-                conn.setRequestProperty("Icy-MetaData", "0");
-                conn.setRequestProperty("Accept", "*/*");
-                code = conn.getResponseCode();
+                String loc = null;
+                if (url.startsWith("http://")) {
+                    // Ham soket: Shoutcast'in "ICY 200 OK" yanıtını HttpURLConnection kabul etmez
+                    URL uu = new URL(url);
+                    int port = uu.getPort() > 0 ? uu.getPort() : 80;
+                    up0 = new Socket(); up0.connect(new InetSocketAddress(uu.getHost(), port), 8000); up0.setSoTimeout(20000);
+                    String pq = uu.getFile().length() == 0 ? "/" : uu.getFile();
+                    String req = "GET " + pq + " HTTP/1.0\r\nHost: " + uu.getHost() + (uu.getPort() > 0 ? ":" + uu.getPort() : "") + "\r\nUser-Agent: Mozilla/5.0 Voxora\r\nIcy-MetaData: 0\r\nAccept: */*\r\nConnection: close\r\n\r\n";
+                    up0.getOutputStream().write(req.getBytes("UTF-8")); up0.getOutputStream().flush();
+                    InputStream ri = up0.getInputStream();
+                    String hd = readHead(ri);
+                    String[] ls = hd.split("\r\n");
+                    String[] sl = ls.length > 0 ? ls[0].split(" ") : new String[0];
+                    code = 0; try { if (sl.length > 1) code = Integer.parseInt(sl[1].trim()); } catch (Exception e) {}
+                    if (sl.length > 0 && sl[0].startsWith("ICY") && code == 0) code = 200;
+                    ct = null;
+                    for (int i = 1; i < ls.length; i++) {
+                        int k = ls[i].indexOf(':'); if (k <= 0) continue;
+                        String hk = ls[i].substring(0, k).trim().toLowerCase(), hv = ls[i].substring(k + 1).trim();
+                        if (hk.equals("content-type")) ct = hv; else if (hk.equals("location")) loc = hv;
+                    }
+                    up = ri;
+                } else {
+                    conn = (HttpURLConnection) new URL(url).openConnection();
+                    conn.setInstanceFollowRedirects(false);
+                    conn.setConnectTimeout(8000); conn.setReadTimeout(20000);
+                    conn.setRequestProperty("User-Agent", "Mozilla/5.0 Voxora");
+                    conn.setRequestProperty("Icy-MetaData", "0");
+                    conn.setRequestProperty("Accept", "*/*");
+                    code = conn.getResponseCode();
+                    ct = conn.getContentType();
+                    loc = conn.getHeaderField("Location");
+                    up = (code >= 400) ? null : conn.getInputStream();
+                }
                 if (code >= 300 && code < 400) {
-                    String loc = conn.getHeaderField("Location"); conn.disconnect();
+                    try { if (up0 != null) up0.close(); } catch (Exception e) {} up0 = null;
+                    if (conn != null) { conn.disconnect(); conn = null; }
                     if (loc == null) break;
                     url = new URL(new URL(url), loc).toString(); continue;
                 }
                 break;
             }
-            if (code >= 400 || code == 0) { reply(out, "502 Bad Gateway", "Content-Length: 0\r\n"); return; }
-            String ct = conn.getContentType(); if (ct == null || ct.length() == 0) ct = "audio/mpeg";
+            if (code >= 400 || code == 0 || up == null) { reply(out, "502 Bad Gateway", "Content-Length: 0\r\n"); return; }
+            if (ct == null || ct.length() == 0) ct = "audio/mpeg";
             reply(out, "200 OK", "Content-Type: " + ct + "\r\n");
-            InputStream up = conn.getInputStream(); byte[] buf = new byte[8192]; int n;
+            byte[] buf = new byte[8192]; int n;
             while ((n = up.read(buf)) > 0) out.write(buf, 0, n);
             out.flush();
         } catch (Exception e) {
         } finally {
             try { if (conn != null) conn.disconnect(); } catch (Exception e) {}
+            try { if (up0 != null) up0.close(); } catch (Exception e) {}
             try { c.close(); } catch (Exception e) {}
         }
     }

@@ -1317,9 +1317,9 @@ function refresh() {
   capSetState();
   wakeApply();
 }
-let retry = 0, stallTimer = null, wantPlay = false, recTimer = null, lastHide = 0, bgSwapped = false, pausedAt = 0, wakeLock = null, wakeOn = load("dr-wake", false);
+let eqFb = false, retry = 0, stallTimer = null, wantPlay = false, recTimer = null, lastHide = 0, bgSwapped = false, pausedAt = 0, wakeLock = null, wakeOn = load("dr-wake", false);
 function play(s) {
-  current = s; retry = 0; wantPlay = true; clearTimeout(recTimer); recTimer = null; bgMode(); if (!load("dr-bg-asked", false)) { save("dr-bg-asked", true); setTimeout(bgDialog, 700); }
+  current = s; retry = 0; eqFb = false; wantPlay = true; clearTimeout(recTimer); recTimer = null; bgMode(); if (!load("dr-bg-asked", false)) { save("dr-bg-asked", true); setTimeout(bgDialog, 700); }
   $("#npn").textContent = s.name; $("#nps").textContent = "Bağlanıyor…";
   setNow(); syncTuner();
   useEl(eqActive() && !document.hidden && !isBad(s.stream) && graphInit() ? aGraph : aPlain); gotPlaying = false;
@@ -1381,13 +1381,13 @@ async function playLocal(s) {
   msMeta();
   refresh();
 }
-onA("playing", () => { gotPlaying = true; clearTimeout(stallTimer); clearTimeout(recTimer); recTimer = null; retry = 0; $("#nps").textContent = [current && current.country, "Canlı yayın"].filter(Boolean).join(" · "); refresh(); });
+onA("playing", () => { if (eqFb && audio === aPlain) { eqFb = false; toast("Bu radyoda ekolayzır uygulanamadı, ayarsız çalıyor.", 4500); } gotPlaying = true; clearTimeout(stallTimer); clearTimeout(recTimer); recTimer = null; retry = 0; $("#nps").textContent = [current && current.country, "Canlı yayın"].filter(Boolean).join(" · "); refresh(); });
 onA("pause", () => { refresh(); if (wantPlay && current && !current.local && (document.hidden || Date.now() - lastHide < 4000)) setTimeout(() => { if (wantPlay && audio.paused) audio.play().catch(() => recover()); }, 300); });
 onA("waiting", () => { if (wantPlay) { $("#nps").textContent = "Yükleniyor…"; armStall(15000); } });
 onA("stalled", () => { if (wantPlay) armStall(15000); });
 onA("error", () => {
   if (audio === aGraph && !gotPlaying && current && !current.local && wantPlay) {
-    if (PX) { toast("Bu radyoda ekolayzır uygulanamadı, ayarsız çalıyor.", 4500); } else { corsBad.add(cKey(current.stream)); save("dr-cors", [...corsBad]); toast("Bu radyo ekolayzıra izin vermiyor, ayarsız çalıyor.", 5000); }
+    if (PX) { eqFb = true; } else { corsBad.add(cKey(current.stream)); save("dr-cors", [...corsBad]); toast("Bu radyo ekolayzıra izin vermiyor, ayarsız çalıyor.", 5000); }
     const c = current; useEl(aPlain); gotPlaying = false; audio.src = c.stream; audio.play().catch(() => {}); armStall(15000); refresh(); return;
   }
   if (wantPlay) setTimeout(recover, 800); refresh();
