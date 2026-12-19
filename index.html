@@ -1134,6 +1134,22 @@ body[data-motion="off"] #vxTour *{animation:none!important}
 [data-theme="sunset"] #vxVol .vv-ic,[data-theme="plum"] #vxVol .vv-ic{border-radius:30%}
 [data-theme="forest"] #vxVol .vv-card,[data-theme="navy"] #vxVol .vv-card,[data-theme="coal"] #vxVol .vv-card{border-radius:32px}
 .brand{cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* global düğmesi, ses kartı ekolayzır, TV derleme */
+#chips .glb{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#fff));color:var(--on);border-color:transparent;font-weight:800}
+#chips .glb[aria-pressed="true"]{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
+#vxVol .vv-ecard{top:calc(env(safe-area-inset-top,0px) + 74px + var(--vvh,104px) + 10px);padding:10px 14px;border-radius:22px;transition-delay:.04s}
+#vxVol .vv-eq{flex:1 1 auto;min-width:0;display:flex;gap:7px;overflow-x:auto;padding:2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+#vxVol .vv-eq::-webkit-scrollbar{display:none}
+#vxVol .vv-eq button,#vxVol .vv-eql{flex:none;border-radius:99px;padding:8px 13px;font:700 12.5px/1 var(--head,inherit);white-space:nowrap}
+#vxVol .vv-eq button{border:1px solid var(--line,rgba(255,255,255,.16));background:rgba(255,255,255,.06);color:var(--ink);scroll-snap-align:start}
+#vxVol .vv-eq button.on{background:var(--accent);color:var(--on);border-color:transparent}
+#vxVol .vv-eql{align-self:center;color:var(--mute);letter-spacing:.14em;padding-inline:4px 2px}
+[data-theme="retro"] #vxVol .vv-eq button,[data-theme="analog"] #vxVol .vv-eq button{border-radius:5px}
+html[data-tab="0"] .tv.cmp .tv-quick,html[data-tab="0"] .tv.cmp .tvfilt{display:none}
+html[data-tab="0"] .tv.cmp:not(.noplay) .tv-stage{max-height:22vh}
+html[data-tab="0"] .tv.vod.noplay .tv-center{display:none}
+html[data-tab="0"] .tv.vod.noplay .tv-sheet{border-radius:0}
 </style>
 </head>
 <body>
@@ -1392,14 +1408,14 @@ async function cachedList(key, producer) {
 }
 
 const VIEWS = [
-  ["home", "Keşfet", ""], ["top", "Popüler", "order=clickcount&reverse=true"], ["hit", "Hit", "tag=hits&order=clickcount&reverse=true"],
+  ["global", "🌐 Global", ""], ["home", "Keşfet", ""], ["top", "Popüler", "order=clickcount&reverse=true"], ["hit", "Hit", "tag=hits&order=clickcount&reverse=true"],
   ["vote", "En beğenilen", "order=votes&reverse=true"], ["tr", "Türkiye", "countrycode=TR&order=clickcount&reverse=true"],
   ["pop", "Pop", "tag=pop&order=clickcount&reverse=true"], ["rock", "Rock", "tag=rock&order=clickcount&reverse=true"],
   ["elec", "Elektronik", "tag=electronic&order=clickcount&reverse=true"], ["jazz", "Caz", "tag=jazz&order=clickcount&reverse=true"],
   ["class", "Klasik", "tag=classical&order=clickcount&reverse=true"], ["news", "Haber", "tag=news&order=clickcount&reverse=true"],
   ["talk", "Konuşma", "tag=talk&order=clickcount&reverse=true"], ["sport", "Spor", "tag=sports&order=clickcount&reverse=true"], ["fav", "Favorilerim", ""]
 ];
-const SUBS = { top: "Dünyada en çok dinlenenler", hit: "Listelerdeki güncel hitler", vote: "En çok oy alanlar", tr: "Türkiye’nin radyoları", pop: "Pop ve dans", rock: "Rock ve alternatif", elec: "Elektronik ve ambient", jazz: "Caz yayınları", class: "Klasik müzik", news: "Haber yayınları", talk: "Söyleşi ve konuşma", sport: "Spor yayınları" };
+const SUBS = { global: "Dünyanın her yerinden, türler karışık · her basışta yenilenir", top: "Dünyada en çok dinlenenler", hit: "Listelerdeki güncel hitler", vote: "En çok oy alanlar", tr: "Türkiye’nin radyoları", pop: "Pop ve dans", rock: "Rock ve alternatif", elec: "Elektronik ve ambient", jazz: "Caz yayınları", class: "Klasik müzik", news: "Haber yayınları", talk: "Söyleşi ve konuşma", sport: "Spor yayınları" };
 const HOME = ["tr", "top", "hit", "pop", "rock", "elec", "jazz", "class", "news"];
 
 // Veri tabanına ulaşılamazsa gösterilen hazır seçki (resmi sitelerine bağlanır)
@@ -1577,6 +1593,15 @@ async function fetchView(id, limit) {
   if (country && id !== "tr") qs += "&countrycode=" + country;
   return cachedList("v:" + qs, async () => dedupe(await api("/json/stations/search?" + qs), limit));
 }
+async function fetchGlobal(limit) {
+  const tags = ["pop", "rock", "electronic", "jazz", "news", "hits", "dance", "classical", "talk", "folk", "hiphop", "sports", "latin", "chillout"].sort(() => Math.random() - .5).slice(0, 7);
+  const cc = country ? "&countrycode=" + country : "";
+  const qs = ["order=clickcount&reverse=true&offset=" + Math.floor(Math.random() * 40), "order=votes&reverse=true&offset=" + Math.floor(Math.random() * 40), ...tags.map(t => "tag=" + t + "&order=clickcount&reverse=true&offset=" + Math.floor(Math.random() * 30))];
+  const res = await Promise.all(qs.map(q => api("/json/stations/search?hidebroken=true&hls=0&limit=40&" + q + cc).catch(() => [])));
+  const all = [].concat(...res);
+  for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+  const out = dedupe(all, limit); if (!out.length) throw new Error("bos"); return out;
+}
 const curated = id => CUR.filter(c => c.cats.includes(id));
 
 const DR_HISTORY_KEY = "dr-history-v2";
@@ -1642,7 +1667,7 @@ async function renderView() {
   if (view === "fav") { $("#content").innerHTML = favs.length ? section("fav", v[1], favs.length + " radyo", favs.map(row).join(""), false) : `<div class="msg">Henüz favori yok. Bir radyonun kalbine dokun.</div>`; return; }
   $("#content").innerHTML = `<div class="sec"><div class="sh"><div><h2>${esc(v[1])}</h2><p>${esc(SUBS[view] || "")}</p></div></div><div class="list">${skel(12)}</div></div>`;
   try {
-    const l = await fetchView(view, 60);
+    const l = view === "global" ? await fetchGlobal(60) : await fetchView(view, 60);
     if (t !== token) return;
     $("#content").innerHTML = l.length ? section(view, v[1], SUBS[view], l.map(row).join(""), false) : `<div class="msg">Bu seçimde çalınabilir radyo bulunamadı.</div>`;
   } catch (e) {
@@ -1653,9 +1678,9 @@ async function renderView() {
   }
 }
 function renderChips() {
-  $("#chips").innerHTML = (query ? `<button class="rnd" id="clrq">✕ “${esc(query)}”</button>` : "") + (country ? `<button class="rnd" id="clrc">✕ ${esc((($("#country").selectedOptions || [])[0] || {}).textContent || "Ülke")}</button>` : "") + `<button class="rnd" id="rnd">Rastgele</button>` + VIEWS.map(v => `<button data-v="${v[0]}" aria-pressed="${view === v[0] && !query}">${v[1]}</button>`).join("");
+  $("#chips").innerHTML = (query ? `<button class="rnd" id="clrq">✕ “${esc(query)}”</button>` : "") + (country ? `<button class="rnd" id="clrc">✕ ${esc((($("#country").selectedOptions || [])[0] || {}).textContent || "Ülke")}</button>` : "") + `<button data-v="global" class="glb" aria-pressed="${view === "global" && !query}">🌐 Global</button><button class="rnd" id="rnd">Rastgele</button>` + VIEWS.filter(v => v[0] !== "global").map(v => `<button data-v="${v[0]}" aria-pressed="${view === v[0] && !query}">${v[1]}</button>`).join("");
 }
-function go(v) { view = v; query = ""; $("#q").value = ""; renderChips(); renderView(); window.scrollTo({ top: 0 }); }
+function go(v) { if (v === "global" && country) { country = ""; try { $("#country").value = ""; cddSync(); filtBadge(); } catch (e) {} } view = v; query = ""; $("#q").value = ""; renderChips(); renderView(); window.scrollTo({ top: 0 }); }
 async function loadCountries() {
   try {
     const list = await cachedList("countries", () => api("/json/countries?order=stationcount&reverse=true&hidebroken=true"));
@@ -3351,12 +3376,18 @@ function vvPaint() {
   vvEl.querySelector(".vv-track").setAttribute("aria-valuenow", p);
   vvEl.dataset.lv = v === 0 ? "0" : v < 0.34 ? "1" : v < 0.67 ? "2" : "3";
 }
+function vvEqDraw() {
+  if (!vvEl) return; const box = vvEl.querySelector(".vv-eq"); if (!box) return;
+  let cur = ""; try { cur = Object.keys(EQ_P).find(k => EQ_P[k][1].every((v, i) => v === EQS.g[i])) || ""; } catch (e) {}
+  box.innerHTML = '<span class="vv-eql">EQ</span>' + Object.entries(EQ_P).map(([k, v]) => `<button type="button" data-vq="${k}" class="${k === cur ? "on" : ""}">${v[0]}</button>`).join("") + '<button type="button" data-vq="all" aria-label="Ekolayzır ayarları">⚙</button>';
+  const on = box.querySelector(".on"); if (on) box.scrollLeft = Math.max(0, on.offsetLeft - 60);
+}
 function vvClose() { if (!vvEl) return; const e = vvEl; vvEl = null; e.classList.remove("on"); setTimeout(() => e.remove(), 260); }
 function vvOpen() {
   if (vvEl) return vvClose();
   vvEl = document.createElement("div"); vvEl.id = "vxVol"; vvEl.setAttribute("translate", "no");
-  vvEl.innerHTML = `<div class="vv-card" role="group" aria-label="Ses"><button type="button" class="vv-ic" aria-label="Sessiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5z" fill="currentColor" fill-opacity=".2"/><path class="w1" d="M15.6 9.6a3.4 3.4 0 0 1 0 4.8"/><path class="w2" d="M18.2 7.2a7 7 0 0 1 0 9.6"/><path class="w3" d="M20.6 5a10.4 10.4 0 0 1 0 14" /><path class="wx" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><div class="vv-mid"><div class="vv-num"><b>0</b><small>%</small></div><div class="vv-row"><button type="button" class="vv-b" data-d="-1" aria-label="Kıs">−</button><div class="vv-track" role="slider" aria-valuemin="0" aria-valuemax="100" aria-label="Ses seviyesi"><i class="vv-fill"></i><i class="vv-thumb"></i></div><button type="button" class="vv-b" data-d="1" aria-label="Aç">+</button></div></div></div>`;
-  document.body.appendChild(vvEl); vvPaint(); requestAnimationFrame(() => requestAnimationFrame(() => vvEl && vvEl.classList.add("on")));
+  vvEl.innerHTML = `<div class="vv-card" role="group" aria-label="Ses"><button type="button" class="vv-ic" aria-label="Sessiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5z" fill="currentColor" fill-opacity=".2"/><path class="w1" d="M15.6 9.6a3.4 3.4 0 0 1 0 4.8"/><path class="w2" d="M18.2 7.2a7 7 0 0 1 0 9.6"/><path class="w3" d="M20.6 5a10.4 10.4 0 0 1 0 14" /><path class="wx" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><div class="vv-mid"><div class="vv-num"><b>0</b><small>%</small></div><div class="vv-row"><button type="button" class="vv-b" data-d="-1" aria-label="Kıs">−</button><div class="vv-track" role="slider" aria-valuemin="0" aria-valuemax="100" aria-label="Ses seviyesi"><i class="vv-fill"></i><i class="vv-thumb"></i></div><button type="button" class="vv-b" data-d="1" aria-label="Aç">+</button></div></div></div><div class="vv-card vv-ecard" role="group" aria-label="Ekolayzır"><div class="vv-eq"></div></div>`;
+  vvEqDraw(); document.body.appendChild(vvEl); try { vvEl.style.setProperty("--vvh", vvEl.querySelector(".vv-card").offsetHeight + "px"); } catch (e) {} vvPaint(); requestAnimationFrame(() => requestAnimationFrame(() => vvEl && vvEl.classList.add("on")));
   const tr = vvEl.querySelector(".vv-track"); let drag = false;
   const at = e => { const r = tr.getBoundingClientRect(); vvSet(((e.clientX - r.left) / r.width)); };
   tr.addEventListener("pointerdown", e => { drag = true; try { tr.setPointerCapture(e.pointerId); } catch (er) {} at(e); });
@@ -3365,6 +3396,7 @@ function vvOpen() {
   vvEl.addEventListener("click", e => {
     if (e.target === vvEl) return vvClose();
     const b = e.target.closest(".vv-b"); if (b) return vvSet(Math.round((VOLV + 0.05 * +b.dataset.d) * 20) / 20);
+    const q = e.target.closest("[data-vq]"); if (q) { if (q.dataset.vq === "all") { vvClose(); try { $("#eqb").click(); } catch (er) {} } else { try { eqSet(EQ_P[q.dataset.vq][1], q.dataset.vq); } catch (er) {} vvEqDraw(); } return; }
     if (e.target.closest(".vv-ic")) { if (VOLV > 0) { vvPrev = VOLV; vvSet(0); } else vvSet(vvPrev || 0.6); }
   });
 }
@@ -4022,7 +4054,28 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
   const KS=["canli","film","dizi"], inflight={};
   const RFK="dr-tvrf", RFH=6*3600e3; const stale=id=>{ try{ return Date.now()-((JSON.parse(localStorage.getItem(RFK)||"{}"))[id]||0)>RFH; }catch(e){ return true; } };
   const stamp=id=>{ try{ const o=JSON.parse(localStorage.getItem(RFK)||"{}"); o[id]=Date.now(); localStorage.setItem(RFK,JSON.stringify(o)); }catch(e){} };
-  function byKind(all,m){ const kk=m.k&&KS.includes(m.k)?m.k:(KS.find(x=>all.some(c=>(c.kind||"canli")===x))||"canli"); m.k=kk; return all.filter(c=>(c.kind||"canli")===kk); }
+  const vodOn=()=>mode.t==="l"&&(mode.k==="film"||mode.k==="dizi"); let serOpen=null, vodC={};
+  const tcase=t=>t.toLocaleLowerCase("tr").replace(/(^|[\s\-\/&(])(\p{L})/gu,(m,a,b)=>a+b.toLocaleUpperCase("tr"));
+  const vClean=t=>{ let x=String(t||""),y; do{ y=x; x=x.replace(/^\s*(?:\[[^\]]{1,10}\]|\([^)]{1,6}\)|\|[^|]{1,8}\||(?:tr|en|de|fr|ar|fa|az|ru|us|uk|multi)\s*[:|\-–—]\s+)\s*/i,""); }while(x!==y); return x.replace(/^[\s._\-–—:|]+|[\s._\-–—:|]+$/g,""); };
+  const vCat=g=>{ let x=String(g||"").toLocaleLowerCase("tr").replace(/^\s*(?:[A-Za-z]{2,3})\s*[|:]\s*/,"").replace(/\b(?:film(?:ler|leri|s)?|mov[iı]es?|dizi(?:ler|leri)?|ser[iı]es|vod|tv\s*shows?|tv\s*ser[iı]es)\b/ig," ").replace(/[|:_\/\\\-–—]+/g," ").replace(/\s+/g," ").trim(); return x?tcase(x).slice(0,28):"Diğer"; };
+  const SRX=[/^(.*?)[\s._\-–—\[(]*\bS(\d{1,2})\s*[._\- ]?\s*E(\d{1,3})\b[\])\s._\-–—:]*(.*)$/i,/^(.*?)[\s._\-–—\[(]*\b(\d{1,2})x(\d{1,3})\b[\])\s._\-–—:]*(.*)$/i,/^(.*?)[\s._\-–—]*\b(\d{1,2})\.?\s*(?:sezon|season)\s*[._\-]?\s*(\d{1,3})\.?\s*(?:bölüm|bolum|episode|ep)\b[\s._\-–—:]*(.*)$/i];
+  const QRX=/\b(?:4k|uhd|fhd|hd|sd|1080p|720p|2160p|480p|x264|x265|hevc|webrip|web-dl|bluray|brrip|hdrip)\b/ig;
+  function vodCompile(all,r,kk,id){ const key=id+kk+r.length+(r[0]?r[0].url:""); if(vodC[key]) return vodC[key];
+    const collator=new Intl.Collator("tr");
+    let out;
+    if(kk==="film"){ const seen=new Set(); out=[]; for(const c of r){ let n=vClean(c.name).replace(QRX,"").replace(/\s{2,}/g," ").trim(); const ym=n.match(/\(?\b((?:19|20)\d{2})\b\)?\s*$/); const yr=ym?ym[1]:""; if(ym) n=n.slice(0,ym.index).replace(/[\s._\-–—(\[]+$/,""); n=n||c.name; const dk=(n+"|"+yr+"|"+(/dublaj|türkçe|turkce/i.test(c.name)?"d":/altyaz|sub/i.test(c.name)?"s":"")).toLocaleLowerCase("tr"); if(seen.has(dk)) continue; seen.add(dk); out.push({...c,name:n+(yr?" ("+yr+")":""),q:n.toLocaleLowerCase("tr"),cat:vCat(c.grp),cc:"ZZ"}); }
+      out.sort((a,b)=>collator.compare(a.name,b.name)); }
+    else { const map=new Map(); for(const c of r){ let t=c.name,se=0,ep=0,rest="",hit=false; for(const rx of SRX){ const m=String(c.name).match(rx); if(m&&vClean(m[1]).length>1){ t=vClean(m[1]); se=+m[2]; ep=+m[3]; rest=vClean(m[4]); hit=true; break; } } if(!hit){ t=vClean(c.name)||c.name; }
+        const k=t.toLocaleLowerCase("tr"); let g=map.get(k); if(!g){ g={name:t,logo:c.logo,kind:"dizi",ser:true,eps:[],cat:vCat(c.grp),cc:"ZZ",url:"ser:"+k,q:k}; map.set(k,g); } if(!g.logo&&c.logo) g.logo=c.logo;
+        g.eps.push({...c,se,ep,name:hit?("S"+se+" · B"+ep+(rest?" · "+rest:"")):vClean(c.name)||c.name,q:(t+" "+rest).toLocaleLowerCase("tr"),cat:g.cat,cc:"ZZ",logo:c.logo||g.logo}); }
+      out=[...map.values()]; for(const g of out){ g.eps.sort((a,b)=>a.se-b.se||a.ep-b.ep); const ss=new Set(g.eps.map(e=>e.se)); g.name=g.name+" · "+(ss.size>1&&g.eps.length>1?ss.size+" sezon · ":"")+g.eps.length+" bölüm"; }
+      out.sort((a,b)=>collator.compare(a.q,b.q)); }
+    return vodC[key]=out; }
+  function byKind(all,m){ const kk=m.k&&KS.includes(m.k)?m.k:(KS.find(x=>all.some(c=>(c.kind||"canli")===x))||"canli"); m.k=kk; const r=all.filter(c=>(c.kind||"canli")===kk); return kk==="canli"?r:vodCompile(all,r,kk,String(m.v)); }
+  function openSeries(c){ serOpen=c; list=c.eps; $("#tvQ").value=""; flt={cc:"",cat:"",key:flt.key}; renderTop(); serBar(); renderList(); $("#tvListT").textContent=c.name.split(" · ")[0]; }
+  function serBar(){ if(serOpen&&!$("#tvChips").querySelector("[data-back]")) $("#tvChips").insertAdjacentHTML("afterbegin",'<button type="button" data-back="1" class="on">⬅ '+esc(serOpen.name.split(" · ")[0])+'</button>'); }
+  function serExit(){ serOpen=null; $("#tvQ").value=""; list=byKind(cache["l"+mode.v]||[],mode); renderTop(); renderList(); }
+  $("#tvChips").addEventListener("click",e=>{ const b=e.target.closest("[data-back]"); if(!b) return; e.stopImmediatePropagation(); e.preventDefault(); serExit(); },true);
   function loadUser(l,prog){ if(inflight[l.id]) return inflight[l.id];
     return inflight[l.id]=(async()=>{ try{ const raw=await fetchUser(l); stamp(l.id); const ch=raw.map(c=>({...c,geo:false})); await enrich(ch,prog); cache["l"+l.id]=ch; idbPut(l.id,ch); return ch; } finally{ delete inflight[l.id]; } })(); }
   function bgRefresh(l,m){ if(l.type==="file") return; const old=(cache["l"+l.id]||[]).length;
@@ -4038,7 +4091,7 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
   }
   const modeName=()=>mode.t==="c"?cname(mode.v):mode.t==="f"?"Favoriler":mode.t==="r"?"Kayıtlarım":mode.t==="u"?"Listem":mode.t==="l"?((myLists.find(x=>x.id===mode.v)||{}).name||"Listem"):(CATS.find(c=>c[0]===mode.v)||[,""])[1];
   async function setMode(m){
-    fltReset(m); if(m.t==="l") save("dr-tvlast",m.v); mode=m; save("dr-tvmode",(m.t==="f"||m.t==="r"||m.t==="u"||m.t==="l")?{t:"c",v:"TR"}:m); renderTop(); if(m.t==="r"){ renderTvRecs(); return; } if(m.t==="u"){ renderTvLists(); return; }
+    serOpen=null; fltReset(m); if(m.t==="l") save("dr-tvlast",m.v); mode=m; save("dr-tvmode",(m.t==="f"||m.t==="r"||m.t==="u"||m.t==="l")?{t:"c",v:"TR"}:m); renderTop(); if(m.t==="r"){ renderTvRecs(); return; } if(m.t==="u"){ renderTvLists(); return; }
     $("#tvList").innerHTML='<div class="tv-empty">Kanallar yükleniyor…</div>'; $("#tvCount").textContent="";
     try{ list = m.t==="f" ? favs.slice() : await fetchList(m); }catch(e){ list=[]; $("#tvList").innerHTML= m.t==="l" ? '<div class="tv-empty"><b>Liste açılamadı</b><br>'+esc((e&&e.vx)||"Bağlantı kurulamadı.")+'<br><br>Çözüm: APK uygulamasında dene. Ya da adresi Chrome\'da açıp inen .m3u dosyasını Listem → Liste ekle → Dosya ile ekle.</div>' : '<div class="tv-empty">Kanal listesine ulaşılamadı. İnternetini kontrol edip tekrar dene.</div>'; return; }
     if(m.t==="l") renderTop();
@@ -4069,20 +4122,25 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
   function setOn(i){ try{ stripDraw(); }catch(e){} const el=$("#tvList"); el.querySelectorAll(".tv-ch.on").forEach(b=>b.classList.remove("on")); const b=el.querySelector('.tv-ch[data-i="'+i+'"]'); if(b) b.classList.add("on"); }
   function scrollToIdx(i){ const el=$("#tvList"), top=Math.floor(i/COLS)*RH, h=el.clientHeight; if(top<el.scrollTop||top+RH>el.scrollTop+h) el.scrollTop=Math.max(0,top-h/2+RH/2); vlDraw(true); }
   function fltCount(){ const cc=new Map(),cat=new Map(); for(const c of list){ const a=c.cc||"ZZ",k=c.cat||"other"; if(!flt.cat||k===flt.cat) cc.set(a,(cc.get(a)||0)+1); if(!flt.cc||a===flt.cc) cat.set(k,(cat.get(k)||0)+1); } fo={cc,cat}; }
-  function filtUpdate(){ const on=mode.t==="c"||mode.t==="k"||mode.t==="l"; const F=$("#tvFilt"); F.hidden=!on; if(!on) return; fltCount();
-    const bc=$("#tvFc"), bk=$("#tvFk"); bc.hidden=mode.t==="c";
+  function filtUpdate(){ const on=(mode.t==="c"||mode.t==="k"||mode.t==="l")&&!serOpen; const F=$("#tvFilt"); F.hidden=!on; if(!on) return; fltCount();
+    const bc=$("#tvFc"), bk=$("#tvFk"); bc.hidden=mode.t==="c"||vodOn();
     bc.querySelector("i").textContent=flt.cc?flag(flt.cc):"🌍"; bc.querySelector("span").textContent=flt.cc?ccName(flt.cc):"Tüm ülkeler"; bc.classList.toggle("on",!!flt.cc);
-    bk.querySelector("span").textContent=flt.cat?CATL[flt.cat]:"Tüm türler"; bk.classList.toggle("on",!!flt.cat);
+    bk.querySelector("span").textContent=flt.cat?(CATL[flt.cat]||flt.cat):"Tüm türler"; bk.classList.toggle("on",!!flt.cat);
     { const L=mode.t==="l"&&myLists.find(x=>x.id===mode.v); $("#tvFa").hidden=!(L&&L.type!=="file"); } }
-  function renderList(){
+  function renderList(){ try{ $("#tv").classList.remove("cmp"); }catch(e){}
     const q=$("#tvQ").value.trim().toLocaleLowerCase("tr");
     filtUpdate();
+    if(flt.cat&&!list.some(c=>(c.cat||"other")===flt.cat)) flt.cat=""; if(flt.cc&&!list.some(c=>(c.cc||"ZZ")===flt.cc)) flt.cc="";
     shown=list.filter(c=>(!q||(c.q||String(c.name).toLocaleLowerCase("tr")).includes(q))&&(!flt.cc||(c.cc||"ZZ")===flt.cc)&&(!flt.cat||(c.cat||"other")===flt.cat)&&!(hideBad&&bad.has(c.url))&&!(hideGeo&&c.geo));
-    cur=-1; $("#tvCount").textContent=shown.length+" kanal";
+    cur=-1; $("#tvCount").textContent=shown.length+(serOpen?" bölüm":vodOn()?(mode.k==="film"?" film":" dizi"):" kanal");
     const el=$("#tvList"); vl.box=null; layout(); try{ stripDraw(); }catch(e){}
     if(!shown.length){el.innerHTML='<div class="tv-empty">'+(mode.t==="f"?"Henüz favori yok. Kanal açıkken ☆ düğmesine bas.":"Kanal bulunamadı.")+'</div>';return;}
     el.innerHTML='<div class="tv-vbox" style="height:'+(Math.ceil(shown.length/COLS)*RH)+'px"></div>'; vl.box=el.firstChild; vl.a=vl.b=-1; el.scrollTop=0; vlDraw(true);
   }
+  let cmpY=0, cmpT=0;
+  $("#tvList").addEventListener("scroll",()=>{ const el=$("#tvList"), y=el.scrollTop, T=$("#tv"), now=Date.now(); if(now-cmpT>350){ const cmp=T.classList.contains("cmp");
+      if(!cmp&&y-cmpY>36&&el.scrollHeight-el.clientHeight>260){ T.classList.add("cmp"); cmpT=now; cmpY=y; } else if(cmp&&(cmpY-y>30||y<8)){ T.classList.remove("cmp"); cmpT=now; cmpY=y; } else if(!cmp&&y<cmpY) cmpY=y; else if(cmp&&y>cmpY) cmpY=y; } },{passive:true});
+  setInterval(()=>{ if(!open) return; const T=$("#tv"); T.classList.toggle("noplay",cur<0); T.classList.toggle("vod",vodOn()); },300);
   $("#tvList").addEventListener("scroll",()=>{ if(!vl.box||vl.raf) return; vl.raf=requestAnimationFrame(()=>{ vl.raf=0; vlDraw(false); }); },{passive:true});
   window.addEventListener("resize",()=>{ if(open) vlDraw(true); });
   /* ülke / tür seçici */
@@ -4094,7 +4152,7 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
   $("#tv").appendChild(PK); let pk="";
   function pkRender(){ const q=fold($("#tvPickQ").value.trim()), map=pk==="cc"?fo.cc:fo.cat, sel=pk==="cc"?flt.cc:flt.cat; let tot=0; map.forEach(n=>tot+=n);
     let rows=[...map.entries()].map(([k,n])=>({k,n,l:pk==="cc"?ccName(k):(CATL[k]||k)}));
-    if(pk==="cc") rows.sort((a,b)=>(a.k==="ZZ")-(b.k==="ZZ")||b.n-a.n||a.l.localeCompare(b.l,"tr")); else rows.sort((a,b)=>CATORD.indexOf(a.k)-CATORD.indexOf(b.k));
+    if(pk==="cc") rows.sort((a,b)=>(a.k==="ZZ")-(b.k==="ZZ")||b.n-a.n||a.l.localeCompare(b.l,"tr")); else rows.sort((a,b)=>(CATORD.indexOf(a.k)-CATORD.indexOf(b.k))||a.l.localeCompare(b.l,"tr"));
     if(q) rows=rows.filter(r=>fold(r.l).includes(q));
     $("#tvPickL").innerHTML=(q?"":`<button type="button" data-v="" class="${sel?"":"on"}"><span>${pk==="cc"?"🌍 Tüm ülkeler":"🏷 Tüm türler"}</span><small>${tot}</small></button>`)+rows.map(r=>`<button type="button" data-v="${esc(r.k)}" class="${sel===r.k?"on":""}"><span>${pk==="cc"?flag(r.k)+" ":""}${esc(r.l)}</span><small>${r.n}</small></button>`).join("")||'<div class="tv-empty">Sonuç yok</div>'; }
   function pkOpen(k){ pk=k; fltCount(); $("#tvPickT").textContent=k==="cc"?"Ülke seç":"Tür seç"; $("#tvPickQ").value=""; $("#tvPickQ").hidden=k!=="cc"; PK.hidden=false; pkRender(); }
@@ -4257,7 +4315,7 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
     try{ if(e._u) URL.revokeObjectURL(e._u); e._u=URL.createObjectURL(blob); e.src=e._u; e.play().catch(()=>{}); }catch(x){}
   };
   window.addEventListener("popstate",()=>{ if(open) tvBack(true); });
-  $("#tvList").addEventListener("click",e=>{ const st=e.target.closest("[data-st]"); const b=e.target.closest(".tv-ch"); if(st&&b){ e.stopPropagation(); const c=shown[+b.dataset.i]; if(c) toggleFav(c); return; } if(b) play(+b.dataset.i);});
+  $("#tvList").addEventListener("click",e=>{ const st=e.target.closest("[data-st]"); const b=e.target.closest(".tv-ch"); if(st&&b){ e.stopPropagation(); const c=shown[+b.dataset.i]; if(c) toggleFav(c); return; } if(b){ const cc=shown[+b.dataset.i]; if(cc&&cc.ser){ openSeries(cc); return; } play(+b.dataset.i); } });
   $("#tvStrip").addEventListener("click",e=>{ const b=e.target.closest(".tv-sc"); if(b) play(+b.dataset.i); });
   window.vxTvRelayout=()=>{ try{ layout(); if(vl.box){ vl.box.style.height=Math.ceil(shown.length/COLS)*RH+"px"; vl.a=vl.b=-1; vlDraw(true); if(cur>=0) scrollToIdx(cur); } stripDraw(); }catch(e){} };
   { let lw=0; window.addEventListener("resize",()=>{ const w=$("#tvList").clientWidth; if(Math.abs(w-lw)>40){ lw=w; if(!$("#tv").hidden) window.vxTvRelayout(); } }); }
