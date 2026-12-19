@@ -356,7 +356,7 @@ body.playing .bt b{animation-duration:1.05s}
 .srow{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;border:0;border-top:1px solid color-mix(in srgb,var(--cline,var(--line)) 80%,transparent);background:transparent;color:inherit;font:inherit;padding:12px 2px}
 .srow.col{flex-direction:column;align-items:stretch;gap:9px}
 .xsc{flex:1;min-width:0}.xsc b{display:block;font-size:14.5px}.xsc small{display:block;font-size:12px;opacity:.66;margin-top:2px;line-height:1.35}
-.xsa{flex:none;font-weight:800;font-size:13px;color:var(--accent)}
+.xsa{flex:none;font-weight:800;font-size:13px;color:var(--accent);max-width:36%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sact{cursor:pointer}.sact:active{opacity:.7}
 .vsw2{flex:none;width:50px;height:30px;border-radius:15px;border:0;background:color-mix(in srgb,var(--mute,#888) 45%,transparent);position:relative;cursor:pointer;transition:background .25s;padding:0}
 .vsw2 i{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:transform .25s cubic-bezier(.3,.9,.3,1.2)}
@@ -2808,6 +2808,7 @@ async function djPool(force, opts) {
   if (djIcy()) {
     const r = await djPoll(cands.map(x => x.s.stream), 3500);
     out = cands.filter(x => x.s.stream in r && djKind(r[x.s.stream], x.s.name) === "music").map(x => ({ s: x.s, title: r[x.s.stream], sc: x.sc + (my && djArtist(r[x.s.stream]) === my && vxs("djm", "off") === "dj" ? 6 : 0) })).sort((a, b) => b.sc - a.sc);
+    if (!out.length) out = cands.filter(x => x.s.stream in r && !/^(speech|station)$/.test(djKind(r[x.s.stream], x.s.name))).map(x => ({ s: x.s, title: r[x.s.stream], loose: true, sc: x.sc })).sort((a, b) => b.sc - a.sc);
   } else out = cands.map(x => ({ s: x.s, title: "", sc: x.sc }));
   if (!opts) { DJ.pool = out; DJ.poolKey = s.id; DJ.poolT = Date.now(); }
   return out;
@@ -2846,7 +2847,7 @@ async function djXfade(c, why, ms) {
   } catch (e) { return false; } finally { DJ.busy = false; }
 }
 function djGate() {
-  try { const c = navigator.connection; if (vxs("djwifi", true) && c && c.type === "cellular") { if (Date.now() - (DJ.wifiT || 0) > 600000) { DJ.wifiT = Date.now(); toast("Akıllı DJ mobil veride bekliyor. Ayarlar’dan değiştirebilirsin.", 4500); } return true; } } catch (e) {}
+  try { const c = navigator.connection; if (vxs("djwifi", false) && c && c.type === "cellular") { if (Date.now() - (DJ.wifiT || 0) > 600000) { DJ.wifiT = Date.now(); toast("Akıllı DJ mobil veride bekliyor. Ayarlar’dan değiştirebilirsin.", 4500); } return true; } } catch (e) {}
   return DJ.batLow;
 }
 try { navigator.getBattery && navigator.getBattery().then(b => { const u = () => { DJ.batLow = b.level < 0.15 && !b.charging; }; u(); b.addEventListener("levelchange", u); b.addEventListener("chargingchange", u); }); } catch (e) {}
@@ -2859,7 +2860,7 @@ async function djSwitch(why) {
   list = list.concat(await djPool(false));
   for (const c of list.slice(0, 3)) {
     if (current !== prev || !wantPlay) return false;
-    if (djIcy()) { const r2 = await djPoll([c.s.stream], 3000); if (djKind(r2[c.s.stream], c.s.name) !== "music") { DJ.skip.add(c.s.id); continue; } }
+    if (djIcy()) { const r2 = await djPoll([c.s.stream], 3000); { const k2 = djKind(r2[c.s.stream], c.s.name); if (!(c.s.stream in r2) || (c.loose ? /^(speech|station)$/.test(k2) : k2 !== "music")) { DJ.skip.add(c.s.id); continue; } } }
     ok = await djXfade(c.s, why); if (ok) { DJ.sw.push(Date.now()); DJ.origin = { s: prev, t: Date.now() }; toast("🎧 DJ: konuşma atlandı → " + c.s.name, 4500); return true; }
   }
   if (!ok && Date.now() - (DJ.noPoolT || 0) > 300000) { DJ.noPoolT = Date.now(); toast("Akıllı DJ uygun bir yedek radyo bulamadı.", 3500); }
@@ -2883,7 +2884,7 @@ async function djTick() {
         const title = r[s.stream], kind = djKind(title, s.name); DJ.kind = kind;
         if (title && title !== DJ.title) { DJ.title = title; DJ.titleT = Date.now(); if (kind === "music") { DJ.musicN++; if (hist) tlPush(s, title); } }
         if (mode !== "off") {
-          const speechy = DJ.musicN >= 2 && (kind === "speech" || kind === "station" || kind === "none");
+          const speechy = DJ.musicN >= 1 && (kind === "speech" || kind === "station" || kind === "none");
           const anSp = DJ.sp >= 10 && kind !== "music";
           DJ.bad = speechy ? DJ.bad + 1 : 0;
           if (speechy) delay = 2500;
@@ -2895,11 +2896,12 @@ async function djTick() {
   } catch (e) {}
   djSched(delay);
 }
+function djShort() { const m = vxs("djm", "off"); if (m === "off") return "Kapalı"; if (!djIcy()) return "APK gerek"; if (!current || current.local) return "Bekliyor"; if (DJ.sid === current.id && DJ.musicN < 1) return "Bilgi yok"; return "Aktif"; }
 function djStatusText() {
   const m = vxs("djm", "off"); if (m === "off") return "Kapalı";
   if (!djIcy()) return "Sadece uygulamada (APK) çalışır";
   if (!current || current.local) return "Radyo çalınca devreye girer";
-  if (DJ.sid === current.id && DJ.musicN < 2) return "Bu radyoda şarkı bilgisi yok, izliyor";
+  if (DJ.sid === current.id && DJ.musicN < 1) return "Bu radyoda şarkı bilgisi yok, izliyor";
   return "Hazır · " + (DJ.title ? DJ.title : "şarkı bekleniyor");
 }
 // ---- bağlantı kopunca otomatik kurtarma ----
@@ -2969,6 +2971,18 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-tastep]")) { tastePlay(); return; }
   const mp = e.target.closest("[data-moodref]"); if (mp) { moodNow(true); return; }
 });
+// ---- ses tuşu: 2 kez bas ----
+let vkLast = 0;
+window.vxVolKey = dir => {
+  try {
+    if (!vxs("volkeys", true) || Date.now() - vkLast < 700) return; vkLast = Date.now();
+    try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
+    if (dir === "up") { if (!current) { toast("Önce bir radyo çal."); return; } step(1); toast("⏭ Sonraki kanal", 2000); }
+    else { const p = recent.find(x => current && x.id !== current.id); if (!p) { toast("Eski kanal yok."); return; } play(p); toast("↩ Eski kanal: " + p.name, 2500); }
+  } catch (e) {}
+};
+function volKeysApply() { try { const K = isNative() && plug("ScreenKeeper"); if (K && K.volKeys) K.volKeys({ on: !!vxs("volkeys", true) }); } catch (e) {} }
+setTimeout(volKeysApply, 1200);
 // ---- zevk profili ----
 let TASTE = load("dr-taste", { st: {}, hr: new Array(24).fill(0), tg: {}, cc: {} }), tasteN = 0;
 if (!TASTE.hr || TASTE.hr.length !== 24) TASTE.hr = new Array(24).fill(0);
@@ -3224,11 +3238,12 @@ const SETS = [
     { type: "act", a: "share", t: "Dinlediğim radyoyu paylaş", d: "Bağlantıyı gönder veya kopyala" } ] },
   { id: "dj", ic: "🎧", t: "Akıllı DJ", d: "Konuşmasız müzik, otomatik kurtarma", items: [
     { type: "choice", k: "djm", t: "Akıllı DJ", def: "off", opts: [["off", "Kapalı"], ["skip", "Konuşmayı atla"], ["dj", "DJ modu"]] },
-    { type: "act", a: "djstat", t: "Durum", d: "Bu radyoda DJ’in neler gördüğünü göster", state: () => djStatusText() },
+    { type: "act", a: "djstat", t: "Durum", d: "Bu radyoda DJ’in neler gördüğünü göster", state: () => djShort() },
     { type: "choice", k: "djfade", t: "Geçiş süresi", def: 2500, opts: [[1500, "Kısa"], [2500, "Normal"], [4000, "Uzun"]] },
     { type: "choice", k: "djret", t: "Konuşma bitince", def: "stay", opts: [["stay", "Yeni radyoda kal"], ["back", "Eskisine dön"]] },
-    { type: "switch", k: "djwifi", t: "Sadece Wi‑Fi’da çalışsın", d: "Mobil veride yedek yayın açılmaz", def: true },
+    { type: "switch", k: "djwifi", t: "Sadece Wi‑Fi’da çalışsın", d: "Açıksa mobil veride DJ bekler", def: false },
     { type: "switch", k: "rescue", t: "Yayın koparsa benzer radyoya geç", d: "Radyo geri gelince kendiliğinden döner", def: true },
+    { type: "switch", k: "volkeys", t: "Ses tuşuyla kanal değiştir", d: "Sesi artır tuşuna 2 kez bas: sonraki kanal. Sesi kıs tuşuna 2 kez bas: eski kanal. Ekran açıkken çalışır.", def: true },
     { type: "switch", k: "sdj", t: "Uyku DJ’si", d: "Uyku kapanmadan 12 dk önce sakin müziğe geçer", def: true },
     { type: "switch", k: "hist", t: "Şarkı geçmişini tut", d: "Çalan şarkılar Kitaplık → Şarkılarım’da görünür", def: true },
     { type: "info", t: "Nasıl çalışır?", d: "Radyonun gönderdiği şarkı bilgisini izler. Şarkı bilgisi göndermeyen radyolarda ve tarayıcıda DJ devreye girmez. Sadece uygulamada (APK) çalışır." } ] },
@@ -3271,7 +3286,7 @@ function renderThemeGrid() {
   g.innerHTML = THEMES.map(x => `<button class="eqtheme ${x[0] === cur ? "sel" : ""}" data-th="${x[0]}" style="--swatch:${sw[x[0]]}">${x[1]}${x[0] === cur ? " ✓" : ""}<small>${dsc[x[0]] || ""}</small></button>`).join("");
 }
 const SACT = {
-  globe: () => $("#glOpen").click(), djstat: () => { toast(djStatusText(), 3500); const e = document.querySelector('[data-st="djstat"]'); if (e) e.textContent = djStatusText(); },
+  globe: () => $("#glOpen").click(), djstat: () => { toast(djStatusText(), 4500); const e = document.querySelector('[data-st="djstat"]'); if (e) e.textContent = djShort(); },
   eq: () => $("#eqb").click(), viz: () => $("#vzb").click(), np: () => $("#npOpen").click(), bg: () => $("#bgBtn").click(),
   car: () => $("#carModeBtn").click(), share: () => $("#shareRadioBtn").click(),
   wake: () => { $("#wakeBtn").click(); setTimeout(() => { const e = document.querySelector('[data-st="wake"]'); if (e) e.textContent = wakeOn ? "Açık" : "Kapalı"; }, 120); },
@@ -3287,7 +3302,7 @@ const SACT = {
 document.addEventListener("click", e => {
   const a = e.target.closest("#ayar [data-act]"); if (a) { const f = SACT[a.dataset.act]; if (f) f(); return; }
   const hd = e.target.closest("#ayar .xa-h"); if (hd) { const s = hd.parentElement, id = s.dataset.g, was = s.classList.contains("open"); document.querySelectorAll("#ayar .xa").forEach(x => { x.classList.remove("open"); x.querySelector(".xa-h").setAttribute("aria-expanded", "false"); }); if (!was) { s.classList.add("open"); hd.setAttribute("aria-expanded", "true"); accOpen = id; setTimeout(() => s.scrollIntoView({ block: "nearest", behavior: "smooth" }), 260); } else accOpen = ""; save("dr-acc", accOpen); return; }
-  const sw = e.target.closest("#ayar [data-sw]"); if (sw) { const on = sw.getAttribute("aria-checked") !== "true"; sw.setAttribute("aria-checked", on); vxsSet(sw.dataset.sw, on); return; }
+  const sw = e.target.closest("#ayar [data-sw]"); if (sw) { const on = sw.getAttribute("aria-checked") !== "true"; sw.setAttribute("aria-checked", on); vxsSet(sw.dataset.sw, on); if (sw.dataset.sw === "volkeys") volKeysApply(); return; }
   const pv = e.target.closest("#ayar [data-prev]"); if (pv) { vxTrans(() => {}, "tv"); return; }
   const c = e.target.closest("#ayar [data-chs] button[data-v]"); if (c) {
     const grp = c.parentElement, key = grp.dataset.chs, v = c.dataset.v;

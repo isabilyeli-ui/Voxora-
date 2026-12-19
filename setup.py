@@ -390,6 +390,34 @@ public class MainActivity extends BridgeActivity {
             getBridge().getWebView().resumeTimers();
         } catch (Exception e) { }
     }
+    public static volatile boolean volKeys = false;
+    private long lastKeyT = 0; private int lastKeyC = 0; private int volBefore = 0;
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent ev) {
+        try {
+            int c = ev.getKeyCode();
+            if (volKeys && (c == android.view.KeyEvent.KEYCODE_VOLUME_UP || c == android.view.KeyEvent.KEYCODE_VOLUME_DOWN)) {
+                if (ev.getAction() == android.view.KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0) {
+                    long now = System.currentTimeMillis();
+                    android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+                    if (lastKeyC == c && now - lastKeyT < 450) {
+                        lastKeyC = 0;
+                        am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, volBefore, 0);
+                        final String d = c == android.view.KeyEvent.KEYCODE_VOLUME_UP ? "up" : "down";
+                        runOnUiThread(new Runnable() { @Override public void run() {
+                            try { getBridge().getWebView().evaluateJavascript("window.vxVolKey&&window.vxVolKey('" + d + "')", null); } catch (Exception e) { }
+                        } });
+                        return true;
+                    }
+                    lastKeyC = c; lastKeyT = now;
+                    volBefore = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC);
+                } else if (lastKeyC == 0 && ev.getAction() == android.view.KeyEvent.ACTION_UP) {
+                    return true;
+                }
+            }
+        } catch (Exception e) { }
+        return super.dispatchKeyEvent(ev);
+    }
     @Override public void onPause() { super.onPause(); keepAlive(); }
     @Override public void onStop() { super.onStop(); keepAlive(); }
 }
@@ -450,6 +478,12 @@ public class ScreenKeeperPlugin extends Plugin {
                 } catch (Exception e) { }
             }
         });
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void volKeys(PluginCall call) {
+        MainActivity.volKeys = Boolean.TRUE.equals(call.getBoolean("on", false));
         call.resolve();
     }
 
