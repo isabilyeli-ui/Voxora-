@@ -60,6 +60,271 @@ def project():
 
 PERMS = ["INTERNET", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "POST_NOTIFICATIONS", "WAKE_LOCK"]
 
+PROXY_JAVA = r"""package PKG;
+
+import java.io.*;
+import java.net.*;
+import java.util.concurrent.*;
+
+/** Yerel (127.0.0.1) köprü: radyo yayınını CORS izniyle iletir; ekolayzır her radyoda çalışsın diye. */
+public class StreamProxy {
+    private static ServerSocket ss;
+    private static String token = "";
+    private static final ExecutorService pool = Executors.newCachedThreadPool();
+
+    public static synchronized int start() throws IOException {
+        if (ss != null && !ss.isClosed()) return ss.getLocalPort();
+        ss = new ServerSocket(0, 50, InetAddress.getByAddress(new byte[]{127, 0, 0, 1}));
+        token = Long.toHexString(new java.security.SecureRandom().nextLong()) + Long.toHexString(System.nanoTime());
+        final ServerSocket s = ss;
+        Thread t = new Thread(new Runnable() {
+            @Override public void run() {
+                while (!s.isClosed()) {
+                    try {
+                        final Socket c = s.accept();
+                        pool.execute(new Runnable() { @Override public void run() { handle(c); } });
+                    } catch (IOException e) { break; }
+                }
+            }
+        }, "vx-proxy");
+        t.setDaemon(true); t.start();
+        return ss.getLocalPort();
+    }
+
+    public static String token() { return token; }
+
+    private static String readHead(InputStream in) throws IOException {
+        StringBuilder sb = new StringBuilder(); int c, n = 0;
+        while ((c = in.read()) != -1 && n++ < 16384) {
+            sb.append((char) c);
+            int l = sb.length();
+            if (l >= 4 && sb.charAt(l - 1) == '\n' && sb.charAt(l - 2) == '\r' && sb.charAt(l - 3) == '\n' && sb.charAt(l - 4) == '\r') break;
+        }
+        return sb.toString();
+    }
+
+    private static void reply(OutputStream o, String status, String extra) throws IOException {
+        o.write(("HTTP/1.1 " + status + "\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: *\r\nCache-Control: no-store\r\nConnection: close\r\n" + extra + "\r\n").getBytes("UTF-8"));
+        o.flush();
+    }
+
+    private static void handle(Socket c) {
+        HttpURLConnection conn = null;
+        try {
+            c.setTcpNoDelay(true);
+            InputStream in = c.getInputStream(); OutputStream out = c.getOutputStream();
+            String head = readHead(in);
+            String first = head.indexOf("\r\n") > 0 ? head.substring(0, head.indexOf("\r\n")) : head;
+            String[] p = first.split(" ");
+            if (p.length < 2) return;
+            if ("OPTIONS".equals(p[0])) { reply(out, "204 No Content", "Content-Length: 0\r\n"); return; }
+            String path = p[1], q = path.indexOf('?') >= 0 ? path.substring(path.indexOf('?') + 1) : "";
+            String t = null, u = null;
+            for (String kv : q.split("&")) {
+                int i = kv.indexOf('=');
+                if (i < 0) continue;
+                String k = kv.substring(0, i), v = URLDecoder.decode(kv.substring(i + 1), "UTF-8");
+                if ("t".equals(k)) t = v; else if ("u".equals(k)) u = v;
+            }
+            if (t == null || !t.equals(token) || u == null || !(u.startsWith("http://") || u.startsWith("https://"))) { reply(out, "403 Forbidden", "Content-Length: 0\r\n"); return; }
+            String url = u; int code = 0;
+            for (int hop = 0; hop < 6; hop++) {
+                conn = (HttpURLConnection) new URL(url).openConnection();
+                conn.setInstanceFollowRedirects(false);
+                conn.setConnectTimeout(8000); conn.setReadTimeout(20000);
+                conn.setRequestProperty("User-Agent", "Mozilla/5.0 Voxora");
+                conn.setRequestProperty("Icy-MetaData", "0");
+                conn.setRequestProperty("Accept", "*/*");
+                code = conn.getResponseCode();
+                if (code >= 300 && code < 400) {
+                    String loc = conn.getHeaderField("Location"); conn.disconnect();
+                    if (loc == null) break;
+                    url = new URL(new URL(url), loc).toString(); continue;
+                }
+                break;
+            }
+            if (code >= 400 || code == 0) { reply(out, "502 Bad Gateway", "Content-Length: 0\r\n"); return; }
+            String ct = conn.getContentType(); if (ct == null || ct.length() == 0) ct = "audio/mpeg";
+            reply(out, "200 OK", "Content-Type: " + ct + "\r\n");
+            InputStream up = conn.getInputStream(); byte[] buf = new byte[8192]; int n;
+            while ((n = up.read(buf)) > 0) out.write(buf, 0, n);
+            out.flush();
+        } catch (Exception e) {
+        } finally {
+            try { if (conn != null) conn.disconnect(); } catch (Exception e) {}
+            try { c.close(); } catch (Exception e) {}
+        }
+    }
+}
+"""
+
+PROXY_PLUGIN = r"""package PKG;
+
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+@CapacitorPlugin(name = "StreamProxy")
+public class StreamProxyPlugin extends Plugin {
+    @PluginMethod
+    public void start(PluginCall call) {
+        try {
+            int port = StreamProxy.start();
+            JSObject r = new JSObject();
+            r.put("port", port);
+            r.put("token", StreamProxy.token());
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject("proxy başlatılamadı");
+        }
+    }
+}
+"""
+
+ICY_FETCH = r"""package PKG;
+
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public class IcyFetch {
+    private static final Pattern TITLE = Pattern.compile("StreamTitle='(.*?)'\\s*;", Pattern.DOTALL);
+
+    private static void skipFully(InputStream in, long n) throws Exception {
+        byte[] buf = new byte[4096];
+        while (n > 0) {
+            int r = in.read(buf, 0, (int) Math.min(buf.length, n));
+            if (r < 0) throw new java.io.EOFException();
+            n -= r;
+        }
+    }
+
+    private static String decode(byte[] b) {
+        try {
+            String s = new String(b, "UTF-8");
+            if (s.indexOf('\uFFFD') >= 0) s = new String(b, "windows-1254");
+            return s;
+        } catch (Exception e) { return new String(b); }
+    }
+
+    /** Döner: {şarkı başlığı veya null, radyo adı veya null}; ulaşılamazsa null. */
+    public static String[] fetch(String u, int timeout) {
+        HttpURLConnection c = null;
+        try {
+            String url = u;
+            long deadline = System.currentTimeMillis() + timeout + 2000;
+            for (int hop = 0; hop < 5; hop++) {
+                c = (HttpURLConnection) new URL(url).openConnection();
+                c.setInstanceFollowRedirects(false);
+                c.setConnectTimeout(timeout);
+                c.setReadTimeout(timeout);
+                c.setRequestProperty("Icy-MetaData", "1");
+                c.setRequestProperty("User-Agent", "VLC/3.0.18 LibVLC/3.0.18");
+                c.setRequestProperty("Accept", "*/*");
+                int code = c.getResponseCode();
+                if (code >= 300 && code < 400) {
+                    String l = c.getHeaderField("Location");
+                    c.disconnect();
+                    if (l == null) return null;
+                    url = new URL(new URL(url), l).toString();
+                    c = null;
+                    continue;
+                }
+                break;
+            }
+            if (c == null) return null;
+            String name = c.getHeaderField("icy-name");
+            String mi = c.getHeaderField("icy-metaint");
+            if (mi == null) return new String[] { null, name };
+            int metaint = Integer.parseInt(mi.trim());
+            if (metaint <= 0 || metaint > 262144) return new String[] { null, name };
+            InputStream in = c.getInputStream();
+            for (int tries = 0; tries < 3 && System.currentTimeMillis() < deadline; tries++) {
+                skipFully(in, metaint);
+                int len = in.read();
+                if (len < 0) break;
+                len *= 16;
+                if (len == 0) continue;
+                byte[] b = new byte[len];
+                int got = 0;
+                while (got < len) {
+                    int r = in.read(b, got, len - got);
+                    if (r < 0) break;
+                    got += r;
+                }
+                Matcher m = TITLE.matcher(decode(b));
+                if (m.find()) {
+                    String t = m.group(1).trim();
+                    if (t.length() > 0) return new String[] { t, name };
+                }
+            }
+            return new String[] { null, name };
+        } catch (Throwable e) {
+            return null;
+        } finally {
+            try { if (c != null) c.disconnect(); } catch (Throwable x) { }
+        }
+    }
+}
+"""
+ICY_PLUGIN = r"""package PKG;
+
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
+@CapacitorPlugin(name = "Icy")
+public class IcyPlugin extends Plugin {
+    @PluginMethod
+    public void nowPlaying(final PluginCall call) {
+        final int timeout = call.getInt("timeout", 6000);
+        JSArray arr = call.getArray("urls");
+        final List<String> urls = new ArrayList<String>();
+        try {
+            if (arr != null) for (int i = 0; i < arr.length(); i++) urls.add(arr.getString(i));
+        } catch (Exception e) { }
+        ExecutorService ex = Executors.newFixedThreadPool(16);
+        List<Future<String[]>> fs = new ArrayList<Future<String[]>>();
+        for (final String u : urls) {
+            fs.add(ex.submit(new Callable<String[]>() {
+                @Override public String[] call() { return IcyFetch.fetch(u, timeout); }
+            }));
+        }
+        JSArray items = new JSArray();
+        for (int i = 0; i < urls.size(); i++) {
+            String[] r = null;
+            try { r = fs.get(i).get(timeout * 3L + 4000L, TimeUnit.MILLISECONDS); } catch (Throwable e) { }
+            if (r == null) continue;
+            JSObject o = new JSObject();
+            try {
+                o.put("url", urls.get(i));
+                o.put("title", r[0] == null ? "" : r[0]);
+                o.put("name", r[1] == null ? "" : r[1]);
+            } catch (Exception e) { }
+            items.put(o);
+        }
+        ex.shutdownNow();
+        JSObject ret = new JSObject();
+        ret.put("items", items);
+        call.resolve(ret);
+    }
+}
+"""
+
 def patch():
     res = "android/app/src/main/res"
     # 1) manifest
@@ -86,6 +351,8 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(ScreenKeeperPlugin.class);
+        registerPlugin(IcyPlugin.class);
+        registerPlugin(StreamProxyPlugin.class);
         super.onCreate(savedInstanceState);
     }
     private void keepAlive() {
@@ -119,8 +386,42 @@ public class ScreenKeeperPlugin extends Plugin {
         });
         call.resolve();
     }
+
+    @PluginMethod
+    public void setBrightness(final PluginCall call) {
+        final float v = call.getFloat("value", -1f);
+        getActivity().runOnUiThread(new Runnable() {
+            @Override public void run() {
+                WindowManager.LayoutParams lp = getActivity().getWindow().getAttributes();
+                lp.screenBrightness = v < 0 ? WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE : Math.max(0.02f, Math.min(1f, v));
+                getActivity().getWindow().setAttributes(lp);
+            }
+        });
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void getBrightness(PluginCall call) {
+        float v = 0.5f;
+        try {
+            float cur = getActivity().getWindow().getAttributes().screenBrightness;
+            if (cur >= 0) v = cur;
+            else v = android.provider.Settings.System.getInt(getActivity().getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, 128) / 255f;
+        } catch (Exception e) {}
+        com.getcapacitor.JSObject r = new com.getcapacitor.JSObject();
+        r.put("value", (double) v);
+        call.resolve(r);
+    }
 }
 """ % pkg)
+    # 3b) "şu an ne çalıyor" için ICY meta veri okuyucu eklentisi
+    for f in glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True):
+        pkg2 = re.search(r"package\s+([\w.]+);", open(f, encoding="utf-8").read()).group(1)
+        d2 = os.path.dirname(f)
+        open(os.path.join(d2, "IcyFetch.java"), "w", encoding="utf-8").write(ICY_FETCH.replace("PKG", pkg2))
+        open(os.path.join(d2, "IcyPlugin.java"), "w", encoding="utf-8").write(ICY_PLUGIN.replace("PKG", pkg2))
+        open(os.path.join(d2, "StreamProxy.java"), "w", encoding="utf-8").write(PROXY_JAVA.replace("PKG", pkg2))
+        open(os.path.join(d2, "StreamProxyPlugin.java"), "w", encoding="utf-8").write(PROXY_PLUGIN.replace("PKG", pkg2))
     # 4) ikonlar ve açılış ekranı
     bgx = glob.glob(res + "/values/ic_launcher_background.xml")
     for f in bgx:
