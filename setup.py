@@ -430,6 +430,30 @@ public class ScreenKeeperPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void immersive(final PluginCall call) {
+        final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(new Runnable() {
+            @Override public void run() {
+                try {
+                    android.view.Window w = getActivity().getWindow();
+                    if (android.os.Build.VERSION.SDK_INT >= 28) {
+                        WindowManager.LayoutParams lp = w.getAttributes();
+                        lp.layoutInDisplayCutoutMode = on ? (android.os.Build.VERSION.SDK_INT >= 30 ? 3 : 1) : 0;
+                        w.setAttributes(lp);
+                    }
+                    android.view.View dv = w.getDecorView();
+                    if (on) {
+                        dv.setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | android.view.View.SYSTEM_UI_FLAG_FULLSCREEN | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+                    } else {
+                        dv.setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_VISIBLE);
+                    }
+                } catch (Exception e) { }
+            }
+        });
+        call.resolve();
+    }
+
+    @PluginMethod
     public void getBrightness(PluginCall call) {
         float v = 0.5f;
         try {
