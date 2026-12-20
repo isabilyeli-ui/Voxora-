@@ -1849,10 +1849,10 @@ function vxwPush() {
   const W = plug("VxWidget"); if (!W || !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) return;
   const nm = current && current.name ? current.name : "";
   const pl = !!current && !audio.paused;
-  const fv = (favs || []).slice(0, 4).map(f => ({ id: String(f.id), n: String(f.name || "Radyo").slice(0, 24) }));
-  const fs = JSON.stringify(fv), sig = nm + "|" + pl + "|" + fs;
+  const fv = (favs || []).slice(0, 6).map(f => ({ id: String(f.id), n: String(f.name || "Radyo").slice(0, 24) }));
+  const lt = !!vxs("wlight", false), fs = JSON.stringify(fv), sig = nm + "|" + pl + "|" + fs + "|" + lt;
   if (sig === vxwSig) return; vxwSig = sig;
-  W.update({ name: nm, playing: pl, favs: fs }).catch(() => {});
+  W.update({ name: nm, playing: pl, favs: fs, light: lt }).catch(() => {});
 }
 window.vxCmd = c => {
   try {
@@ -4177,6 +4177,7 @@ const SETS = [
     { type: "switch", k: "pfs", t: "Yatay çevirince tam ekran", d: "Telefonu yan yatırınca video tüm ekranı kaplar", def: true },
     { type: "switch", k: "focus", t: "Dikeyde sadece video", d: "5 sn dokunmazsan yazılar kararır, dokununca döner", def: true },
     { type: "choice", k: "tab", t: "Tablet düzeni", def: "auto", opts: [["auto", "Otomatik"], ["on", "Açık"], ["off", "Kapalı"]] },
+    { type: "switch", k: "wlight", t: "Açık renkli widget", d: "Ana ekran widget’ları açık zeminli olur (yalnızca APK)", def: false },
     { type: "switch", k: "tvwifi", t: "Mobil veride TV’yi sor", d: "Wi‑Fi yokken video açmadan önce onay ister, veri harcamazsın", def: false },
     { type: "switch", k: "tvgrid", t: "Kanalları logo kutucuğu olarak göster", d: "Kanal logoları ızgara düzeninde görünür; kapalıysa liste olur", def: true },
     { type: "switch", k: "tvstrip", t: "Videonun altında kanal şeridi", d: "Küçük logolara dokunarak kanal değiştir", def: true },
