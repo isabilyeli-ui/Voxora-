@@ -1248,6 +1248,64 @@ html[data-tab="0"] .tv.vod.noplay .tv-sheet{border-radius:0}
 #glBub.on{opacity:1;transform:none}
 .shchips .glb{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#fff));color:var(--on);border-color:transparent;font-weight:800}
 .shchips .glb[aria-pressed="true"]{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
+
+/* Genel arama */
+.gsbtn{margin-left:auto}.gsbtn+.menuicon{margin-left:8px}
+#vxGs,#vxWg{position:fixed;inset:0;z-index:998;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);opacity:0;transform:translateY(14px);transition:.22s;padding-top:env(safe-area-inset-top)}
+#vxGs.on,#vxWg.on{opacity:1;transform:none}
+#vxGs .gs-top{display:flex;gap:8px;align-items:center;padding:12px 12px 6px}
+#vxGs .gs-back{width:42px;height:42px;flex:none;border-radius:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:18px}
+#vxGs .gs-in{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;border-radius:15px;border:1px solid var(--line);background:var(--panel)}
+#vxGs .gs-in input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:16px}
+#vxGs .gs-in input::-webkit-search-cancel-button{display:none}
+#vxGs .gs-in button{border:0;background:transparent;color:var(--mute);font-size:16px;padding:4px}
+#vxGs .gs-row{display:flex;gap:7px;overflow-x:auto;padding:4px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#vxGs .gs-row::-webkit-scrollbar{display:none}
+#vxGs .gs-c{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:700;font-size:13px;padding:8px 13px;border-radius:999px;white-space:nowrap}
+#vxGs .gs-c.on{background:var(--accent);color:var(--on);border-color:transparent}
+#vxGs .gs-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 12px calc(24px + env(safe-area-inset-bottom))}
+#vxGs .gs-h{margin:16px 2px 8px;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--mute);text-transform:uppercase}
+#vxGs .gs-r{display:flex;align-items:center;gap:11px;width:100%;padding:11px 10px;margin-bottom:6px;border-radius:15px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+#vxGs .gs-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);font-size:15px}
+#vxGs .gs-t{flex:1;min-width:0}#vxGs .gs-t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vxGs .gs-t small{display:block;margin-top:2px;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vxGs .gs-f{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:var(--accent);font-size:20px}
+#vxGs .gs-msg{padding:30px 10px;text-align:center;color:var(--mute);font-size:14px}
+#vxGs .gs-more{display:block;width:100%;margin:8px 0;padding:12px;border-radius:14px;border:1px dashed var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700}
+#vxGs .gs-tv{border-style:dashed}
+#vxWg .gs-top{display:flex;gap:8px;align-items:center;padding:12px 12px 6px}
+#vxWg .gs-back{width:42px;height:42px;flex:none;border-radius:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:18px}
+#vxWg .gs-in{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;border-radius:15px;border:1px solid var(--line);background:var(--panel)}
+#vxWg .gs-in input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:16px}
+#vxWg .gs-in button{border:0;background:transparent;color:var(--mute);font-size:16px;padding:4px}
+#vxWg .gs-row{display:flex;gap:7px;overflow-x:auto;padding:4px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#vxWg .gs-row::-webkit-scrollbar{display:none}
+#vxWg .gs-c{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:700;font-size:13px;padding:8px 13px;border-radius:999px;white-space:nowrap}
+#vxWg .gs-c.on{background:var(--accent);color:var(--on);border-color:transparent}
+#vxWg .gs-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 12px calc(24px + env(safe-area-inset-bottom))}
+#vxWg .gs-h{margin:16px 2px 8px;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--mute);text-transform:uppercase}
+#vxWg .gs-r{display:flex;align-items:center;gap:11px;width:100%;padding:11px 10px;margin-bottom:6px;border-radius:15px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+#vxWg .gs-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);font-size:15px}
+#vxWg .gs-t{flex:1;min-width:0}#vxWg .gs-t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vxWg .gs-t small{display:block;margin-top:2px;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vxWg .gs-f{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:var(--accent);font-size:20px}
+#vxWg .gs-msg{padding:30px 10px;text-align:center;color:var(--mute);font-size:14px}
+#vxWg .gs-more{display:block;width:100%;margin:8px 0;padding:12px;border-radius:14px;border:1px dashed var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700}
+#vxWg .gs-tv{border-style:dashed}
+
+#vxTour.lst .tr-track{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 16px 10px}
+#vxTour.lst .tr-dots{display:none}
+.tr-lst{max-width:520px;margin:0 auto}
+.tl-row{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:18px;margin-bottom:9px;overflow:hidden}
+.tl-h{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:0;background:transparent;color:#f4f6fb;font:inherit;text-align:start;cursor:pointer}
+.tl-n{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 24%,transparent);color:var(--accent);font-weight:800;font-size:13px}
+.tl-t{flex:1;min-width:0}.tl-t small{display:block;font:700 10px/1 inherit;letter-spacing:.12em;color:var(--accent);margin-bottom:4px}.tl-t b{font-size:15px;line-height:1.25}
+.tl-h i{font-style:normal;color:#9aa5b8;font-size:18px;transition:transform .25s}
+.tl-row.open .tl-h i{transform:rotate(45deg)}
+.tl-b{max-height:0;overflow:hidden;opacity:0;transition:max-height .4s ease,opacity .3s;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 18px;text-align:center}
+.tl-row.open .tl-b{max-height:520px;opacity:1;padding:4px 18px 18px}
+.tl-b .tr-art{width:150px}
+.tl-b p{margin:0;font-size:14.5px;line-height:1.5;color:#b9c2d3}
 </style>
 </head>
 <body>
@@ -1283,6 +1341,7 @@ window.vxTablet=function(){ try{ const m=(JSON.parse(localStorage.getItem("dr-se
   <div class="bar">
     <div class="brand" aria-label="Voxora RADYO"><i class="lg"><svg class="vmark" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path class="vb b1" d="M3.5 5v6"/><path class="vb b2" d="M8 5v10"/><path class="vb b3" d="M12 5v14"/><path class="vb b4" d="M16 5v10"/><path class="vb b5" d="M20.5 5v6"/></svg></i><span class="bt"><span class="bt-t">Voxora</span><small class="bt-s" id="btSub">RADYO</small></span></div>
     <div class="modesw" role="group" aria-label="Mod"><button type="button" class="on" data-m="radio" aria-pressed="true">📻 <span>Radyo</span></button><button type="button" data-m="tv" aria-pressed="false">📺 <span>TV</span></button></div>
+    <button class="topicon gsbtn" id="gsOpen" type="button" aria-label="Ara" title="Ara"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
     <button class="topicon menuicon" id="menuOpen" aria-label="Ayarlar menüsünü aç" aria-expanded="false" aria-controls="settingsDrawer"><span></span><span></span><span></span></button>
   </div>
 </div></header>
@@ -1290,6 +1349,7 @@ window.vxTablet=function(){ try{ const m=(JSON.parse(localStorage.getItem("dr-se
 <div class="tv" id="tv" hidden role="dialog" aria-label="Voxora TV">
   <div class="tv-top"><div class="brand" aria-label="Voxora TV"><i class="lg"><svg class="vmark" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path class="vb b1" d="M3.5 5v6"/><path class="vb b2" d="M8 5v10"/><path class="vb b3" d="M12 5v14"/><path class="vb b4" d="M16 5v10"/><path class="vb b5" d="M20.5 5v6"/></svg></i><span class="bt"><span class="bt-t">Voxora</span><small class="bt-s" id="btSub2">TV</small></span></div>
     <div class="modesw" role="group" aria-label="Mod"><button type="button" data-m="radio" aria-pressed="false">📻 <span>Radyo</span></button><button type="button" class="on" data-m="tv" aria-pressed="true">📺 <span>TV</span></button></div>
+    <button class="topicon gsbtn" id="gsOpen2" type="button" aria-label="Ara" title="Ara"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
     <button class="topicon menuicon" id="tvMenu" aria-label="TV menüsü" title="TV menüsü"><span></span><span></span><span></span></button></div>
   <div class="tv-quick"><button class="tv-qi" id="tvSearchBtn" aria-label="Kanal ara" title="Kanal ara"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button><button class="tv-qi tv-cty" id="tvCtyBtn" title="Ülke seç">🌍 <span id="tvCtyLbl">Türkiye</span></button><div class="tv-chips" id="tvChips"></div></div>
   <div class="tv-searchrow" id="tvSearchRow" hidden><input id="tvQ" type="search" placeholder="Kanal ara…" autocomplete="off" aria-label="Kanal ara"></div>
@@ -1849,7 +1909,7 @@ function vxwPush() {
   const W = plug("VxWidget"); if (!W || !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) return;
   const nm = current && current.name ? current.name : "";
   const pl = !!current && !audio.paused;
-  const fv = (favs || []).slice(0, 6).map(f => ({ id: String(f.id), n: String(f.name || "Radyo").slice(0, 24) }));
+  const wsel = load("dr-wfav", []), fv = (wsel.length ? wsel : (favs || [])).slice(0, 6).map(f => ({ id: String(f.id), n: String(f.name || "Radyo").slice(0, 24) }));
   const lt = !!vxs("wlight", false), fs = JSON.stringify(fv), sig = nm + "|" + pl + "|" + fs + "|" + lt;
   if (sig === vxwSig) return; vxwSig = sig;
   W.update({ name: nm, playing: pl, favs: fs, light: lt }).catch(() => {});
@@ -1862,7 +1922,8 @@ window.vxCmd = c => {
       else { const s = (favs && favs[0]) || (recent && recent[0]); if (s) play(s); }
     } else if (c === "next") { const b = $("#next"); if (b) b.click(); }
     else if (c === "prev") { const b = $("#prev"); if (b) b.click(); }
-    else if (c.indexOf("fav:") === 0) { const id = c.slice(4); const s = (favs || []).find(x => String(x.id).replace(/[^A-Za-z0-9:_-]/g, "") === id); if (s) play(s); }
+    else if (c.indexOf("fav:") === 0) { const id = c.slice(4); const pool = [...load("dr-wfav", []), ...(favs || []), ...(recent || []), ...(typeof drHistory !== "undefined" ? drHistory : [])]; const s = pool.find(x => x && String(x.id).replace(/[^A-Za-z0-9:_-]/g, "") === id); if (s && s.stream) playAny(s); }
+    else if (c === "world") { const g = document.getElementById("glOpen"); if (g) g.click(); }
   } catch (e) {}
 };
 if (window.__vxPend) { const pc = window.__vxPend; window.__vxPend = null; setTimeout(() => window.vxCmd(pc), 600); }
@@ -3708,6 +3769,14 @@ const L1 = (x, y, w, o) => `<rect x="${x}" y="${y}" width="${w}" height="5" rx="
 const LOGO = (x, y, r, d) => `<circle class="txpp" cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none" style="animation-delay:${d || 0}s"/>`;
 const EQ = (x, y, n, h) => Array.from({ length: n }, (_, i) => `<path class="txfb" d="M${x + i * 9} ${y}v-${h - (i % 3) * 8}" stroke-width="5" style="animation-delay:${-(i * .27).toFixed(2)}s"/>`).join("");
 const TOUR = [
+  { act: "srch", art: `<svg viewBox="0 0 200 240">${PH}<rect x="58" y="30" width="84" height="24" rx="12"/><circle cx="71" cy="42" r="5" stroke-width="2.4"/><path d="M75 46l4 4" stroke-width="2.4"/>${L1(86,40,40,.5)}<rect x="58" y="66" width="84" height="26" rx="9" stroke-width="2"/><path class="txpp" d="M68 74l9 5-9 5z" fill="currentColor" stroke="none"/>${L1(86,74,44,.5)}${L1(86,83,28,.3)}<rect x="58" y="98" width="84" height="26" rx="9" stroke-width="2"/><path d="M68 106l9 5-9 5z" fill="currentColor" stroke="none" opacity=".6"/>${L1(86,106,36,.5)}${L1(86,115,50,.3)}<rect x="58" y="130" width="84" height="26" rx="9" stroke-width="2"/><path d="M68 138l9 5-9 5z" fill="currentColor" stroke="none" opacity=".6"/>${L1(86,138,48,.5)}${L1(86,147,30,.3)}<path d="M76 176h48M82 190h36" stroke-width="2" opacity=".3"/></svg>`,
+    tr: ["YENİ · ARAMA", "Radyoyu bulmak artık çok kolay", "Üstteki büyütece dokun. Adı, türü, ülkeyi ya da dili yaz. Ülke ve tür düğmeleriyle daralt, ♡ ile favoriye ekle."],
+    en: ["NEW · SEARCH", "Finding a station is now easy", "Tap the magnifier on top. Type a name, genre, country or language. Narrow it with the chips and add to favorites with ♡."],
+    fa: ["جدید · جستجو", "پیدا کردن رادیو حالا آسان است", "روی ذره‌بین بالا بزن. نام، سبک، کشور یا زبان را بنویس. با دکمه‌ها محدودش کن و با ♡ به علاقه‌مندی‌ها اضافه کن."] },
+  { act: "wg", art: `<svg viewBox="0 0 200 240">${PH}<rect x="56" y="34" width="88" height="34" rx="12" stroke-width="2.2"/>${LOGO(70,51,6,0)}${L1(82,44,36,.5)}<path d="M126 44l8 7-8 7z" fill="currentColor" stroke="none"/><rect x="56" y="76" width="42" height="42" rx="12" stroke-width="2.2"/><g class="txsp" style="transform-origin:77px 97px"><circle cx="77" cy="97" r="13" stroke-width="2.2"/><ellipse cx="77" cy="97" rx="6" ry="13" stroke-width="1.8" opacity=".7"/><path d="M64 97h26" stroke-width="1.8" opacity=".7"/></g><rect x="102" y="76" width="42" height="42" rx="12" stroke-width="2.2"/><path class="txpp" d="M116 90l14 7-14 7z" fill="currentColor" stroke="none"/><rect x="56" y="126" width="88" height="22" rx="9" stroke-width="2"/>${L1(66,134,50,.5)}<rect x="56" y="154" width="88" height="22" rx="9" stroke-width="2"/>${L1(66,162,38,.5)}</svg>`,
+    tr: ["YENİ · WIDGET", "Ana ekrandan radyonu yönet", "Mini, kare, şerit, liste ve dönen dünya widget’ları. Sevdiğin radyoya tek dokunuşla geç. Hangi radyoların görüneceğini sen seç."],
+    en: ["NEW · WIDGETS", "Control your radio from the home screen", "Mini, square, strip, list and a spinning-globe widget. Jump to a favorite in one tap. You choose which stations appear."],
+    fa: ["جدید · ویجت", "رادیو را از صفحه اصلی کنترل کن", "ویجت‌های مینی، مربعی، نواری، لیستی و کره چرخان. با یک لمس به رادیوی محبوب برو. خودت انتخاب کن کدام‌ها نمایش داده شوند."] },
   { art: `<svg viewBox="0 0 200 240"><g class="txsp" style="transform-origin:100px 110px"><ellipse cx="100" cy="110" rx="74" ry="22" stroke-width="2" opacity=".5" transform="rotate(-22 100 110)"/><circle cx="31" cy="127" r="6" fill="currentColor" stroke="none"/><circle cx="169" cy="93" r="5" fill="currentColor" stroke="none" opacity=".7"/></g><circle class="txrg" cx="100" cy="110" r="56" stroke-width="2"/><circle cx="100" cy="110" r="56"/><ellipse class="txmr" cx="100" cy="110" rx="56" ry="56" stroke-width="2.4" style="animation-delay:0s"/><ellipse class="txmr" cx="100" cy="110" rx="30" ry="56" stroke-width="2.4" style="animation-delay:-1.3s"/><path d="M48 90h104M48 130h104" stroke-width="2.4" opacity=".6"/><circle class="txpp" cx="124" cy="84" r="5" fill="currentColor" stroke="none"/><circle class="txpp" cx="78" cy="138" r="5" fill="currentColor" stroke="none" style="animation-delay:-1.2s"/><g transform="translate(30 186)" opacity=".9"><path d="M0 18a16 16 0 0 1 16-16M-6 18a22 22 0 0 1 22-22" stroke-width="2.6" opacity=".7"/><rect x="2" y="10" width="26" height="16" rx="4"/><circle cx="19" cy="18" r="4"/></g><g transform="translate(132 184)"><rect x="0" y="0" width="38" height="26" rx="6"/><path d="M12 30h14M19 26v4" opacity=".6"/><path class="txpp" d="M15 7l11 6-11 6z" fill="currentColor" stroke="none"/></g></svg>`,
     tr: ["VOXORA", "Dünya radyoları ve canlı TV, tek uygulamada", "Binlerce radyo, yüzlerce kanal. Arka planda ve ekran kapalıyken de çalar."],
     en: ["VOXORA", "World radio and live TV, in one app", "Thousands of stations, hundreds of channels. Keeps playing in the background and with the screen off."],
@@ -3805,6 +3874,7 @@ const TOUR_UI = {
   en: ["Skip", "Next", "Let's go", "More details", "Try it", "Done", "This part"],
   fa: ["رد کردن", "بعدی", "شروع", "جزئیات بیشتر", "امتحان کن", "پایان", "این بخش"] };
 const TOUR_TRY = {
+  srch: () => gsOpen(), wg: () => wgOpen(),
   np: () => $("#npOpen").click(), liste: () => tab("liste"), kitap: () => tab("kitap"), ayar: () => tab("ayar"), car: () => $("#carModeBtn").click(), sleep: () => $("#sleep").click(),
   tv: () => { const b = document.querySelector('.modesw button[data-m="tv"]'); if (b) b.click(); },
   logo: () => { try { vvOpen(); } catch (e) {} }, viz: () => $("#vzb").click(), glob: () => $("#glOpen").click(), wk: () => wkOpen()
@@ -3818,7 +3888,17 @@ function tourBuild() {
   tourEl.querySelector(".tr-track").innerHTML = tourSet.map(s => `<div class="tr-sl"><div class="tr-art">${s.art}</div><div class="tr-tag"></div><h2></h2><p></p>${s.note ? '<div class="tr-note"></div>' : ""}${s.act ? '<button type="button" class="tr-try"></button>' : ""}</div>`).join("");
   tourEl.querySelector(".tr-dots").innerHTML = tourSet.map(() => "<i></i>").join("");
 }
+function tourLst() {
+  const L = TOUR_UI[LANG] ? LANG : "tr", u = TOUR_UI[L];
+  tourEl.dir = L === "fa" ? "rtl" : "ltr";
+  tourEl.querySelectorAll(".tr-lg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === L));
+  tourEl.querySelector(".tr-skip").textContent = u[5]; tourEl.querySelector(".tr-next").textContent = u[5]; tourEl.querySelector(".tr-fin").hidden = true;
+  const open = tourEl.querySelector(".tl-row.open"), oi = open ? +open.dataset.i : -1;
+  tourEl.querySelector(".tr-track").style.transform = "none";
+  tourEl.querySelector(".tr-track").innerHTML = '<div class="tr-lst">' + tourSet.map((d, i) => { const t = d[L] || d.tr; return `<div class="tl-row${i === oi ? " open" : ""}" data-i="${i}"><button type="button" class="tl-h"><span class="tl-n">${i + 1}</span><span class="tl-t"><small>${t[0]}</small><b>${t[1]}</b></span><i>＋</i></button><div class="tl-b"><div class="tr-art">${d.art}</div><p>${t[2]}</p>${d.act && TOUR_TRY[d.act] ? `<button type="button" class="tr-try" data-act="${d.act}">${u[4]}</button>` : ""}</div></div>`; }).join("") + "</div>";
+}
 function tourRender() {
+  if (tourEl.classList.contains("lst")) return tourLst();
   const L = TOUR_UI[LANG] ? LANG : "tr", rtl = L === "fa", u = TOUR_UI[L], last = tourI === tourSet.length - 1, main = tourSet === TOUR;
   tourEl.dir = rtl ? "rtl" : "ltr";
   tourEl.querySelectorAll(".tr-lg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === L));
@@ -3831,7 +3911,7 @@ function tourRender() {
 }
 function tourGo(d) {
   const n = tourI + d; if (n < 0) return;
-  if (n >= tourSet.length) { if (tourSet === TOUR) { tourSet = TOUR2; tourI = 0; tourBuild(); tourEl.classList.add("det"); tourRender(); } else tourClose(); return; }
+  if (n >= tourSet.length) { if (tourSet === TOUR) { tourSet = TOUR2; tourI = 0; tourEl.classList.add("det", "lst"); tourRender(); } else tourClose(); return; }
   tourI = n; tourRender();
 }
 function tourOpen() {
@@ -3842,6 +3922,11 @@ function tourOpen() {
   tourEl.addEventListener("click", e => {
     if (e.target.closest(".tr-skip")) return tourClose();
     if (e.target.closest(".tr-fin")) return tourClose();
+    if (tourEl.classList.contains("lst")) {
+      if (e.target.closest(".tr-next")) return tourClose();
+      const ty = e.target.closest(".tr-try"); if (ty) { const a2 = ty.dataset.act; tourClose(); setTimeout(() => { try { TOUR_TRY[a2] && TOUR_TRY[a2](); } catch (er) {} }, 380); return; }
+      const h = e.target.closest(".tl-h"); if (h) { const r = h.parentNode, was = r.classList.contains("open"); tourEl.querySelectorAll(".tl-row.open").forEach(x => x.classList.remove("open")); if (!was) { r.classList.add("open"); setTimeout(() => r.scrollIntoView({ block: "nearest", behavior: "smooth" }), 260); } return; }
+    }
     if (e.target.closest(".tr-next")) return tourGo(1);
     const y = e.target.closest(".tr-try"); if (y) { const a = tourSet[tourI].act; tourClose(); setTimeout(() => { try { TOUR_TRY[a] && TOUR_TRY[a](); } catch (er) {} }, 380); return; }
     const b = e.target.closest(".tr-lg button"); if (b) { setLang(b.dataset.l); tourRender(); }
@@ -4177,6 +4262,7 @@ const SETS = [
     { type: "switch", k: "pfs", t: "Yatay çevirince tam ekran", d: "Telefonu yan yatırınca video tüm ekranı kaplar", def: true },
     { type: "switch", k: "focus", t: "Dikeyde sadece video", d: "5 sn dokunmazsan yazılar kararır, dokununca döner", def: true },
     { type: "choice", k: "tab", t: "Tablet düzeni", def: "auto", opts: [["auto", "Otomatik"], ["on", "Açık"], ["off", "Kapalı"]] },
+    { type: "act", a: "wfav", t: "Widget radyolarını seç", d: "Ana ekran widget’ında görünecek radyolar (en çok 6)" },
     { type: "switch", k: "wlight", t: "Açık renkli widget", d: "Ana ekran widget’ları açık zeminli olur (yalnızca APK)", def: false },
     { type: "switch", k: "tvwifi", t: "Mobil veride TV’yi sor", d: "Wi‑Fi yokken video açmadan önce onay ister, veri harcamazsın", def: false },
     { type: "switch", k: "tvgrid", t: "Kanalları logo kutucuğu olarak göster", d: "Kanal logoları ızgara düzeninde görünür; kapalıysa liste olur", def: true },
@@ -4234,6 +4320,118 @@ function nearOpen() {
     } catch (e) { fail("Liste alınamadı, bağlantını kontrol et"); }
   }, err => fail(err && err.code === 1 ? "Konum izni verilmedi. Telefon ayarlarından Voxora’ya konum izni ver." : "Konum alınamadı"), { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
 }
+
+/* ---------- Genel arama ---------- */
+const GS_CC = [["TR","Türkiye"],["DE","Almanya"],["US","ABD"],["GB","İngiltere"],["FR","Fransa"],["IT","İtalya"],["ES","İspanya"],["NL","Hollanda"],["RU","Rusya"],["BR","Brezilya"],["JP","Japonya"],["IN","Hindistan"],["IR","İran"],["AZ","Azerbaycan"],["GR","Yunanistan"],["SA","S. Arabistan"],["EG","Mısır"],["CA","Kanada"],["MX","Meksika"],["AR","Arjantin"],["KR","G. Kore"],["PL","Polonya"],["SE","İsveç"],["PK","Pakistan"]];
+const GS_TAGS = [["pop","Pop"],["rock","Rock"],["jazz","Caz"],["classical","Klasik"],["electronic","Elektronik"],["folk","Halk"],["arabesk","Arabesk"],["news","Haber"],["talk","Konuşma"],["sports","Spor"],["hiphop","Hip hop"],["dance","Dans"],["lofi","Lo-fi"],["chillout","Chillout"],["oldies","Nostalji"],["religion","Dini"],["kids","Çocuk"],["hits","Hit"]];
+const gsNz = t => String(t || "").toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function gsOpen(pre) {
+  const old = document.getElementById("vxGs"); if (old) old.remove();
+  const el = document.createElement("div"); el.id = "vxGs"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Ara");
+  el.innerHTML = '<div class="gs-top"><button type="button" class="gs-back" aria-label="Kapat">←</button><label class="gs-in"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="gsQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="Radyo, tür, ülke veya dil ara" aria-label="Ara"><button type="button" id="gsClr" aria-label="Temizle" hidden>✕</button></label></div>'
+    + '<div class="gs-row" id="gsCc" aria-label="Ülke"></div><div class="gs-row" id="gsTg" aria-label="Tür"></div><div class="gs-body" id="gsBody"></div>';
+  document.body.appendChild(el);
+  const st = { q: "", cc: "", tag: "", n: 30, res: [], loc: [], seq: 0, busy: false };
+  const q = el.querySelector("#gsQ"), body = el.querySelector("#gsBody");
+  const rec = () => load("dr-gs", []);
+  const close = () => { el.classList.remove("on"); setTimeout(() => el.remove(), 240); };
+  const chips = () => {
+    el.querySelector("#gsCc").innerHTML = GS_CC.map(c => `<button type="button" class="gs-c${st.cc === c[0] ? " on" : ""}" data-cc="${c[0]}">${esc(c[1])}</button>`).join("");
+    el.querySelector("#gsTg").innerHTML = GS_TAGS.map(c => `<button type="button" class="gs-c${st.tag === c[0] ? " on" : ""}" data-tag="${c[0]}">${esc(c[1])}</button>`).join("");
+  };
+  const row = (s, i, k) => `<div class="gs-r" role="button" tabindex="0" data-${k}="${i}"><span class="gs-ic">▶</span><span class="gs-t"><b>${esc(s.name)}</b><small>${esc([s.country, (s.tags || "").split(",").slice(0, 3).join(", "), s.bitrate ? s.bitrate + "k" : ""].filter(Boolean).join(" · "))}</small></span><button type="button" class="gs-f" data-gf="${k}${i}" aria-label="Favori">${favs.some(x => x.id === s.id) ? "♥" : "♡"}</button></div>`;
+  const home = () => {
+    const r = rec();
+    body.innerHTML = (r.length ? '<div class="gs-h">Son aramalar</div><div class="gs-row" style="padding:0">' + r.map(x => `<button type="button" class="gs-c" data-rq="${esc(x)}">🕘 ${esc(x)}</button>`).join("") + '</div>' : "")
+      + '<div class="gs-h">Hızlı başla</div><div class="gs-row" style="padding:0"><button type="button" class="gs-c" data-go="near">📍 Yakınımda</button><button type="button" class="gs-c" data-go="glob">🌐 Dünya radyoları</button><button type="button" class="gs-c" data-go="fav">♥ Favorilerim</button><button type="button" class="gs-c" data-go="focus">🎧 Odak</button></div>'
+      + '<div class="gs-msg">Radyo adı yaz, ya da yukarıdan bir ülke ve tür seç.<br>Örnek: <b>jazz</b>, <b>Almanya</b>, <b>haber</b>, <b>Kral</b></div>';
+  };
+  const draw = () => {
+    let h = "";
+    if (st.loc.length) h += '<div class="gs-h">Kütüphanemde</div>' + st.loc.map((s, i) => row(s, i, "l")).join("");
+    if (st.res.length) h += '<div class="gs-h">Radyolar · ' + st.res.length + '</div>' + st.res.slice(0, st.n).map((s, i) => row(s, i, "r")).join("") + (st.res.length > st.n ? '<button type="button" class="gs-more" data-more="1">Daha fazla göster</button>' : "");
+    if (st.busy) h += '<div class="gs-msg">Aranıyor…</div>';
+    else if (!st.res.length && !st.loc.length) h += '<div class="gs-msg">Sonuç bulunamadı.<br>Yazımı değiştir, bir filtreyi kaldır ya da başka bir dil/ülke dene.</div>';
+    if (st.q) h += `<button type="button" class="gs-more gs-tv" data-tvq="1">📺 TV kanallarında “${esc(st.q)}” ara</button>`;
+    body.innerHTML = h;
+  };
+  const localMatch = () => {
+    const n = gsNz(st.q); if (!n && !st.cc && !st.tag) return [];
+    const pool = [...favs, ...recent, ...(typeof drHistory !== "undefined" ? drHistory : [])], seen = new Set(), out = [];
+    for (const s of pool) {
+      if (!s || !s.id || seen.has(s.id) || !s.stream) continue;
+      const hay = gsNz([s.name, s.country, s.tags].join(" "));
+      if ((!n || hay.includes(n)) && (!st.tag || gsNz(s.tags).includes(st.tag)) && !(st.cc && s.countrycode && s.countrycode.toUpperCase() !== st.cc)) { seen.add(s.id); out.push(s); }
+    }
+    return out.slice(0, 6);
+  };
+  const run = async () => {
+    const my = ++st.seq; st.n = 30; const qq = st.q.trim();
+    if (!qq && !st.cc && !st.tag) { st.res = []; st.loc = []; st.busy = false; home(); return; }
+    st.busy = true; st.loc = localMatch(); st.res = []; draw();
+    const base = "hidebroken=true&order=clickcount&reverse=true&limit=60" + (st.cc ? "&countrycode=" + st.cc : "") + (st.tag ? "&tag=" + encodeURIComponent(st.tag) : "");
+    const qs = [];
+    if (qq) { qs.push(base + "&name=" + encodeURIComponent(qq)); if (!st.tag) qs.push(base + "&tag=" + encodeURIComponent(qq.toLowerCase())); if (!st.cc) { qs.push(base + "&country=" + encodeURIComponent(qq)); qs.push(base + "&language=" + encodeURIComponent(qq.toLowerCase())); } }
+    else qs.push(base);
+    try {
+      const rs = await Promise.all(qs.map(x => api("/json/stations/search?" + x).catch(() => [])));
+      if (my !== st.seq) return;
+      const n = gsNz(qq), seen = new Set(), all = [];
+      rs.forEach((r, ri) => dedupe(r, 80).forEach(s => { if (seen.has(s.id)) return; seen.add(s.id); const nm = gsNz(s.name); s._sc = !n ? 0 : (nm.startsWith(n) ? 4 : nm.split(/\s+/).some(w => w.startsWith(n)) ? 3 : nm.includes(n) ? 2 : 1) - ri * .01; all.push(s); }));
+      all.sort((a, b) => b._sc - a._sc);
+      st.res = all.slice(0, 200); st.busy = false; draw();
+    } catch (e) { if (my === st.seq) { st.busy = false; st.res = []; draw(); body.insertAdjacentHTML("afterbegin", '<div class="gs-msg">Bağlantı kurulamadı, internetini kontrol et.</div>'); } }
+  };
+  const saveQ = () => { const t = st.q.trim(); if (t.length < 2) return; save("dr-gs", [t, ...rec().filter(x => x !== t)].slice(0, 8)); };
+  let tm = 0;
+  const later = () => { clearTimeout(tm); tm = setTimeout(run, 380); };
+  q.addEventListener("input", () => { st.q = q.value; el.querySelector("#gsClr").hidden = !q.value; later(); });
+  q.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(tm); saveQ(); q.blur(); run(); } });
+  el.addEventListener("click", e => {
+    const t = e.target;
+    if (t.closest(".gs-back")) return close();
+    if (t.closest("#gsClr")) { q.value = ""; st.q = ""; el.querySelector("#gsClr").hidden = true; run(); q.focus(); return; }
+    let b;
+    if ((b = t.closest("[data-cc]"))) { st.cc = st.cc === b.dataset.cc ? "" : b.dataset.cc; chips(); run(); return; }
+    if ((b = t.closest("[data-tag]"))) { st.tag = st.tag === b.dataset.tag ? "" : b.dataset.tag; chips(); run(); return; }
+    if ((b = t.closest("[data-rq]"))) { q.value = st.q = b.dataset.rq; el.querySelector("#gsClr").hidden = false; run(); return; }
+    if ((b = t.closest("[data-go]"))) { const g = b.dataset.go; close(); setTimeout(() => { if (g === "near") nearOpen(); else if (g === "focus") focusStart(); else if (g === "glob") { const c = document.querySelector("[data-shglobal]"); if (c) c.click(); else toast("Global listesi Radyo sekmesinde."); } else if (g === "fav") { try { tab("kitap"); libOpen("fav"); } catch (x) { toast("Favorilerin Kitaplık’ta."); } } }, 260); return; }
+    if (t.closest("[data-more]")) { st.n += 30; draw(); return; }
+    if (t.closest("[data-tvq]")) { const tq = st.q; close(); setTimeout(() => { const m = document.querySelector('.modesw button[data-m="tv"]'); if (m && m.offsetParent) m.click(); setTimeout(() => { const r = document.getElementById("tvSearchRow"), i = document.getElementById("tvQ"); if (r && i) { r.hidden = false; i.value = tq; i.dispatchEvent(new Event("input", { bubbles: true })); } }, 500); }, 260); return; }
+    if ((b = t.closest("[data-gf]"))) { const k = b.dataset.gf[0], i = +b.dataset.gf.slice(1), s = (k === "l" ? st.loc : st.res)[i]; if (s) { reg.set(s.id, s); toggleFav(s); b.textContent = favs.some(x => x.id === s.id) ? "♥" : "♡"; } e.stopPropagation(); return; }
+    if ((b = t.closest("[data-l],[data-r]"))) { const isL = b.dataset.l !== undefined, i = +(isL ? b.dataset.l : b.dataset.r), arr = isL ? st.loc : st.res, s = arr[i]; if (!s) return; saveQ(); reg.set(s.id, s); activeQ = arr.slice(0, 60).map(x => (reg.set(x.id, x), x)); close(); playAny(s); }
+  });
+  el.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".gs-r")) { e.preventDefault(); e.target.click(); } });
+  chips(); home();
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+  if (pre) { q.value = st.q = pre; el.querySelector("#gsClr").hidden = false; run(); } else setTimeout(() => q.focus(), 280);
+}
+document.addEventListener("click", e => { if (e.target.closest("#gsOpen,#gsOpen2")) { e.preventDefault(); gsOpen(); } });
+
+/* Widget radyoları seçici */
+function wgOpen() {
+  const old = document.getElementById("vxWg"); if (old) old.remove();
+  const pool = [], seen = new Set();
+  for (const s of [...favs, ...recent, ...(typeof drHistory !== "undefined" ? drHistory : [])]) { if (s && s.id && s.stream && !seen.has(s.id)) { seen.add(s.id); pool.push(s); } }
+  let sel = load("dr-wfav", []).map(x => x.id).filter(id => seen.has(id) || true);
+  load("dr-wfav", []).forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); pool.push(x); } });
+  const el = document.createElement("div"); el.id = "vxWg";
+  el.innerHTML = '<div class="gs-top"><button type="button" class="gs-back" aria-label="Kapat">←</button><div class="gs-in" style="border:0;background:none"><b style="font-size:17px">Widget radyoları</b></div><button type="button" class="gs-c on" id="wgSave">Kaydet</button></div><div class="gs-msg" style="padding:6px 16px 0;text-align:left" id="wgInfo"></div><div class="gs-body" id="wgBody"></div>';
+  document.body.appendChild(el);
+  const body = el.querySelector("#wgBody"), info = el.querySelector("#wgInfo");
+  const draw = () => {
+    info.textContent = sel.length ? sel.length + "/6 seçili. Widget’ta bu sırayla görünür." : "En çok 6 radyo seç. Hiçbiri seçili değilse ilk favorilerin görünür.";
+    body.innerHTML = pool.length ? pool.map((s, i) => { const k = sel.indexOf(s.id); return `<div class="gs-r" role="button" tabindex="0" data-w="${i}"><span class="gs-ic">${k >= 0 ? k + 1 : "＋"}</span><span class="gs-t"><b>${esc(s.name)}</b><small>${esc([s.country, (s.tags || "").split(",").slice(0, 2).join(", ")].filter(Boolean).join(" · "))}</small></span></div>`; }).join("") : '<div class="gs-msg">Önce birkaç radyoyu favorilere ekle ya da dinle. Burada listelenir.</div>';
+  };
+  const close = () => { el.classList.remove("on"); setTimeout(() => el.remove(), 240); };
+  el.addEventListener("click", e => {
+    if (e.target.closest(".gs-back")) return close();
+    if (e.target.closest("#wgSave")) { save("dr-wfav", sel.map(id => pool.find(x => x.id === id)).filter(Boolean).map(x => ({ id: x.id, name: x.name, stream: x.stream, country: x.country || "", tags: x.tags || "", countrycode: x.countrycode || "", bitrate: x.bitrate || 0, codec: x.codec || "", homepage: x.homepage || "", favicon: x.favicon || "" }))); vxwSig = ""; try { vxwPush(); } catch (x) {} toast("Widget radyoları kaydedildi"); return close(); }
+    const b = e.target.closest("[data-w]"); if (!b) return; const s = pool[+b.dataset.w]; if (!s) return;
+    const k = sel.indexOf(s.id); if (k >= 0) sel.splice(k, 1); else if (sel.length < 6) sel.push(s.id); else toast("En çok 6 radyo seçilebilir"); draw();
+  });
+  draw(); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+}
 async function focusStart() {
   toast("Odak modu: sakin, sözsüz müzik açılıyor…", 3500);
   try {
@@ -4272,7 +4470,7 @@ function srOpen() {
   document.body.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
 }
 const SACT = {
-  near: () => nearOpen(), focus: () => focusStart(), sched: () => srOpen(),
+  wfav: () => wgOpen(), near: () => nearOpen(), focus: () => focusStart(), sched: () => srOpen(),
   tour: () => { const d = $("#settingsDrawer"); try { d && d.classList.remove("open"); } catch (e) {} tourOpen(); },
   djlog: () => djLogOpen(),
   globe: () => $("#glOpen").click(), djstat: () => { toast(djStatusText(), 4500); const e = document.querySelector('[data-st="djstat"]'); if (e) e.textContent = djShort(); },
