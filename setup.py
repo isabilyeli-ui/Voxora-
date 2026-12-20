@@ -357,6 +357,161 @@ public class IcyPlugin extends Plugin {
 VOXORA_KS = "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"
 
 
+WIDGET_BASE = r'''package PKG;
+
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.Build;
+import android.view.View;
+import android.widget.RemoteViews;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+public abstract class VxWidgetBase extends AppWidgetProvider {
+    public static final String ACT = "PKG.VXCMD";
+    abstract int layout();
+    abstract boolean full();
+
+    @Override
+    public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+        for (int id : ids) m.updateAppWidget(id, build(c, layout(), full()));
+    }
+
+    @Override
+    public void onReceive(Context c, Intent i) {
+        if (i != null && ACT.equals(i.getAction())) { dispatch(c, i.getStringExtra("c")); return; }
+        super.onReceive(c, i);
+    }
+
+    static PendingIntent cmdPi(Context c, String cmd, boolean alive) {
+        int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
+        int rc = cmd.hashCode();
+        if (alive && !"open".equals(cmd)) {
+            Intent i = new Intent(c, VxWidgetMini.class);
+            i.setAction(ACT);
+            i.putExtra("c", cmd);
+            i.setData(Uri.parse("vx://cmd/" + Uri.encode(cmd)));
+            return PendingIntent.getBroadcast(c, rc, i, fl);
+        }
+        Intent i = new Intent(c, MainActivity.class);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        if (!"open".equals(cmd)) i.putExtra("vxcmd", cmd);
+        i.setData(Uri.parse("vx://open/" + Uri.encode(cmd)));
+        return PendingIntent.getActivity(c, rc, i, fl);
+    }
+
+    static void dispatch(Context c, String cmd) {
+        if (cmd == null) return;
+        MainActivity a = MainActivity.inst == null ? null : MainActivity.inst.get();
+        if (a != null) { a.runCmd(cmd); return; }
+        try {
+            Intent i = new Intent(c, MainActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            i.putExtra("vxcmd", cmd);
+            c.startActivity(i);
+        } catch (Exception e) { }
+    }
+
+    static RemoteViews build(Context c, int layout, boolean full) {
+        SharedPreferences p = c.getSharedPreferences("vxw", 0);
+        boolean alive = p.getBoolean("alive", false);
+        boolean playing = alive && p.getBoolean("playing", false);
+        String name = alive ? p.getString("name", "") : "";
+        RemoteViews v = new RemoteViews(c.getPackageName(), layout);
+        v.setTextViewText(R.id.vxw_name, name != null && name.length() > 0 ? name : "Voxora");
+        v.setTextViewText(R.id.vxw_sub, !alive || name == null || name.length() == 0 ? "Dokun ve dinle" : (playing ? "Çalıyor" : "Duraklatıldı"));
+        v.setImageViewResource(R.id.vxw_play, playing ? R.drawable.vxw_pause : R.drawable.vxw_play);
+        v.setOnClickPendingIntent(R.id.vxw_root, cmdPi(c, "open", false));
+        v.setOnClickPendingIntent(R.id.vxw_play, cmdPi(c, "toggle", alive));
+        v.setOnClickPendingIntent(R.id.vxw_prev, cmdPi(c, "prev", alive));
+        v.setOnClickPendingIntent(R.id.vxw_next, cmdPi(c, "next", alive));
+        if (full) {
+            int[] fid = { R.id.vxw_f0, R.id.vxw_f1, R.id.vxw_f2, R.id.vxw_f3 };
+            JSONArray fa = new JSONArray();
+            try { fa = new JSONArray(p.getString("favs", "[]")); } catch (Exception e) { }
+            for (int k = 0; k < 4; k++) {
+                if (k < fa.length()) {
+                    try {
+                        JSONObject o = fa.getJSONObject(k);
+                        v.setViewVisibility(fid[k], View.VISIBLE);
+                        v.setTextViewText(fid[k], o.optString("n", "Radyo"));
+                        v.setOnClickPendingIntent(fid[k], cmdPi(c, "fav:" + o.optString("id", ""), alive));
+                    } catch (Exception e) { v.setViewVisibility(fid[k], View.INVISIBLE); }
+                } else if (k == 0) {
+                    v.setViewVisibility(fid[k], View.VISIBLE);
+                    v.setTextViewText(fid[k], "Favorilerine radyo ekle");
+                    v.setOnClickPendingIntent(fid[k], cmdPi(c, "open", false));
+                } else {
+                    v.setViewVisibility(fid[k], View.INVISIBLE);
+                }
+            }
+        }
+        return v;
+    }
+
+    static void refreshAll(Context c) {
+        try {
+            AppWidgetManager m = AppWidgetManager.getInstance(c);
+            int[] a = m.getAppWidgetIds(new ComponentName(c, VxWidgetMini.class));
+            if (a != null && a.length > 0) m.updateAppWidget(a, build(c, R.layout.vxw_mini, false));
+            int[] b = m.getAppWidgetIds(new ComponentName(c, VxWidgetFav.class));
+            if (b != null && b.length > 0) m.updateAppWidget(b, build(c, R.layout.vxw_fav, true));
+        } catch (Exception e) { }
+    }
+}
+'''
+WIDGET_MINI = r'''package PKG;
+
+public class VxWidgetMini extends VxWidgetBase {
+    @Override int layout() { return R.layout.vxw_mini; }
+    @Override boolean full() { return false; }
+}
+'''
+WIDGET_FAV = r'''package PKG;
+
+public class VxWidgetFav extends VxWidgetBase {
+    @Override int layout() { return R.layout.vxw_fav; }
+    @Override boolean full() { return true; }
+}
+'''
+WIDGET_PLUGIN = r'''package PKG;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+@CapacitorPlugin(name = "VxWidget")
+public class VxWidgetPlugin extends Plugin {
+    @PluginMethod
+    public void update(PluginCall call) {
+        try {
+            Context c = getContext();
+            SharedPreferences.Editor e = c.getSharedPreferences("vxw", 0).edit();
+            e.putBoolean("alive", true);
+            e.putBoolean("playing", Boolean.TRUE.equals(call.getBoolean("playing", false)));
+            String n = call.getString("name", "");
+            e.putString("name", n == null ? "" : n);
+            String f = call.getString("favs", "[]");
+            e.putString("favs", f == null ? "[]" : f);
+            e.apply();
+            VxWidgetBase.refreshAll(c);
+        } catch (Exception ex) { }
+        call.resolve();
+    }
+}
+'''
+WIDGET_RES = {'layout/vxw_mini.xml': '<?xml version="1.0" encoding="utf-8"?>\n<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/vxw_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:padding="10dp" android:background="@drawable/vxw_bg">\n  <ImageView android:layout_width="38dp" android:layout_height="38dp" android:src="@mipmap/ic_launcher" android:contentDescription="Voxora" />\n  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingStart="10dp" android:paddingEnd="6dp">\n    <TextView android:id="@+id/vxw_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Voxora" android:textColor="#FFFFFFFF" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />\n    <TextView android:id="@+id/vxw_sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Dokun ve dinle" android:textColor="#99FFFFFF" android:textSize="11sp" android:maxLines="1" android:ellipsize="end" />\n  </LinearLayout>\n  <ImageButton android:id="@+id/vxw_prev" android:layout_width="40dp" android:layout_height="40dp" android:background="#00000000" android:src="@drawable/vxw_prev" android:contentDescription="Önceki" />\n  <ImageButton android:id="@+id/vxw_play" android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/vxw_btn" android:src="@drawable/vxw_play" android:contentDescription="Çal veya durdur" />\n  <ImageButton android:id="@+id/vxw_next" android:layout_width="40dp" android:layout_height="40dp" android:background="#00000000" android:src="@drawable/vxw_next" android:contentDescription="Sonraki" />\n</LinearLayout>\n', 'layout/vxw_fav.xml': '<?xml version="1.0" encoding="utf-8"?>\n<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/vxw_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="10dp" android:background="@drawable/vxw_bg">\n  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">\n    <ImageView android:layout_width="38dp" android:layout_height="38dp" android:src="@mipmap/ic_launcher" android:contentDescription="Voxora" />\n    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingStart="10dp" android:paddingEnd="6dp">\n      <TextView android:id="@+id/vxw_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Voxora" android:textColor="#FFFFFFFF" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />\n      <TextView android:id="@+id/vxw_sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Dokun ve dinle" android:textColor="#99FFFFFF" android:textSize="11sp" android:maxLines="1" android:ellipsize="end" />\n    </LinearLayout>\n    <ImageButton android:id="@+id/vxw_prev" android:layout_width="40dp" android:layout_height="40dp" android:background="#00000000" android:src="@drawable/vxw_prev" android:contentDescription="Önceki" />\n    <ImageButton android:id="@+id/vxw_play" android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/vxw_btn" android:src="@drawable/vxw_play" android:contentDescription="Çal veya durdur" />\n    <ImageButton android:id="@+id/vxw_next" android:layout_width="40dp" android:layout_height="40dp" android:background="#00000000" android:src="@drawable/vxw_next" android:contentDescription="Sonraki" />\n  </LinearLayout>\n  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="6dp">\n    <TextView android:id="@+id/vxw_f0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_margin="3dp" android:padding="8dp" android:gravity="center" android:background="@drawable/vxw_chip" android:textColor="#FFFFFFFF" android:textSize="11sp" android:maxLines="2" android:ellipsize="end" android:text="" />\n    <TextView android:id="@+id/vxw_f1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_margin="3dp" android:padding="8dp" android:gravity="center" android:background="@drawable/vxw_chip" android:textColor="#FFFFFFFF" android:textSize="11sp" android:maxLines="2" android:ellipsize="end" android:text="" />\n    <TextView android:id="@+id/vxw_f2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_margin="3dp" android:padding="8dp" android:gravity="center" android:background="@drawable/vxw_chip" android:textColor="#FFFFFFFF" android:textSize="11sp" android:maxLines="2" android:ellipsize="end" android:text="" />\n    <TextView android:id="@+id/vxw_f3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_margin="3dp" android:padding="8dp" android:gravity="center" android:background="@drawable/vxw_chip" android:textColor="#FFFFFFFF" android:textSize="11sp" android:maxLines="2" android:ellipsize="end" android:text="" />\n  </LinearLayout>\n</LinearLayout>\n', 'xml/vx_widget_mini.xml': '<?xml version="1.0" encoding="utf-8"?>\n<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="250dp" android:minHeight="60dp" android:updatePeriodMillis="0" android:initialLayout="@layout/vxw_mini" android:resizeMode="horizontal" android:widgetCategory="home_screen" />\n', 'xml/vx_widget_fav.xml': '<?xml version="1.0" encoding="utf-8"?>\n<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="250dp" android:minHeight="120dp" android:updatePeriodMillis="0" android:initialLayout="@layout/vxw_fav" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen" />\n', 'drawable/vxw_prev.xml': '<?xml version="1.0" encoding="utf-8"?>\n<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6,6h2v12H6zM9.5,12l8.5,6V6z" /></vector>\n', 'drawable/vxw_next.xml': '<?xml version="1.0" encoding="utf-8"?>\n<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6,18l8.5,-6L6,6v12zM16,6v12h2V6h-2z" /></vector>\n', 'drawable/vxw_play.xml': '<?xml version="1.0" encoding="utf-8"?>\n<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M8,5v14l11,-7z" /></vector>\n', 'drawable/vxw_pause.xml': '<?xml version="1.0" encoding="utf-8"?>\n<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M6,19h4V5H6v14zM14,5v14h4V5h-4z" /></vector>\n', 'drawable/vxw_bg.xml': '<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#F2101822" /><corners android:radius="22dp" /><stroke android:width="1dp" android:color="#33FFFFFF" /></shape>\n', 'drawable/vxw_chip.xml': '<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#26FFFFFF" /><corners android:radius="14dp" /></shape>\n', 'drawable/vxw_btn.xml': '<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval"><solid android:color="#FFFF9F43" /></shape>\n'}
+WIDGET_RECV = '    <receiver android:name="PKG.%s" android:exported="true" android:label="%s">\n      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\n      <meta-data android:name="android.appwidget.provider" android:resource="@xml/%s" />\n    </receiver>\n'
+
 def patch():
     res = "android/app/src/main/res"
     # 1) manifest
@@ -385,7 +540,41 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ScreenKeeperPlugin.class);
         registerPlugin(IcyPlugin.class);
         registerPlugin(StreamProxyPlugin.class);
+        registerPlugin(VxWidgetPlugin.class);
         super.onCreate(savedInstanceState);
+        inst = new java.lang.ref.WeakReference<MainActivity>(this);
+        handleCmd(getIntent());
+    }
+    public static java.lang.ref.WeakReference<MainActivity> inst;
+    @Override
+    protected void onNewIntent(android.content.Intent i) {
+        super.onNewIntent(i);
+        handleCmd(i);
+    }
+    @Override
+    protected void onDestroy() {
+        try {
+            if (inst != null && inst.get() == this) inst = null;
+            getSharedPreferences("vxw", 0).edit().putBoolean("alive", false).apply();
+            VxWidgetBase.refreshAll(this);
+        } catch (Exception e) { }
+        super.onDestroy();
+    }
+    private void handleCmd(android.content.Intent i) {
+        try {
+            if (i == null) return;
+            final String c = i.getStringExtra("vxcmd");
+            if (c == null) return;
+            i.removeExtra("vxcmd");
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() { @Override public void run() { runCmd(c); } }, 1500);
+        } catch (Exception e) { }
+    }
+    public void runCmd(String c) {
+        if (c == null) return;
+        final String s = c.replaceAll("[^A-Za-z0-9:_-]", "");
+        runOnUiThread(new Runnable() { @Override public void run() {
+            try { getBridge().getWebView().evaluateJavascript("(function(c){if(window.vxCmd)window.vxCmd(c);else window.__vxPend=c;})('" + s + "')", null); } catch (Exception e) { }
+        } });
     }
     private void keepAlive() {
         try {
@@ -512,6 +701,21 @@ public class ScreenKeeperPlugin extends Plugin {
         open(os.path.join(d2, "IcyPlugin.java"), "w", encoding="utf-8").write(ICY_PLUGIN.replace("PKG", pkg2))
         open(os.path.join(d2, "StreamProxy.java"), "w", encoding="utf-8").write(PROXY_JAVA.replace("PKG", pkg2))
         open(os.path.join(d2, "StreamProxyPlugin.java"), "w", encoding="utf-8").write(PROXY_PLUGIN.replace("PKG", pkg2))
+    # 3d) ana ekran widget'ı (Mini 4x1 ve Favoriler 4x2)
+    for f in glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True):
+        wp = re.search(r"package\s+([\w.]+);", open(f, encoding="utf-8").read()).group(1)
+        wd = os.path.dirname(f)
+        for nm, src in [("VxWidgetBase", WIDGET_BASE), ("VxWidgetMini", WIDGET_MINI), ("VxWidgetFav", WIDGET_FAV), ("VxWidgetPlugin", WIDGET_PLUGIN)]:
+            open(os.path.join(wd, nm + ".java"), "w", encoding="utf-8").write(src.replace("PKG", wp))
+        for rel, body in WIDGET_RES.items():
+            rp = os.path.join(res, rel); os.makedirs(os.path.dirname(rp), exist_ok=True)
+            open(rp, "w", encoding="utf-8").write(body)
+        m2 = open(mp, encoding="utf-8").read()
+        if "VxWidgetMini" not in m2:
+            rv = (WIDGET_RECV % ("VxWidgetMini", "Voxora mini", "vx_widget_mini") + WIDGET_RECV % ("VxWidgetFav", "Voxora favoriler", "vx_widget_fav")).replace("PKG", wp)
+            m2 = m2.replace("</application>", rv + "  </application>", 1)
+            open(mp, "w", encoding="utf-8").write(m2)
+        print("widget eklendi:", wp)
     # 3c) sabit imza anahtarı: her derleme aynı imzayla çıksın, APK silmeden üstüne kurulabilsin
     import base64
     try:

@@ -1840,9 +1840,33 @@ function refresh() {
   $("#pp").textContent = audio.paused ? "▶" : "❚❚"; $("#vpp").textContent = audio.paused ? "▶" : "❚❚";
   $("#vfav").classList.toggle("on", !!current && favs.some(x => x.id === current.id));
   try { if ("mediaSession" in navigator && current) navigator.mediaSession.playbackState = audio.paused ? "paused" : "playing"; } catch (e) {}
-  capSetState();
+  capSetState(); try{ vxwPush(); }catch(e){}
   wakeApply();
 }
+/* Ana ekran widget'ı köprüsü (yalnızca APK) */
+let vxwSig = "";
+function vxwPush() {
+  const W = plug("VxWidget"); if (!W || !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) return;
+  const nm = current && current.name ? current.name : "";
+  const pl = !!current && !audio.paused;
+  const fv = (favs || []).slice(0, 4).map(f => ({ id: String(f.id), n: String(f.name || "Radyo").slice(0, 24) }));
+  const fs = JSON.stringify(fv), sig = nm + "|" + pl + "|" + fs;
+  if (sig === vxwSig) return; vxwSig = sig;
+  W.update({ name: nm, playing: pl, favs: fs }).catch(() => {});
+}
+window.vxCmd = c => {
+  try {
+    c = String(c || "");
+    if (c === "toggle") {
+      if (current) { const b = $("#pp"); if (b && !b.disabled) b.click(); }
+      else { const s = (favs && favs[0]) || (recent && recent[0]); if (s) play(s); }
+    } else if (c === "next") { const b = $("#next"); if (b) b.click(); }
+    else if (c === "prev") { const b = $("#prev"); if (b) b.click(); }
+    else if (c.indexOf("fav:") === 0) { const id = c.slice(4); const s = (favs || []).find(x => String(x.id).replace(/[^A-Za-z0-9:_-]/g, "") === id); if (s) play(s); }
+  } catch (e) {}
+};
+if (window.__vxPend) { const pc = window.__vxPend; window.__vxPend = null; setTimeout(() => window.vxCmd(pc), 600); }
+setInterval(() => { try { vxwPush(); } catch (e) {} }, 4000);
 let eqFb = false, retry = 0, stallTimer = null, wantPlay = false, recTimer = null, lastHide = 0, bgSwapped = false, pausedAt = 0, wakeLock = null, wakeOn = load("dr-wake", false);
 function play(s) {
   current = s; retry = 0; eqFb = false; wantPlay = true; clearTimeout(recTimer); recTimer = null; bgMode(); if (!load("dr-bg-asked", false)) { save("dr-bg-asked", true); setTimeout(bgDialog, 700); }
