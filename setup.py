@@ -603,6 +603,8 @@ def patch():
     m = m.replace("</manifest>", add + "</manifest>")
     if "usesCleartextTraffic" not in m:
         m = m.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
+    if "supportsPictureInPicture" not in m:
+        m = m.replace("<activity", '<activity android:supportsPictureInPicture="true"', 1)
     open(mp, "w", encoding="utf-8").write(m)
     # 2) targetSdk 33: Android 14 ön plan servisi türü zorunluluğu uygulanmasın
     vg = "android/variables.gradle"
@@ -626,6 +628,29 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         inst = new java.lang.ref.WeakReference<MainActivity>(this);
         handleCmd(getIntent());
+        try {
+            getBridge().getWebView().addJavascriptInterface(new Object() {
+                @android.webkit.JavascriptInterface public void set(boolean b) { pipOk = b; }
+            }, "VxPip");
+        } catch (Exception e) { }
+    }
+    public static boolean pipOk = false;
+    @Override
+    public void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        try {
+            if (pipOk && android.os.Build.VERSION.SDK_INT >= 26) {
+                enterPictureInPictureMode(new android.app.PictureInPictureParams.Builder().setAspectRatio(new android.util.Rational(16, 9)).build());
+            }
+        } catch (Exception e) { }
+    }
+    @Override
+    public void onPictureInPictureModeChanged(boolean on, android.content.res.Configuration cfg) {
+        super.onPictureInPictureModeChanged(on, cfg);
+        final String f = on ? "true" : "false";
+        runOnUiThread(new Runnable() { @Override public void run() {
+            try { getBridge().getWebView().evaluateJavascript("if(window.vxPip)window.vxPip(" + f + ")", null); } catch (Exception e) { }
+        } });
     }
     public static java.lang.ref.WeakReference<MainActivity> inst;
     @Override

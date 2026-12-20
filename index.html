@@ -3492,12 +3492,13 @@ async function djCatch() {
   if (curTab === "kitap" && libT === "song") renderSongs();
 }
 function renderSongs() {
-  const li = (x, i, k) => `<li class="sg"><div class="sg-t"><b>${esc(x.title)}</b><small>${esc(x.st)} · ${djAgo(x.t)}</small></div><button type="button" class="sgb" data-sgyt="${esc(x.title)}" aria-label="YouTube’da aç">▶</button>${k === "s" ? `<button type="button" class="sgb" data-sgdel="${i}" aria-label="Sil">✕</button>` : `<button type="button" class="sgb" data-sgadd="${i}" aria-label="Şarkılarıma ekle">＋</button>`}</li>`;
+  const li = (x, i, k) => `<li class="sg"><div class="sg-t"><b>${esc(x.title)}</b><small>${esc(x.st)} · ${djAgo(x.t)}</small></div><button type="button" class="sgb" data-sgyt="${esc(x.title)}" aria-label="YouTube’da aç">▶</button><button type="button" class="sgb" data-sgsp="${esc(x.title)}" aria-label="Spotify’da ara">♫</button>${k === "s" ? `<button type="button" class="sgb" data-sgdel="${i}" aria-label="Sil">✕</button>` : `<button type="button" class="sgb" data-sgadd="${i}" aria-label="Şarkılarıma ekle">＋</button>`}</li>`;
   $("#lib-song").innerHTML = `<div class="sec"><div class="sh"><div><h2>Yakaladığım şarkılar</h2><p>${SONGS.length ? SONGS.length + " şarkı · oynatıcıdaki 🎵 düğmesiyle eklersin" : "Çalarken 🎵 düğmesine bas, şarkı buraya kaydolsun"}</p></div>${SONGS.length ? '<button class="more" data-sgclr="s">Temizle</button>' : ""}</div><ul class="sglist">${SONGS.map((x, i) => li(x, i, "s")).join("")}</ul></div>` +
     `<div class="sec"><div class="sh"><div><h2>Son çalanlar</h2><p>${TL.length ? "Dinlediğin radyolarda çalan şarkılar" : "Şarkı geçmişi uygulamada (APK) kaydedilir"}</p></div>${TL.length ? '<button class="more" data-sgclr="t">Temizle</button>' : ""}</div><ul class="sglist">${TL.slice(0, 60).map((x, i) => li(x, i, "t")).join("")}</ul></div>`;
 }
 document.addEventListener("click", e => {
   const y = e.target.closest("[data-sgyt]"); if (y) { ytOpen(y.dataset.sgyt, y.closest("li")); return; }
+  const sp = e.target.closest("[data-sgsp]"); if (sp) { try { window.open("https://open.spotify.com/search/" + encodeURIComponent(sp.dataset.sgsp), "_blank"); } catch (x) {} return; }
   const d = e.target.closest("[data-sgdel]"); if (d) { SONGS.splice(+d.dataset.sgdel, 1); save("dr-songs", SONGS); songsExport(); renderSongs(); libHead(); return; }
   const a = e.target.closest("[data-sgadd]"); if (a) { const x = TL[+a.dataset.sgadd]; if (x && !SONGS.some(q => q.title === x.title)) { SONGS.unshift({ ...x, t: Date.now() }); save("dr-songs", SONGS); songsExport(); toast("🎵 Şarkılarıma eklendi"); renderSongs(); libHead(); } return; }
   const c = e.target.closest("[data-sgclr]"); if (c) { const k = c.dataset.sgclr; vxAsk(k === "s" ? "Şarkılarım silinsin mi?" : "Şarkı geçmişi silinsin mi?", "Bu işlem geri alınamaz.", "Sil", true).then(ok => { if (ok) { if (k === "s") { SONGS = []; save("dr-songs", SONGS); songsExport(); } else { TL = []; save("dr-tl", TL); } renderSongs(); libHead(); } }); return; }
@@ -3940,7 +3941,7 @@ function tourOpen() {
 (function tourAuto() {
   let seen = false; try { seen = localStorage.getItem("vx-tour") === "1"; } catch (e) {}
   if (seen) return;
-  let n = 0; const t = setInterval(() => { if (++n > 120) return clearInterval(t); if (document.getElementById("intro")) return; clearInterval(t); setTimeout(tourOpen, 700); }, 400);
+  let n = 0; const t = setInterval(() => { if (++n > 600) return clearInterval(t); if (document.getElementById("intro") || document.getElementById("vxOnb")) return; clearInterval(t); setTimeout(tourOpen, 700); }, 400);
 })();
 
 // ---- kenarda dönen dünya kısayolu ----
@@ -4872,6 +4873,14 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
   }
   function miniBack(){ if(!miniOpen) return false; const vd=v(); const st=$("#tvStage"); if(st) st.insertBefore(vd,st.firstChild); if(miniEl){ miniEl.remove(); miniEl=null; } miniOpen=false; return true; }
   function miniRestore(){ if(!miniBack()) return; try{ if(typeof vxTrans==="function") vxTrans(()=>openTv(),"tv"); else openTv(); }catch(e){ openTv(); } try{ v().play().catch(()=>{}); }catch(e){} }
+  let pipPar=null, pipBox=null;
+  window.vxPip=function(on){
+    try{
+      if(on){ if(pipBox) return; const vd=v(); pipPar=vd.parentNode; pipBox=document.createElement("div"); pipBox.style.cssText="position:fixed;inset:0;z-index:99999;background:#000"; vd.style.cssText="width:100%;height:100%;object-fit:contain;display:block"; pipBox.appendChild(vd); document.body.appendChild(pipBox); vd.play().catch(()=>{}); }
+      else { if(!pipBox) return; const vd=v(); vd.style.cssText=""; if(pipPar) pipPar.insertBefore(vd,pipPar.firstChild); pipBox.remove(); pipBox=null; pipPar=null; try{ vd.play().catch(()=>{}); }catch(e){} }
+    }catch(e){}
+  };
+  setInterval(()=>{ try{ if(window.VxPip){ const ok=(miniOpen||(open&&cur>=0))&&!v().paused; window.VxPip.set(!!ok); } }catch(e){} },1000);
   function miniClose(){ if(!miniBack()) return; token++; try{ tvSession(null,"paused"); }catch(x){} stopPlay(); cur=-1; try{ setOn(-1); }catch(e){} }
   function closeTv(fromPop){ if(!open) return; exitFs(); pfsOff=false; pfsMan=false; try{ $("#tvStage").classList.remove("pfs"); $("#tv").classList.remove("pfsb"); awake(false); briReset(); }catch(e){} try{ $("#tv").classList.remove("focus"); }catch(e){} open=false; window.__tvo=false; setTimeout(()=>{ try{ fitVR(); updateTuner(); drawTuner(); }catch(e){} },120); const keepMini=!fromPop&&cur>=0&&!v().paused&&!v().ended&&v().getAttribute("src")!==null&&!window.__tvNoMini; if(keepMini){ tvdClose(); $("#tv").hidden=true; miniOn(); if(!fromPop){ try{ if(history.state&&history.state.tv) history.back(); }catch(e){} } return; }
 token++; try{ tvSession(null,"paused"); }catch(x){} try{recStop();}catch(e){} stopPlay(); tvdClose(); $("#tv").hidden=true; msg("Bir kanal seç ↓"); cur=-1; $("#tvNow").textContent="Kanal seçilmedi"; if(!fromPop){ try{ if(history.state&&history.state.tv) history.back(); }catch(e){} } }
@@ -5034,6 +5043,50 @@ token++; try{ tvSession(null,"paused"); }catch(x){} try{recStop();}catch(e){} st
     clearInterval(t);
     try{ const r=await api("/json/stations/byuuid/"+encodeURIComponent(id)); const a=dedupe(r,1); if(a&&a[0]){ play(a[0]); toast("Paylaşılan radyo açıldı: "+a[0].name); } else toast("Paylaşılan radyo bulunamadı."); }catch(e){ toast("Paylaşılan radyo açılamadı."); }
   },400);
+})();
+
+(function onbWizard(){
+  let done=false; try{ done=localStorage.getItem("vx-onb")==="1"; if(!done&&localStorage.getItem("vx-tour")==="1"){ localStorage.setItem("vx-onb","1"); done=true; } }catch(e){}
+  if(done) return;
+  const st=document.createElement("style"); st.textContent="#vxOnb{position:fixed;inset:0;z-index:2500;background:rgba(6,8,14,.94);display:flex;align-items:center;justify-content:center;padding:18px;font-family:system-ui,sans-serif}#vxOnb .ob{width:min(440px,100%);max-height:92vh;overflow:auto;background:var(--card,#141a26);color:var(--tx,#eef2fa);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:22px 18px}#vxOnb h2{margin:0 0 4px;font-size:20px}#vxOnb p{margin:0 0 14px;opacity:.7;font-size:14px}#vxOnb .ch{display:flex;flex-wrap:wrap;gap:8px}#vxOnb .ch button{border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;border-radius:999px;padding:9px 14px;font-size:14px}#vxOnb .ch button.on{background:var(--ac,#7c5cff);border-color:transparent;color:#fff}#vxOnb .ft{display:flex;justify-content:space-between;align-items:center;margin-top:18px}#vxOnb .ft button{border:0;border-radius:12px;padding:11px 20px;font-size:15px;font-weight:600}#vxOnb .nx{background:var(--ac,#7c5cff);color:#fff}#vxOnb .sk{background:transparent;color:inherit;opacity:.6}#vxOnb .dots{font-size:12px;opacity:.5;margin-bottom:8px}";
+  document.head.appendChild(st);
+  const S={lang:(typeof LANG!=="undefined"?LANG:"tr"),cc:"",tg:new Set(),step:0};
+  const root=document.createElement("div"); root.id="vxOnb"; root.setAttribute("role","dialog"); root.setAttribute("aria-modal","true"); document.body.appendChild(root);
+  const LG=[["tr","Türkçe"],["en","English"],["fa","فارسی"]];
+  function chips(list,sel,multi){ return '<div class="ch">'+list.map(x=>'<button type="button" data-v="'+esc(x[0])+'" class="'+(sel(x[0])?"on":"")+'">'+esc(x[1])+'</button>').join("")+'</div>'; }
+  function draw(){
+    const n=S.step; let t="",p="",body="";
+    if(n===0){ t="Voxora’ya hoş geldin"; p="Dilini seç."; body=chips(LG,v=>v===S.lang); }
+    else if(n===1){ t="Hangi ülkeden dinlersin?"; p="Ana sayfayı buna göre hazırlarız."; body=chips(GS_CC,v=>v===S.cc); }
+    else { t="Ne dinlemeyi seversin?"; p="İstediklerini seç, birkaçı yeter."; body=chips(GS_TAGS,v=>S.tg.has(v)); }
+    root.innerHTML='<div class="ob"><div class="dots">'+(n+1)+' / 3</div><h2>'+esc(t)+'</h2><p>'+esc(p)+'</p>'+body+'<div class="ft"><button type="button" class="sk" data-a="skip">Atla</button><button type="button" class="nx" data-a="next">'+(n===2?"Başla":"Devam")+'</button></div></div>';
+  }
+  function finish(skip){
+    try{ localStorage.setItem("vx-onb","1"); }catch(e){}
+    try{
+      if(!skip){
+        if(S.lang!==LANG) setLang(S.lang);
+        const cn=(GS_CC.find(x=>x[0]===S.cc)||[])[1];
+        if(cn){ TASTE.cc[cn]=(TASTE.cc[cn]||0)+60; }
+        S.tg.forEach(g=>{ TASTE.tg[g]=(TASTE.tg[g]||0)+60; });
+        save("dr-taste",TASTE);
+        if(S.cc){ try{ const sel=document.getElementById("country"); if(sel){ sel.value=S.cc; sel.dispatchEvent(new Event("change")); } }catch(e){} }
+      }
+    }catch(e){}
+    root.remove();
+  }
+  root.addEventListener("click",e=>{
+    const c=e.target.closest(".ch button"); if(c){ const v=c.dataset.v;
+      if(S.step===0){ S.lang=v; try{ setLang(v); }catch(x){} }
+      else if(S.step===1){ S.cc=S.cc===v?"":v; }
+      else { S.tg.has(v)?S.tg.delete(v):S.tg.add(v); }
+      draw(); return; }
+    const a=e.target.closest("[data-a]"); if(!a) return;
+    if(a.dataset.a==="skip"){ finish(true); return; }
+    if(S.step<2){ S.step++; draw(); } else finish(false);
+  });
+  const w=setInterval(()=>{ if(document.getElementById("intro")) return; clearInterval(w); draw(); },300);
+  root.style.display="none"; const w2=setInterval(()=>{ if(!document.getElementById("intro")){ clearInterval(w2); root.style.display="flex"; } },300);
 })();
 </script>
 </body>
