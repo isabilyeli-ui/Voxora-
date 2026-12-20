@@ -552,7 +552,7 @@ public class MainActivity extends BridgeActivity {
         handleCmd(i);
     }
     @Override
-    protected void onDestroy() {
+    public void onDestroy() {
         try {
             if (inst != null && inst.get() == this) inst = null;
             getSharedPreferences("vxw", 0).edit().putBoolean("alive", false).apply();
