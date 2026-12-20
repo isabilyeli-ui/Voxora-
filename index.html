@@ -1777,7 +1777,7 @@ function wkLog(sec) {
   if (!sec || !current) return; const o = load("dr-wk", {}); const k = wkKey(); const d = o[k] || (o[k] = { t: 0, g: {}, s: {} });
   d.t += sec; const tg = String(current.tags || "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean)[0];
   if (tg) d.g[tg] = (d.g[tg] || 0) + sec; const nm = current.name || ""; if (nm) d.s[nm] = (d.s[nm] || 0) + sec;
-  const keys = Object.keys(o).sort(); while (keys.length > 21) delete o[keys.shift()];
+  const keys = Object.keys(o).sort(); while (keys.length > 400) delete o[keys.shift()];
   for (const kk of Object.keys(o)) { const gs = Object.entries(o[kk].g).sort((a, b) => b[1] - a[1]).slice(0, 8); o[kk].g = Object.fromEntries(gs); const ss = Object.entries(o[kk].s).sort((a, b) => b[1] - a[1]).slice(0, 8); o[kk].s = Object.fromEntries(ss); }
   save("dr-wk", o);
 }
@@ -1789,20 +1789,50 @@ function dataLog(sec) {
   if (wifi) o.w += by; else o.r += by; save("dr-data", o);
 }
 function dataTxt() { const o = load("dr-data", {}); const f = b => b > 1e9 ? (b / 1e9).toFixed(1) + " GB" : Math.round((b || 0) / 1e6) + " MB"; return "Bu ay yaklaşık " + f((o.r || 0) + (o.w || 0)) + " radyo verisi (tahmini)"; }
-function wkOpen() {
-  const o = load("dr-wk", {}); const days = [], now = new Date();
-  for (let i = 6; i >= 0; i--) { const d = new Date(now); d.setDate(now.getDate() - i); const k = wkKey(d); days.push({ k, l: ["Pz", "Pt", "Sa", "Ça", "Pe", "Cu", "Ct"][d.getDay()], t: (o[k] || {}).t || 0 }); }
-  const tot = days.reduce((a, d) => a + d.t, 0), mx = Math.max(60, ...days.map(d => d.t)); const g = {}, st = {};
-  days.forEach(d => { const e = o[d.k]; if (!e) return; Object.entries(e.g).forEach(([k, v]) => g[k] = (g[k] || 0) + v); Object.entries(e.s).forEach(([k, v]) => st[k] = (st[k] || 0) + v); });
-  const tg = Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, 3), ts = Object.entries(st).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  const old = document.getElementById("vxWk"); if (old) old.remove();
+let WK_R = 7;
+function wkData(R) {
+  const o = load("dr-wk", {}), now = new Date(), bars = [], g = {}, st = {}; let tot = 0;
+  const MN = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+  const add = e => { if (!e) return; Object.entries(e.g || {}).forEach(([k, v]) => g[k] = (g[k] || 0) + v); Object.entries(e.s || {}).forEach(([k, v]) => st[k] = (st[k] || 0) + v); tot += e.t || 0; };
+  if (R === 365) {
+    for (let m = 11; m >= 0; m--) { const d = new Date(now.getFullYear(), now.getMonth() - m, 1); const p = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); let t = 0; Object.keys(o).forEach(k => { if (k.indexOf(p) === 0) { t += o[k].t || 0; add(o[k]); } }); bars.push({ l: MN[d.getMonth()], t, now: m === 0 }); }
+  } else {
+    for (let i = R - 1; i >= 0; i--) { const d = new Date(now); d.setDate(now.getDate() - i); const k = wkKey(d); const e = o[k]; add(e); bars.push({ l: R === 7 ? ["Pz", "Pt", "Sa", "Ça", "Pe", "Cu", "Ct"][d.getDay()] : (d.getDate() % 5 === 0 ? String(d.getDate()) : ""), t: (e || {}).t || 0, now: i === 0 }); }
+  }
+  return { bars, tot, tg: Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, 3), ts: Object.entries(st).sort((a, b) => b[1] - a[1]).slice(0, 3) };
+}
+function wkOpen(R) {
+  if (R) WK_R = R; R = WK_R; const D = wkData(R); const mx = Math.max(60, ...D.bars.map(d => d.t));
+  const title = R === 7 ? "SON 7 GÜN" : R === 30 ? "SON 30 GÜN" : "SON 12 AY";
+  const old = document.getElementById("vxWk"); const had = old && old.classList.contains("on"); if (old) old.remove();
   const el = document.createElement("div"); el.id = "vxWk";
-  el.innerHTML = `<div class="wk-card" role="dialog" aria-label="Haftalık dinleme özeti"><button type="button" class="wk-x" aria-label="Kapat">✕</button><div class="wk-h"><small>SON 7 GÜN</small><b>${tot ? wkFmt(tot) : "Henüz kayıt yok"}</b><span>${tot ? "dinledin" : "Radyo dinledikçe burada özetin oluşur."}</span></div>
-  <div class="wk-bars">${days.map(d => `<div class="wk-b${d.k === wkKey() ? " now" : ""}"><i style="height:${Math.max(4, Math.round(d.t / mx * 74))}px"></i><span>${d.l}</span></div>`).join("")}</div>
-  ${tg.length ? `<div class="wk-s"><small>EN ÇOK DİNLEDİĞİN TÜRLER</small>${tg.map(([k, v], i) => `<div class="wk-r"><em>${i + 1}</em><b>${esc(WK_GN[k] || k[0].toUpperCase() + k.slice(1))}</b><span>${wkFmt(v)}</span></div>`).join("")}</div>` : ""}
-  ${ts.length ? `<div class="wk-s"><small>EN ÇOK DİNLEDİĞİN RADYOLAR</small>${ts.map(([k, v], i) => `<div class="wk-r"><em>${i + 1}</em><b>${esc(k)}</b><span>${wkFmt(v)}</span></div>`).join("")}</div>` : ""}</div>`;
-  el.addEventListener("click", e => { if (e.target === el || e.target.closest(".wk-x")) { el.classList.remove("on"); setTimeout(() => el.remove(), 250); } });
-  document.body.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+  el.innerHTML = `<div class="wk-card" role="dialog" aria-label="Dinleme özeti"><button type="button" class="wk-x" aria-label="Kapat">✕</button><div class="wk-tabs">${[[7, "Hafta"], [30, "Ay"], [365, "Yıl"]].map(x => `<button type="button" data-wkr="${x[0]}" class="${x[0] === R ? "on" : ""}" style="border:1px solid rgba(255,255,255,.2);background:${x[0] === R ? "var(--accent,#7c5cff)" : "transparent"};color:inherit;border-radius:999px;padding:5px 13px;font-size:12px;margin-right:6px">${x[1]}</button>`).join("")}</div><div class="wk-h"><small>${title}</small><b>${D.tot ? wkFmt(D.tot) : "Henüz kayıt yok"}</b><span>${D.tot ? "dinledin" : "Radyo dinledikçe burada özetin oluşur."}</span></div>
+  <div class="wk-bars">${D.bars.map(d => `<div class="wk-b${d.now ? " now" : ""}"><i style="height:${Math.max(4, Math.round(d.t / mx * 74))}px"></i><span>${d.l}</span></div>`).join("")}</div>
+  ${D.tg.length ? `<div class="wk-s"><small>EN ÇOK DİNLEDİĞİN TÜRLER</small>${D.tg.map(([k, v], i) => `<div class="wk-r"><em>${i + 1}</em><b>${esc(WK_GN[k] || k[0].toUpperCase() + k.slice(1))}</b><span>${wkFmt(v)}</span></div>`).join("")}</div>` : ""}
+  ${D.ts.length ? `<div class="wk-s"><small>EN ÇOK DİNLEDİĞİN RADYOLAR</small>${D.ts.map(([k, v], i) => `<div class="wk-r"><em>${i + 1}</em><b>${esc(k)}</b><span>${wkFmt(v)}</span></div>`).join("")}</div>` : ""}
+  ${D.tot ? '<div style="margin-top:14px;text-align:center"><button type="button" data-wksh="1" style="border:0;border-radius:12px;padding:10px 22px;font-weight:600;font-size:14px;background:var(--accent,#7c5cff);color:#fff">Kartı paylaş</button></div>' : ""}</div>`;
+  el.addEventListener("click", e => {
+    const r = e.target.closest("[data-wkr]"); if (r) { wkOpen(+r.dataset.wkr); return; }
+    if (e.target.closest("[data-wksh]")) { wkShare(D, title); return; }
+    if (e.target === el || e.target.closest(".wk-x")) { el.classList.remove("on"); setTimeout(() => el.remove(), 250); }
+  });
+  document.body.appendChild(el); if (had) el.classList.add("on"); else requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+}
+async function wkShare(D, title) {
+  try {
+    const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+    const gr = x.createLinearGradient(0, 0, W, H); gr.addColorStop(0, "#1b1340"); gr.addColorStop(1, "#0b1a33"); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#fff"; x.font = "700 44px system-ui,sans-serif"; x.fillText("VOXORA", 80, 120);
+    x.globalAlpha = .65; x.font = "600 34px system-ui,sans-serif"; x.fillText(title, 80, 200); x.globalAlpha = 1;
+    x.font = "800 120px system-ui,sans-serif"; x.fillText(wkFmt(D.tot), 80, 340); x.globalAlpha = .65; x.font = "500 40px system-ui,sans-serif"; x.fillText("dinledim", 80, 396); x.globalAlpha = 1;
+    const mx = Math.max(60, ...D.bars.map(d => d.t)), bw = (W - 160) / D.bars.length; x.fillStyle = "#8b6cff";
+    D.bars.forEach((d, i) => { const h = Math.max(8, d.t / mx * 220); x.fillRect(80 + i * bw + bw * .15, 700 - h, bw * .7, h); });
+    let y = 800; const sec = (lab, arr, fmtName) => { if (!arr.length) return; x.fillStyle = "#fff"; x.globalAlpha = .6; x.font = "600 30px system-ui,sans-serif"; x.fillText(lab, 80, y); x.globalAlpha = 1; y += 56; arr.forEach(([k, v], i) => { x.font = "700 42px system-ui,sans-serif"; x.fillText((i + 1) + "  " + fmtName(k).slice(0, 26), 80, y); x.textAlign = "right"; x.fillText(wkFmt(v), W - 80, y); x.textAlign = "left"; y += 62; }); y += 30; };
+    sec("EN ÇOK DİNLEDİĞİM TÜRLER", D.tg, k => WK_GN[k] || k[0].toUpperCase() + k.slice(1)); sec("EN ÇOK DİNLEDİĞİM RADYOLAR", D.ts, k => k);
+    const blob = await new Promise(r => c.toBlob(r, "image/png")); const f = new File([blob], "voxora-ozet.png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: "Voxora dinleme özetim" });
+    else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "voxora-ozet.png"; document.body.appendChild(a); a.click(); a.remove(); toast("Kart indirildi"); }
+  } catch (e) { if (!e || e.name !== "AbortError") toast("Kart paylaşılamadı"); }
 }
 let hubOpen = load("dr-hub", false);
 function drHub(){return `<section class="feature-hub${hubOpen ? " open" : ""}" id="featureHub"><button type="button" class="fh-bar" id="fhBar" aria-expanded="${hubOpen}" aria-controls="fhBody"><span class="fh-live"></span><span class="fh-bt"><b>Canlı keşif</b><small>Ruh hâli · Dünya turu · Geçmişin · Alarm</small></span><span class="fh-chev" aria-hidden="true">▾</span></button><div class="fh-body" id="fhBody"><div class="fh-stats"><div class="fh-stat"><b id="fhMinutes">${Math.floor(drListenSeconds/60)}</b><span>Dinleme dakikası</span></div><div class="fh-stat"><b id="fhCount">${drHistory.length}</b><span>Farklı radyo</span></div><div class="fh-stat"><b id="fhDays">${new Set(drHistory.map(x=>new Date(x.playedAt).toDateString())).size}</b><span>Dinleme günü</span></div></div><div class="fh-section"><div class="fh-title"><b>BUGÜN NASIL HİSSEDİYORSUN?</b><small>Ruh hâline göre keşfet</small></div><div class="fh-moods"><button class="fh-mood" data-mood="happy"><span>☀️</span><strong>Neşeli</strong></button><button class="fh-mood" data-mood="calm"><span>🌿</span><strong>Sakin</strong></button><button class="fh-mood" data-mood="energy"><span>⚡</span><strong>Enerjik</strong></button><button class="fh-mood" data-mood="night"><span>🌙</span><strong>Gece</strong></button><button class="fh-mood" data-mood="work"><span>🎧</span><strong>Çalışma</strong></button><button class="fh-mood" data-mood="sport"><span>🏃</span><strong>Spor</strong></button></div><div class="fh-result" id="fhMoodResult"></div></div><div class="fh-section"><div class="fh-title"><b>DÜNYA TURU</b><small>Rastgele bir ülkeye uğra</small></div><div class="fh-actions"><button class="fh-action" id="fhWorld"><b>🌍 Rastgele ülke</b>Bir ülke seç, en popüler 5 radyosunu dinle.</button><button class="fh-action" id="fhTrending"><b>🔥 Dünyada trend</b>Radio-Browser popüler yayınları.</button></div><div class="fh-result" id="fhWorldResult"></div></div><div class="fh-section"><div class="fh-title"><b>SON DİNLENENLER</b><small>En fazla 100 kayıt</small></div><div class="fh-recent" id="fhRecent"></div></div><div class="fh-section"><div class="fh-title"><b>RADYO ALARMI</b><small>Sayfa açıkken çalışır</small></div><div class="fh-alarm"><input id="fhAlarmTime" type="datetime-local" aria-label="Alarm tarihi ve saati"><button id="fhAlarmSet">Alarm kur</button><button id="fhAlarmCancel" type="button">İptal</button></div><div class="fh-empty" id="fhAlarmStatus">Alarm için önce bir radyo seç. Uygulamada (APK) ekran kapalıyken de çalar; uygulamayı tamamen kapatma.</div></div></div></section>`;}
@@ -1813,7 +1843,7 @@ async function drTrending(){const box=$("#fhWorldResult");box.innerHTML='<div cl
 async function drShare(){if(!current){toast('Önce bir radyo seç.');return;}const textShare='Şu an '+current.name+' radyosunu dinliyorum. Sen de dinle!';const url='https://isabilyeli-ui.github.io/Voxora-/?r='+encodeURIComponent(current.id);try{if(navigator.share)await navigator.share({title:'Voxora',text:textShare,url});else if(navigator.clipboard){await navigator.clipboard.writeText(textShare+' '+url);toast('Paylaşım metni kopyalandı.');}else toast(textShare+' '+url,6000);}catch(e){if(e.name!=='AbortError')toast('Paylaşım açılamadı.');}}
 function drSetAlarm(){const input=$("#fhAlarmTime"),status=$("#fhAlarmStatus");if(!current){status.textContent='Önce bir radyo seçmelisin.';return;}const when=new Date(input.value).getTime();if(!input.value||!Number.isFinite(when)||when<=Date.now()){status.textContent='Lütfen gelecekte bir tarih ve saat seç.';return;}clearTimeout(drAlarmTimer);const alarm={when,station:{id:current.id,name:current.name,stream:current.stream,country:current.country}};save('dr-alarm',alarm);drAlarmTimer=setTimeout(()=>{play(alarm.station);status.textContent='Alarm çaldı: '+alarm.station.name;try{if('Notification'in window&&Notification.permission==='granted')new Notification('Voxora',{body:alarm.station.name+' yayını başladı.'});}catch(e){}},Math.min(when-Date.now(),2147480000));status.textContent='Alarm kuruldu: '+new Date(when).toLocaleString('tr-TR')+(isNative()?'. Ekran kapalıyken de çalar.':'. Bu sayfa açık kalmalı.');}
 function drRestoreAlarm(){const a=load('dr-alarm',null);if(!a)return;const status=$("#fhAlarmStatus");if(a.when>Date.now()){drAlarmTimer=setTimeout(()=>{play(a.station);if(status)status.textContent='Alarm çaldı: '+a.station.name;},Math.min(a.when-Date.now(),2147480000));if(status)status.textContent='Kurulu alarm: '+new Date(a.when).toLocaleString('tr-TR')+' '+(isNative()?'· Ekran kapalıyken de çalar.':'· Sayfa açık kalmalı.');}else save('dr-alarm',null);}
-function drCarMode(on){document.body.classList.toggle('car-mode',on);let b=$('#carModeBtn');if(b){b.querySelector('.ds-action').textContent=on?'Kapat ›':'Aç ›';}let old=$('#carExit');if(on&&!old){const x=document.createElement('button');x.id='carExit';x.className='car-exit';x.textContent='Araç modundan çık';x.onclick=()=>drCarMode(false);document.body.appendChild(x);}else if(!on&&old)old.remove();save('dr-car-mode',on);}
+function drCarMode(on){document.body.classList.toggle('car-mode',on);let b=$('#carModeBtn');if(b){b.querySelector('.ds-action').textContent=on?'Kapat ›':'Aç ›';}let old=$('#carExit');if(on&&!old){const x=document.createElement('button');x.id='carExit';x.className='car-exit';x.textContent='Araç modundan çık';x.onclick=()=>drCarMode(false);document.body.appendChild(x);}else if(!on&&old)old.remove();carBar(on);save('dr-car-mode',on);}
 let drLastTick=Date.now();drStatsTimer=setInterval(()=>{const now=Date.now();if(current&&!audio.paused){const dsec=Math.max(0,Math.floor((now-drLastTick)/1000));try{wkLog(dsec);dataLog(dsec);}catch(e){}drListenSeconds+=dsec;save('dr-listen-seconds',drListenSeconds);const el=$('#fhMinutes');if(el)el.textContent=Math.floor(drListenSeconds/60);}drLastTick=now;},10000);
 document.addEventListener('click',e=>{const h=e.target.closest('[data-history]');if(h){const item=drHistory.find(x=>String(x.id)===h.dataset.history);if(item)play(item);return;}const mood=e.target.closest('[data-mood]');if(mood){drMood(mood.dataset.mood);return;}if(e.target.closest('#fhWorld')){drWorld();return;}if(e.target.closest('#fhTrending')){drTrending();return;}if(e.target.closest('#shareRadio')||e.target.closest('#shareRadioBtn')){drShare();return;}if(e.target.closest('#fhAlarmSet')){drSetAlarm();return;}if(e.target.closest('#fhAlarmCancel')){clearTimeout(drAlarmTimer);save('dr-alarm',null);const st=$('#fhAlarmStatus');if(st)st.textContent='Alarm iptal edildi.';return;}if(e.target.closest('#carModeBtn')){drCarMode(!document.body.classList.contains('car-mode'));return;}});
 async function renderHome() {
@@ -2179,7 +2209,7 @@ function sleepCycle() {
   DJ.sleepDone = false; sleepEnd = Date.now() + next * 60000; toast("Uyku: " + next + " dk sonra radyo kapanacak");
   const tick = () => { const left = Math.ceil((sleepEnd - Date.now()) / 60000); if (left <= 0) { wantPlay = false; audio.pause(); clearInterval(sleepTimer); clearInterval(sleepFade); setTimeout(() => setVol(VOLV), 400); $("#sleep").dataset.m = 0; sleepUi(0); } else { sleepUi(left); if (left <= 12 && next >= 15) djSleep(); } };
   tick(); sleepTimer = setInterval(tick, 20000);
-  sleepFade = setInterval(() => { const rem = sleepEnd - Date.now(); if (vxs("sfade", true) && rem > 0 && rem <= 60000) { const e = VOLV * (rem / 60000); if (audio !== aGraph) audio.volume = e; if (gMaster) gMaster.gain.value = e; } }, 1000);
+  sleepFade = setInterval(() => { const rem = sleepEnd - Date.now(); const FT = (+vxs("sfadeT", "1") || 1) * 60000; if (vxs("sfade", true) && rem > 0 && rem <= FT) { const e = VOLV * (rem / FT); if (audio !== aGraph) audio.volume = e; if (gMaster) gMaster.gain.value = e; } }, 1000);
 }
 $("#sleep").addEventListener("click", sleepCycle);
 $("#vsleep").addEventListener("click", sleepCycle);
@@ -4232,6 +4262,7 @@ const SETS = [
     { type: "act", a: "eq", t: "Ekolayzır ve ses", d: "Bas, tiz ve hazır ses profilleri" },
     { type: "choice", k: "sleep", t: "Uyku zamanlayıcısı", get: () => +($("#sleep").dataset.m || 0), opts: [[0, "Kapalı"], [15, "15 dk"], [30, "30 dk"], [60, "60 dk"]], custom: "sleep" },
     { type: "switch", k: "sfade", t: "Uyku kapanırken sesi yavaşça kıs", d: "Son dakikada ses azalarak biter", def: true },
+    { type: "choice", k: "sfadeT", t: "Kısılma süresi", def: "1", opts: [["1", "1 dakika"], ["2", "2 dakika"], ["3", "3 dakika"], ["5", "5 dakika"]] },
     { type: "switch", k: "amb", t: "Sahnelerde ortam sesi", d: "Şömine çıtırtısı, yağmur ve gök gürültüsü, dalga, rüzgâr. Müziğin altında hafifçe çalar", def: false },
     { type: "choice", k: "ambvol", t: "Ortam sesi seviyesi", def: 0.35, opts: [[0.2, "Hafif"], [0.35, "Orta"], [0.55, "Belirgin"]] },
     { type: "switch", k: "autonext", t: "Yayın kesilirse başka radyoya geç", d: "Yedi denemeden sonra sıradaki radyoyu açar; kapalıysa seçeneği sana sorar", def: false },
@@ -4896,11 +4927,11 @@ token++; try{ tvSession(null,"paused"); }catch(x){} try{recStop();}catch(e){} st
     const cur=document.documentElement.dataset.theme;
     $("#tvThemes").innerHTML=THEMES.map(t=>`<button type="button" role="option" data-t="${t[0]}" class="cdd-o${t[0]===cur?" on":""}"><i class="thdot" style="background:${t[2]}"></i>${esc(t[1])}</button>`).join(""); const tt=THEMES.find(t=>t[0]===cur); $("#tvThLabel").textContent=tt?tt[1]:"Tema";
   }
-  document.addEventListener("click",e=>{ const b=e.target.closest(".modesw button"); if(!b) return; if(b.dataset.m==="tv"){ if(!open) vxTrans(()=>openTv(),"tv"); } else if(open) vxTrans(()=>closeTv(false),"radio"); });
+  document.addEventListener("click",e=>{ const b=e.target.closest(".modesw button"); if(!b) return; if(b.dataset.m==="tv"){ if(!open) vxTrans(()=>openTv(),"tv"); } else if(open) vxTrans(()=>{ window.__tvNoMini=true; try{ closeTv(false); }finally{ window.__tvNoMini=false; } },"radio"); });
   $("#tvMenu").addEventListener("click",()=>tvdOpen(false)); $("#tvCtyBtn").addEventListener("click",()=>tvdOpen(true));
   $("#tvdClose").addEventListener("click",tvdClose); $("#tvScrim").addEventListener("click",tvdClose);
   $("#tvRecs").addEventListener("click",()=>{ tvdClose(); $("#tvQ").value=""; setMode({t:"r",v:"r"}); });
-  $("#tvToRadio").addEventListener("click",()=>closeTv(false));
+  $("#tvToRadio").addEventListener("click",()=>{ window.__tvNoMini=true; try{ closeTv(false); }finally{ window.__tvNoMini=false; } });
   function tvSession(c,st){ const C=capMS(); try{ if(C){ if(c) C.setMetadata({title:c.name,artist:"Voxora TV",album:c.grp||"Canlı TV",artwork:[]}).catch(()=>{}); C.setPlaybackState({playbackState:st}).catch(()=>{}); } else if("mediaSession" in navigator){ if(c) navigator.mediaSession.metadata=new MediaMetadata({title:c.name,artist:"Voxora TV",album:c.grp||"Canlı TV"}); navigator.mediaSession.playbackState=st; } }catch(x){} }
   window.voxTv={miniClose:()=>miniClose(),mini:()=>miniOpen,active:()=>open&&cur>=0,close:()=>closeTv(false),back:()=>tvBack(false),play:()=>{ v().play().catch(()=>{}); tvSession(shown[cur],"playing"); },pause:()=>{ v().pause(); tvSession(shown[cur],"paused"); },next:()=>step(1),prev:()=>step(-1)};
   v().addEventListener("pause",()=>{ if(document.hidden&&open&&cur>=0) setTimeout(()=>{ if(document.hidden&&open) v().play().catch(()=>{}); },250); });
@@ -5101,6 +5132,27 @@ window.vxAF=function(ev){
   }catch(e){}
 };
 setInterval(function(){ try{ if(!window.VxAF) return; const rp=(typeof wantPlay!=="undefined"&&wantPlay&&audio&&!audio.paused); const tp=window.voxTv&&((window.voxTv.mini&&window.voxTv.mini())||(window.voxTv.active&&window.voxTv.active())); window.VxAF.set(!!(rp||tp||window.__afPaused)); }catch(e){} },1500);
+try{ audio.addEventListener("playing",()=>{ try{ if(window.voxTv&&window.voxTv.mini&&window.voxTv.mini()) window.voxTv.miniClose(); }catch(e){} }); }catch(e){}
+
+function carBar(on){
+  let b=document.getElementById("carBar"), lk=document.getElementById("carLock");
+  if(!on){ if(b) b.remove(); if(lk) lk.remove(); return; }
+  if(!document.getElementById("carCss")){ const st=document.createElement("style"); st.id="carCss"; st.textContent="#carBar{position:fixed;left:0;right:0;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:900;display:flex;gap:10px;padding:0 12px;overflow-x:auto}#carBar button{flex:1 0 auto;min-width:88px;min-height:64px;border-radius:18px;border:1px solid rgba(255,255,255,.2);background:rgba(20,24,36,.92);color:#fff;font-size:15px;font-weight:700;padding:8px 14px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#carBar button.lk{flex:0 0 64px;min-width:64px;font-size:24px}#carLock{position:fixed;inset:0;z-index:9990;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;padding-bottom:30vh;color:#fff;font:700 18px system-ui,sans-serif;text-align:center;touch-action:none;user-select:none}#carLock i{display:block;margin-top:14px;height:6px;width:160px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden;margin-left:auto;margin-right:auto}#carLock i s{display:block;height:100%;width:0;background:#fff}"; document.head.appendChild(st); }
+  const fv=(load("dr-wfav",[]).length?load("dr-wfav",[]):(typeof favs!=="undefined"?favs:[])).slice(0,4);
+  if(!b){ b=document.createElement("div"); b.id="carBar"; document.body.appendChild(b); }
+  b.innerHTML=fv.map(s=>'<button type="button" data-cf="'+esc(String(s.id))+'">'+esc(s.name)+'</button>').join("")+'<button type="button" class="lk" data-cl="1" aria-label="Ekranı kilitle">🔒</button>';
+  b.onclick=e=>{
+    const f=e.target.closest("[data-cf]"); if(f){ const s=fv.find(x=>String(x.id)===f.dataset.cf); if(s) play(s); return; }
+    if(e.target.closest("[data-cl]")){
+      const l=document.createElement("div"); l.id="carLock"; l.innerHTML='<div>Kilitli<br><small style="opacity:.7;font-weight:500">Açmak için 1 saniye basılı tut</small><i><s></s></i></div>'; document.body.appendChild(l);
+      let tm=null, t0=0, rf=0; const bar=l.querySelector("s");
+      const stop=()=>{ clearTimeout(tm); cancelAnimationFrame(rf); bar.style.width="0"; };
+      const go=()=>{ const p=Math.min(1,(Date.now()-t0)/1000); bar.style.width=(p*100)+"%"; if(p<1) rf=requestAnimationFrame(go); };
+      l.addEventListener("pointerdown",()=>{ t0=Date.now(); go(); tm=setTimeout(()=>{ l.remove(); },1000); });
+      ["pointerup","pointercancel","pointerleave"].forEach(ev=>l.addEventListener(ev,stop));
+    }
+  };
+}
 </script>
 </body>
 </html>
