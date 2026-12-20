@@ -1955,6 +1955,8 @@ window.vxCmd = c => {
     else if (c === "prev") { const b = $("#prev"); if (b) b.click(); }
     else if (c.indexOf("fav:") === 0) { const id = c.slice(4); const pool = [...load("dr-wfav", []), ...(favs || []), ...(recent || []), ...(typeof drHistory !== "undefined" ? drHistory : [])]; const s = pool.find(x => x && String(x.id).replace(/[^A-Za-z0-9:_-]/g, "") === id); if (s && s.stream) playAny(s); }
     else if (c === "world") { const g = document.getElementById("glOpen"); if (g) g.click(); }
+    else if (c.indexOf("rem:") === 0) { remPlay(c.slice(4)); }
+    else if (c.indexOf("mode:") === 0) { modePlay(c.slice(5)); }
   } catch (e) {}
 };
 if (window.__vxPend) { const pc = window.__vxPend; window.__vxPend = null; setTimeout(() => window.vxCmd(pc), 600); }
@@ -4283,6 +4285,7 @@ const SETS = [
     { type: "choice", k: "djm", t: "Akıllı DJ", def: "off", opts: [["off", "Kapalı"], ["skip", "Konuşmayı atla"], ["dj", "DJ modu"]] },
     { type: "act", a: "near", t: "Yakınımdaki radyolar", d: "Konumuna en yakın istasyonları listele" },
     { type: "act", a: "focus", t: "Odak modu", d: "Sakin, sözsüz müzik açar ve 30 dk sonra kapanacak şekilde ayarlar" },
+    { type: "act", a: "rem", t: "Hatırlatıcılar ve modlar", d: "Saati gelince radyo bildirimi, sabah/iş/akşam/gece modları" },
     { type: "act", a: "sched", t: "Zamanlı kayıt", d: "Belirlediğin saatte çalan radyoyu kaydet" },
     { type: "act", a: "djstat", t: "Durum", d: "Bu radyoda DJ’in neler gördüğünü göster", state: () => djShort() },
     { type: "act", a: "djlog", t: "DJ kaydı", d: "Son olayları göster; ekran kapalıyken ne yaptığını buradan görürsün" },
@@ -4510,7 +4513,7 @@ function srOpen() {
   document.body.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
 }
 const SACT = {
-  wfav: () => wgOpen(), near: () => nearOpen(), focus: () => focusStart(), sched: () => srOpen(),
+  wfav: () => wgOpen(), near: () => nearOpen(), focus: () => focusStart(), sched: () => srOpen(), rem: () => remOpen(),
   tour: () => { const d = $("#settingsDrawer"); try { d && d.classList.remove("open"); } catch (e) {} tourOpen(); },
   djlog: () => djLogOpen(),
   globe: () => $("#glOpen").click(), djstat: () => { toast(djStatusText(), 4500); const e = document.querySelector('[data-st="djstat"]'); if (e) e.textContent = djShort(); },
@@ -5153,6 +5156,70 @@ function carBar(on){
     }
   };
 }
+
+// ---- hatırlatıcılar ve modlar ----
+const MODES = [["sabah", "Sabah", "☀️", "07:30"], ["is", "İş", "💼", "10:00"], ["aksam", "Akşam", "🌆", "19:00"], ["gece", "Gece", "🌙", "23:00"]];
+let REM = load("dr-rem", []), MODEST = load("dr-modes", {});
+const remMin = s => s ? { id: s.id, name: s.name, stream: s.stream, country: s.country, tags: s.tags, bitrate: s.bitrate, alt: s.alt, logo: s.logo, home: s.home, cc: s.cc } : null;
+function remNext(r) {
+  const [hh, mm] = r.t.split(":").map(Number); const d = new Date(); d.setHours(hh, mm, 0, 0);
+  if (r.rep === 7 && r.dow != null) { while (d.getDay() !== r.dow || d.getTime() <= Date.now()) d.setDate(d.getDate() + 1); }
+  else if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
+  return d.getTime();
+}
+function remSched(r) {
+  const S = plug("VxSched"); const nat = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
+  if (nat && S) {
+    if (!r.on) { try { S.cancel({ id: r.id }); } catch (e) {} return; }
+    const lab = r.mode ? (MODES.find(m => m[0] === r.mode) || [])[1] : "";
+    try { S.set({ id: r.id, at: remNext(r), title: (lab ? lab + " modu · " : "") + (r.st ? r.st.name : "Voxora"), text: "Çalmak için dokun", cmd: "rem:" + r.id, rep: r.rep === 7 ? 7 * 86400000 : r.rep === 1 ? 86400000 : 0 }); } catch (e) {}
+  }
+}
+function remSave() { save("dr-rem", REM); }
+function remAll() { REM.forEach(r => { if (r.rep === 0 && r.on && r.at && r.at < Date.now() - 60000) r.on = false; remSched(r); }); remSave(); }
+let remTm = null;
+function remWeb() { clearTimeout(remTm); const nat = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform(); if (nat) return; const nx = REM.filter(r => r.on).map(r => ({ r, t: remNext(r) })).sort((a, b) => a.t - b.t)[0]; if (!nx) return; remTm = setTimeout(() => { remPlay(String(nx.r.id)); if (nx.r.rep === 0) { nx.r.on = false; remSave(); } remWeb(); }, Math.min(nx.t - Date.now(), 2147000000)); }
+function remPlay(id) { const r = REM.find(x => String(x.id) === String(id)); if (r && r.st) { play(r.st); toast("Hatırlatıcı: " + r.st.name); } }
+function modePlay(k) { const m = MODEST[k]; if (m) { play(m); toast((MODES.find(x => x[0] === k) || [])[1] + " modu: " + m.name); } else { toast("Bu mod için henüz radyo atanmadı."); remOpen(); } }
+function remOpen() {
+  let el = document.getElementById("vxRem"); if (el) el.remove();
+  if (!document.getElementById("remCss")) { const st = document.createElement("style"); st.id = "remCss"; st.textContent = "#vxRem{position:fixed;inset:0;z-index:2400;background:rgba(6,8,14,.9);display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui,sans-serif}#vxRem .rb{width:min(460px,100%);max-height:92vh;overflow:auto;background:var(--panel,#141a26);color:var(--ink,#eef2fa);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:18px 16px}#vxRem h2{margin:0 0 2px;font-size:19px}#vxRem small{opacity:.65}#vxRem .md{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}#vxRem .md button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:inherit;border-radius:14px;padding:11px 10px;text-align:left;font-size:14px;font-weight:700}#vxRem .md button small{display:block;font-weight:500;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vxRem .rr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.1)}#vxRem .rr div{flex:1;min-width:0}#vxRem .rr b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}#vxRem .bt{border:0;border-radius:10px;padding:9px 14px;font-weight:700;font-size:14px;background:var(--accent,#7c5cff);color:#fff}#vxRem .gh{border:1px solid rgba(255,255,255,.2);background:transparent;color:inherit;border-radius:10px;padding:8px 12px;font-size:13px}#vxRem select,#vxRem input{width:100%;padding:11px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit;margin:4px 0 10px}#vxRem label{font-size:12px;opacity:.7}"; document.head.appendChild(st); }
+  el = document.createElement("div"); el.id = "vxRem"; document.body.appendChild(el);
+  const pool = []; const seen = new Set(); [current, ...(favs || []), ...(recent || [])].forEach(s => { if (s && s.id != null && !seen.has(s.id) && pool.length < 30) { seen.add(s.id); pool.push(s); } });
+  const DN = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+  function repTxt(r) { return r.rep === 1 ? "Her gün" : r.rep === 7 ? "Her " + DN[r.dow] : "Bir kez"; }
+  function list() {
+    el.innerHTML = '<div class="rb"><h2>Hatırlatıcılar ve modlar</h2><small>Saati gelince bildirim gelir, dokununca radyo çalar.</small>' +
+      '<div class="md">' + MODES.map(m => '<button type="button" data-md="' + m[0] + '">' + m[2] + " " + m[1] + "<small>" + (MODEST[m[0]] ? esc(MODEST[m[0]].name) : "Radyo ata") + "</small></button>").join("") + '</div>' +
+      '<small>Moda dokun: çalar. Uzun bas: şu an çalan radyoyu bu moda ata.</small>' +
+      '<div style="margin-top:14px"><b>Hatırlatıcılar</b></div>' +
+      (REM.length ? REM.map(r => '<div class="rr"><div><b>' + r.t + " · " + esc(r.st ? r.st.name : "") + "</b><small>" + repTxt(r) + (r.mode ? " · " + (MODES.find(m => m[0] === r.mode) || [])[1] : "") + '</small></div><button type="button" class="gh" data-tg="' + r.id + '">' + (r.on ? "Açık" : "Kapalı") + '</button><button type="button" class="gh" data-dl="' + r.id + '" aria-label="Sil">✕</button></div>').join("") : '<p><small>Henüz hatırlatıcı yok.</small></p>') +
+      '<div style="display:flex;gap:8px;margin-top:14px"><button type="button" class="bt" data-add="1" style="flex:1">＋ Hatırlatıcı ekle</button><button type="button" class="gh" data-cl="1">Kapat</button></div></div>';
+  }
+  function form() {
+    el.innerHTML = '<div class="rb"><h2>Yeni hatırlatıcı</h2><label>Radyo</label><select id="rmS">' + (pool.length ? pool.map((s, i) => '<option value="' + i + '">' + esc(s.name) + "</option>").join("") : '<option value="">Önce bir radyo çal ya da favorile</option>') + '</select><label>Saat</label><input id="rmT" type="time" value="19:00"><label>Tekrar</label><select id="rmR"><option value="1">Her gün</option><option value="7">Haftada bir (bu günde)</option><option value="0">Bir kez</option></select><label>Mod</label><select id="rmM"><option value="">Yok</option>' + MODES.map(m => '<option value="' + m[0] + '">' + m[1] + "</option>").join("") + '</select><div style="display:flex;gap:8px"><button type="button" class="bt" data-sv="1" style="flex:1">Kaydet</button><button type="button" class="gh" data-bk="1">Vazgeç</button></div></div>';
+    const mm = el.querySelector("#rmM"); mm.onchange = () => { const m = MODES.find(x => x[0] === mm.value); if (m) el.querySelector("#rmT").value = m[3]; };
+  }
+  let pt = null, plong = false;
+  el.addEventListener("pointerdown", e => { const b = e.target.closest("[data-md]"); if (!b) return; plong = false; pt = setTimeout(() => { plong = true; if (current) { MODEST[b.dataset.md] = remMin(current); save("dr-modes", MODEST); toast("Atandı: " + current.name); list(); } else toast("Önce bir radyo çal."); }, 650); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(ev => el.addEventListener(ev, () => clearTimeout(pt)));
+  el.addEventListener("click", e => {
+    const md = e.target.closest("[data-md]"); if (md) { if (!plong) { modePlay(md.dataset.md); } plong = false; return; }
+    if (e.target.closest("[data-add]")) { form(); return; }
+    if (e.target.closest("[data-bk]")) { list(); return; }
+    if (e.target.closest("[data-cl]") || e.target === el) { el.remove(); return; }
+    const tg = e.target.closest("[data-tg]"); if (tg) { const r = REM.find(x => String(x.id) === tg.dataset.tg); if (r) { r.on = !r.on; remSched(r); remSave(); remWeb(); list(); } return; }
+    const dl = e.target.closest("[data-dl]"); if (dl) { const r = REM.find(x => String(x.id) === dl.dataset.dl); if (r) { r.on = false; remSched(r); REM = REM.filter(x => x !== r); remSave(); remWeb(); list(); } return; }
+    if (e.target.closest("[data-sv]")) {
+      const s = pool[+el.querySelector("#rmS").value]; if (!s) { toast("Önce bir radyo seç."); return; }
+      const t = el.querySelector("#rmT").value || "19:00", rep = +el.querySelector("#rmR").value, mode = el.querySelector("#rmM").value;
+      const r = { id: (Date.now() % 1000000000) | 0, st: remMin(s), t, rep, mode, on: true, dow: new Date().getDay() }; r.at = remNext(r);
+      REM.push(r); remSched(r); remSave(); remWeb(); toast("Hatırlatıcı kuruldu: " + t); list();
+    }
+  });
+  list();
+}
+setTimeout(() => { try { remAll(); remWeb(); } catch (e) {} }, 3000);
 </script>
 </body>
 </html>
