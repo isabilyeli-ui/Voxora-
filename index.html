@@ -361,6 +361,7 @@ body.playing .bt b{animation-duration:1.05s}
 .vsw2{flex:none;width:50px;height:30px;border-radius:15px;border:0;background:color-mix(in srgb,var(--mute,#888) 45%,transparent);position:relative;cursor:pointer;transition:background .25s;padding:0}
 .vsw2 i{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:transform .25s cubic-bezier(.3,.9,.3,1.2)}
 .vsw2[aria-checked=true]{background:var(--accent)}.vsw2[aria-checked=true] i{transform:translateX(20px)}
+[data-nomood="1"] #moodNow{display:none!important}[data-nodisc="1"] #discNow{display:none!important}
 .chs{display:flex;flex-wrap:wrap;gap:7px}
 .chs button{border:1px solid var(--cline,var(--line));background:var(--chip);color:var(--chipink);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .chs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
@@ -3140,7 +3141,7 @@ setInterval(() => {
 // ---- Ayar deposu ----
 function vxs(k, d) { try { const o = JSON.parse(localStorage.getItem("dr-set") || "{}"); return k in o ? o[k] : d; } catch (e) { return d; } }
 function vxsSet(k, v) { let o = {}; try { o = JSON.parse(localStorage.getItem("dr-set") || "{}"); } catch (e) {} o[k] = v; try { localStorage.setItem("dr-set", JSON.stringify(o)); } catch (e) {} vxApply(); }
-function vxApply() { document.documentElement.dataset.motion = vxs("motion", true) ? "on" : "off"; try { nightTick(true); } catch (e) {} }
+function vxApply() { document.documentElement.dataset.motion = vxs("motion", true) ? "on" : "off"; document.documentElement.dataset.nomood = vxs("mood", true) ? "0" : "1"; document.documentElement.dataset.nodisc = vxs("disc", true) ? "0" : "1"; try { nightTick(true); } catch (e) {} }
 vxApply();
 
 // ---- Radyo ↔ TV geçiş efektleri ----
@@ -4253,67 +4254,75 @@ $("#glOpen").addEventListener("click", () => { glGenDraw(); glOpen(); });
 // ---- Ayarlar sayfası (akordeon) ----
 const VX_VER = "2.0";
 const SETS = [
-  { id: "look", ic: "🎨", t: "Görünüm", d: "Tema, geçiş efekti, hareket", items: [
+  { id: "look", ic: "🎨", t: "Görünüm", d: "Tema, dil, geçiş efektleri", items: [
     { type: "themes" },
     { type: "choice", k: "lang", t: "Dil / Language / زبان", def: "tr", opts: [["tr", "Türkçe"], ["en", "English"], ["fa", "فارسی"]] },
     { type: "choice", k: "trans", t: "Radyo ↔ TV geçiş efekti", def: "fade", opts: TR_FX, preview: true },
     { type: "choice", k: "vvanim", t: "Logo menüsü açılışı", def: "mix", opts: [["mix", "Her seferinde farklı"], ["drop", "Süzül"], ["slide", "Kay"], ["rise", "Yüksel"], ["fan", "Yelpaze"], ["blur", "Belir"]] },
-    { type: "switch", k: "motion", t: "Hareketli efektler", d: "Kapatırsan animasyonlar azalır, pil tasarrufu", def: true } ] },
-  { id: "sound", ic: "🔊", t: "Ses", d: "Ekolayzır, uyku, görsel ekran", items: [
+    { type: "switch", k: "motion", t: "Hareketli efektler", d: "Kapatırsan animasyonlar azalır, pil tasarrufu", def: true },
+    { type: "switch", k: "retro", t: "Klasik radyo görünümü", d: "Radyo sekmesinin üstünde ahşap radyoyu göster", def: false } ] },
+  { id: "land", ic: "📱", t: "Yatay radyo ekranı", d: "Telefonu yan çevirince görünen ekran", items: [
+    { type: "choice", k: "lvth", t: "Yatay radyo ekranı", d: "Telefonu yan çevirince görünen ekran", def: "klasik", opts: [["klasik", "Klasik radyo"], ["synth", "Neon · Synthwave"], ["vinil", "Vinil plak"], ["vu", "VU metre"], ["dash", "Dijital gösterge"], ["aurora", "Aurora"]] },
+    { type: "info", t: "Yatay ekran", d: "Radyo çalarken telefonu yan çevirince seçtiğin ekran açılır." } ] },
+  { id: "sound", ic: "🔊", t: "Ses", d: "Ekolayzır, ortam sesi, radyo başına ses", items: [
     { type: "choice", custom: "stvol", t: "Bu radyonun ses seviyesi", get: () => stM(), opts: [[1, "Normal"], [0.8, "%80"], [0.6, "%60"], [0.4, "%40"]] },
     { type: "act", a: "eq", t: "Ekolayzır ve ses", d: "Bas, tiz ve hazır ses profilleri" },
+    { type: "switch", k: "amb", t: "Sahnelerde ortam sesi", d: "Şömine çıtırtısı, yağmur ve gök gürültüsü, dalga, rüzgâr. Müziğin altında hafifçe çalar", def: false },
+    { type: "choice", k: "ambvol", t: "Ortam sesi seviyesi", def: 0.35, opts: [[0.2, "Hafif"], [0.35, "Orta"], [0.55, "Belirgin"]] },
+    { type: "switch", k: "volkeys", t: "Ses tuşuyla kanal değiştir", d: "Sesi artır tuşuna 2 kez bas: sonraki kanal. Sesi kıs tuşuna 2 kez bas: eski kanal. Ekran açıkken çalışır.", def: true },
+    { type: "choice", k: "vzd", t: "Görsel ekran kendiliğinden açılsın", get: () => VZ.delay, opts: [[30, "30 sn"], [60, "1 dk"], [180, "3 dk"], [0, "Kapalı"]], custom: "vzd" },
+    { type: "act", a: "viz", t: "Canlı görsel ekranı aç", d: "Müziğe eşlik eden görseller" } ] },
+  { id: "night", ic: "🌙", t: "Uyku ve gece", d: "Uyku zamanlayıcısı, gece karartma", items: [
     { type: "choice", k: "sleep", t: "Uyku zamanlayıcısı", get: () => +($("#sleep").dataset.m || 0), opts: [[0, "Kapalı"], [15, "15 dk"], [30, "30 dk"], [60, "60 dk"]], custom: "sleep" },
     { type: "switch", k: "sfade", t: "Uyku kapanırken sesi yavaşça kıs", d: "Son dakikada ses azalarak biter", def: true },
     { type: "choice", k: "sfadeT", t: "Kısılma süresi", def: "1", opts: [["1", "1 dakika"], ["2", "2 dakika"], ["3", "3 dakika"], ["5", "5 dakika"]] },
-    { type: "switch", k: "amb", t: "Sahnelerde ortam sesi", d: "Şömine çıtırtısı, yağmur ve gök gürültüsü, dalga, rüzgâr. Müziğin altında hafifçe çalar", def: false },
-    { type: "choice", k: "ambvol", t: "Ortam sesi seviyesi", def: 0.35, opts: [[0.2, "Hafif"], [0.35, "Orta"], [0.55, "Belirgin"]] },
-    { type: "switch", k: "autonext", t: "Yayın kesilirse başka radyoya geç", d: "Yedi denemeden sonra sıradaki radyoyu açar; kapalıysa seçeneği sana sorar", def: false },
+    { type: "switch", k: "sdj", t: "Uyku DJ’si", d: "Uyku kapanmadan 12 dk önce sakin müziğe geçer", def: true },
     { type: "switch", k: "nightdim", t: "Gece otomatik karartma", d: "Gece ekranı yavaşça karartır, sabah kendiliğinden açar", def: false },
     { type: "choice", k: "nightfrom", t: "Karartma başlangıcı", def: 23, opts: [[21, "21:00"], [22, "22:00"], [23, "23:00"], [0, "00:00"]] },
-    { type: "choice", k: "nightlvl", t: "Karartma gücü", def: 0.3, opts: [[0.2, "Hafif"], [0.3, "Orta"], [0.45, "Güçlü"]] },
-    { type: "choice", k: "vzd", t: "Görsel ekran kendiliğinden açılsın", get: () => VZ.delay, opts: [[30, "30 sn"], [60, "1 dk"], [180, "3 dk"], [0, "Kapalı"]], custom: "vzd" },
-    { type: "act", a: "viz", t: "Canlı görsel ekranı aç", d: "Müziğe eşlik eden görseller" } ] },
-  { id: "play", ic: "▶", t: "Oynatma", d: "Arka plan, ekran, araç modu", items: [
-    { type: "act", a: "tour", t: "Tanıtım turu", d: "Öne çıkan özellikleri kısaca gör" },
-    { type: "act", a: "globe", t: "Dünya Radyoları (3D küre)", d: "Küreden ülke seç, radyosunu dinle" },
-    { type: "act", a: "np", t: "Şu an ne çalıyor?", d: "Sanatçı yaz, çalan radyoları bul" },
+    { type: "choice", k: "nightlvl", t: "Karartma gücü", def: 0.3, opts: [[0.2, "Hafif"], [0.3, "Orta"], [0.45, "Güçlü"]] } ] },
+  { id: "play", ic: "▶", t: "Oynatma", d: "Arka plan, ekran, yayın kurtarma, geçmiş", items: [
     { type: "act", a: "bg", t: "Arka planda çalma", d: "İzinleri ver ve durumu kontrol et" },
     { type: "act", a: "wake", t: "Ekranı açık tut", d: "Uygulama açıkken ekran kapanmasın", state: () => wakeOn ? "Açık" : "Kapalı" },
     { type: "act", a: "car", t: "Araç modu", d: "Büyük kontroller, sade ekran" },
+    { type: "switch", k: "autonext", t: "Yayın kesilirse başka radyoya geç", d: "Yedi denemeden sonra sıradaki radyoyu açar; kapalıysa seçeneği sana sorar", def: false },
+    { type: "switch", k: "rescue", t: "Yayın koparsa benzer radyoya geç", d: "Radyo geri gelince kendiliğinden döner", def: true },
+    { type: "switch", k: "hist", t: "Şarkı geçmişini tut", d: "Çalan şarkılar Kitaplık → Şarkılarım’da görünür", def: true },
     { type: "act", a: "share", t: "Dinlediğim radyoyu paylaş", d: "Bağlantıyı gönder veya kopyala" } ] },
   { id: "dj", ic: "🎧", t: "Akıllı DJ", d: "Konuşmasız müzik, otomatik kurtarma", items: [
     { type: "choice", k: "djm", t: "Akıllı DJ", def: "off", opts: [["off", "Kapalı"], ["skip", "Konuşmayı atla"], ["dj", "DJ modu"]] },
+    { type: "choice", k: "djfade", t: "Geçiş süresi", def: 2500, opts: [[1500, "Kısa"], [2500, "Normal"], [4000, "Uzun"]] },
+    { type: "choice", k: "djret", t: "Konuşma bitince", def: "stay", opts: [["stay", "Yeni radyoda kal"], ["back", "Eskisine dön"]] },
+    { type: "switch", k: "djwifi", t: "Sadece Wi‑Fi’da çalışsın", d: "Açıksa mobil veride DJ bekler", def: false },
+    { type: "act", a: "djstat", t: "Durum", d: "Bu radyoda DJ’in neler gördüğünü göster", state: () => djShort() },
+    { type: "act", a: "djlog", t: "DJ kaydı", d: "Son olayları göster; ekran kapalıyken ne yaptığını buradan görürsün" },
+    { type: "info", t: "Nasıl çalışır?", d: "Radyonun gönderdiği şarkı bilgisini izler. Şarkı bilgisi göndermeyen radyolarda ve tarayıcıda DJ devreye girmez. Sadece uygulamada (APK) çalışır." } ] },
+  { id: "disc", ic: "🧭", t: "Keşfet", d: "Öneriler, arkadaşınla karşılaştır, hatırlatıcılar", items: [
+    { type: "switch", k: "disc", t: "Haftanın keşfi kartı", d: "Ana ekranda zevkine göre haftalık 5 yeni radyo", def: true },
+    { type: "switch", k: "mood", t: "Ruh hâli kartı", d: "Ana ekranda günün saatine göre öneri kartı", def: true },
+    { type: "act", a: "globe", t: "Dünya Radyoları (3D küre)", d: "Küreden ülke seç, radyosunu dinle" },
+    { type: "act", a: "np", t: "Şu an ne çalıyor?", d: "Sanatçı yaz, çalan radyoları bul" },
     { type: "act", a: "near", t: "Yakınımdaki radyolar", d: "Konumuna en yakın istasyonları listele" },
     { type: "act", a: "focus", t: "Odak modu", d: "Sakin, sözsüz müzik açar ve 30 dk sonra kapanacak şekilde ayarlar" },
     { type: "act", a: "tm", t: "Taste Match", d: "Müzik zevkini arkadaşınla karşılaştır" },
     { type: "act", a: "rem", t: "Hatırlatıcılar ve modlar", d: "Saati gelince radyo bildirimi, sabah/iş/akşam/gece modları" },
     { type: "act", a: "sched", t: "Zamanlı kayıt", d: "Belirlediğin saatte çalan radyoyu kaydet" },
-    { type: "act", a: "djstat", t: "Durum", d: "Bu radyoda DJ’in neler gördüğünü göster", state: () => djShort() },
-    { type: "act", a: "djlog", t: "DJ kaydı", d: "Son olayları göster; ekran kapalıyken ne yaptığını buradan görürsün" },
-    { type: "choice", k: "djfade", t: "Geçiş süresi", def: 2500, opts: [[1500, "Kısa"], [2500, "Normal"], [4000, "Uzun"]] },
-    { type: "choice", k: "djret", t: "Konuşma bitince", def: "stay", opts: [["stay", "Yeni radyoda kal"], ["back", "Eskisine dön"]] },
-    { type: "switch", k: "djwifi", t: "Sadece Wi‑Fi’da çalışsın", d: "Açıksa mobil veride DJ bekler", def: false },
-    { type: "switch", k: "rescue", t: "Yayın koparsa benzer radyoya geç", d: "Radyo geri gelince kendiliğinden döner", def: true },
+    { type: "act", a: "tour", t: "Tanıtım turu", d: "Öne çıkan özellikleri kısaca gör" } ] },
+  { id: "globe", ic: "🌐", t: "Dünya düğmesi", d: "Ekran kenarındaki küçük dünya", items: [
     { type: "choice", k: "glanim", t: "Dünya düğmesi animasyonu", def: "auto", opts: [["auto", "Ara sıra (zarif)"], ["first", "Sadece ilk açılışta"], ["off", "Kapalı"]] },
-    { type: "choice", k: "lvth", t: "Yatay radyo ekranı", d: "Telefonu yan çevirince görünen ekran", def: "klasik", opts: [["klasik", "Klasik radyo"], ["synth", "Neon · Synthwave"], ["vinil", "Vinil plak"], ["vu", "VU metre"], ["dash", "Dijital gösterge"], ["aurora", "Aurora"]] },
     { type: "switch", k: "glpin", t: "Dünya hep ekranda dursun", d: "Kapalıysa bir süre dokunulmayınca kenara gizlenir", def: true },
-    { type: "switch", k: "glfab", t: "Dönen dünya kısayolu", d: "Ekran kenarında küçük dünya; dokununca radyo haritası açılır. Bir süre dokunulmazsa kaybolur", def: true },
-    { type: "switch", k: "retro", t: "Klasik radyo görünümü", d: "Radyo sekmesinin üstünde ahşap radyoyu göster", def: false },
-    { type: "switch", k: "volkeys", t: "Ses tuşuyla kanal değiştir", d: "Sesi artır tuşuna 2 kez bas: sonraki kanal. Sesi kıs tuşuna 2 kez bas: eski kanal. Ekran açıkken çalışır.", def: true },
-    { type: "switch", k: "sdj", t: "Uyku DJ’si", d: "Uyku kapanmadan 12 dk önce sakin müziğe geçer", def: true },
-    { type: "switch", k: "hist", t: "Şarkı geçmişini tut", d: "Çalan şarkılar Kitaplık → Şarkılarım’da görünür", def: true },
-    { type: "info", t: "Nasıl çalışır?", d: "Radyonun gönderdiği şarkı bilgisini izler. Şarkı bilgisi göndermeyen radyolarda ve tarayıcıda DJ devreye girmez. Sadece uygulamada (APK) çalışır." } ] },
+    { type: "switch", k: "glfab", t: "Dönen dünya kısayolu", d: "Ekran kenarında küçük dünya; dokununca radyo haritası açılır. Bir süre dokunulmazsa kaybolur", def: true } ] },
   { id: "tv", ic: "📺", t: "TV", d: "Tam ekran, jestler", items: [
     { type: "switch", k: "pfs", t: "Yatay çevirince tam ekran", d: "Telefonu yan yatırınca video tüm ekranı kaplar", def: true },
     { type: "switch", k: "focus", t: "Dikeyde sadece video", d: "5 sn dokunmazsan yazılar kararır, dokununca döner", def: true },
     { type: "choice", k: "tab", t: "Tablet düzeni", def: "auto", opts: [["auto", "Otomatik"], ["on", "Açık"], ["off", "Kapalı"]] },
-    { type: "act", a: "wfav", t: "Widget radyolarını seç", d: "Ana ekran widget’ında görünecek radyolar (en çok 6)" },
-    { type: "switch", k: "wlight", t: "Açık renkli widget", d: "Ana ekran widget’ları açık zeminli olur (yalnızca APK)", def: false },
     { type: "switch", k: "tvwifi", t: "Mobil veride TV’yi sor", d: "Wi‑Fi yokken video açmadan önce onay ister, veri harcamazsın", def: false },
     { type: "switch", k: "tvgrid", t: "Kanalları logo kutucuğu olarak göster", d: "Kanal logoları ızgara düzeninde görünür; kapalıysa liste olur", def: true },
     { type: "switch", k: "tvstrip", t: "Videonun altında kanal şeridi", d: "Küçük logolara dokunarak kanal değiştir", def: true },
     { type: "switch", k: "fill", t: "Tam ekranda görüntüyü doldur", d: "Siyah kenarları ve çerçeveyi kaplar; görüntünün kenarları az kırpılabilir", def: true },
     { type: "switch", k: "gest", t: "Kenar kaydırma", d: "Tam ekranda sol kenar parlaklık, sağ kenar ses", def: true } ] },
+  { id: "widget", ic: "🧩", t: "Widget", d: "Ana ekran widget'ları (APK)", items: [
+    { type: "act", a: "wfav", t: "Widget radyolarını seç", d: "Ana ekran widget’ında görünecek radyolar (en çok 6)" },
+    { type: "switch", k: "wlight", t: "Açık renkli widget", d: "Ana ekran widget’ları açık zeminli olur (yalnızca APK)", def: false } ] },
   { id: "chart", ic: "🔥", t: "Zirveler", d: "Varsayılan ülke, liste yenileme", items: [
     { type: "select", k: "chc", t: "Varsayılan ülke", get: () => chC, opts: CC, custom: "chc" },
     { type: "act", a: "chref", t: "Listeleri şimdi yenile", d: "Güncel Spotify sıralamasını tekrar çek" } ] },
@@ -4558,6 +4567,7 @@ document.addEventListener("click", e => {
     else if (key === "lang") { setLang(v); }
     else if (key === "tab") { vxsSet("tab", v); toast(v === "on" ? "Tablet düzeni açık: kanal listesi yanda" : v === "off" ? "Tablet düzeni kapalı" : "Tablet düzeni otomatik"); }
     else if (key === "intro") { try { localStorage.setItem("vx-introm", v); } catch (er) {} toast(+v === 0 ? "Açılış videosu kapalı" : +v === 1 ? "Video her açılışta oynayacak" : "Video 10 açılışta bir oynayacak"); }
+    else { let it0 = null; SETS.forEach(g => g.items.forEach(x => { if (x.k === key) it0 = x; })); const op = it0 && it0.opts.find(q => String(q[0]) === v); vxsSet(key, op ? op[0] : v); if (key === "lvth") toast("Yatay ekran: " + (op ? op[1] : v)); }
   }
 });
 document.addEventListener("change", e => {
