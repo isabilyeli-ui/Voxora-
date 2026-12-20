@@ -3780,6 +3780,11 @@ const TOUR = [
     tr: ["YENİ · WIDGET", "Ana ekrandan radyonu yönet", "Mini, kare, şerit, liste ve dönen dünya widget’ları. Sevdiğin radyoya tek dokunuşla geç. Hangi radyoların görüneceğini sen seç."],
     en: ["NEW · WIDGETS", "Control your radio from the home screen", "Mini, square, strip, list and a spinning-globe widget. Jump to a favorite in one tap. You choose which stations appear."],
     fa: ["جدید · ویجت", "رادیو را از صفحه اصلی کنترل کن", "ویجت‌های مینی، مربعی، نواری، لیستی و کره چرخان. با یک لمس به رادیوی محبوب برو. خودت انتخاب کن کدام‌ها نمایش داده شوند."] },
+  { art: `<svg viewBox="0 0 200 240">${PH}<rect x="46" y="48" width="108" height="68" rx="10" stroke-width="2.2"/><path d="M62 64h46M62 76h30" stroke-width="1.8" opacity=".6"/><rect x="92" y="84" width="52" height="30" rx="7" fill="currentColor" opacity=".25" stroke-width="2.2"/><path d="M104 94l12 5-12 5z" fill="currentColor" stroke="none"/><path d="M136 84l6-6m0 0h-6m6 0v6" stroke-width="1.8"/></svg>`,
+    tr: ["YENİ · KÜÇÜK PENCERE", "TV’yi izlerken başka işe geç", "TV oynarken ana ekrana çıkarsan ya da başka uygulamaya geçersen video küçük bir pencerede devam eder. Taşıyabilir, büyütebilirsin.", ],
+    en: ["NEW · MINI WINDOW", "Keep watching while you do other things", "Leave the app or switch to another one while TV plays and the video keeps going in a small window. Move it or enlarge it.", ],
+    fa: ["جدید · پنجره کوچک", "هنگام تماشا کار دیگری بکن", "وقتی تلویزیون پخش می‌شود و از برنامه خارج می‌شوی، ویدیو در یک پنجره کوچک ادامه می‌یابد. می‌توانی آن را جابه‌جا یا بزرگ کنی.", ],
+    note: { tr: "Android uygulamasında çalışır", en: "Works in the Android app", fa: "در برنامه اندروید کار می‌کند" } },
   { art: `<svg viewBox="0 0 200 240"><g class="txsp" style="transform-origin:100px 110px"><ellipse cx="100" cy="110" rx="74" ry="22" stroke-width="2" opacity=".5" transform="rotate(-22 100 110)"/><circle cx="31" cy="127" r="6" fill="currentColor" stroke="none"/><circle cx="169" cy="93" r="5" fill="currentColor" stroke="none" opacity=".7"/></g><circle class="txrg" cx="100" cy="110" r="56" stroke-width="2"/><circle cx="100" cy="110" r="56"/><ellipse class="txmr" cx="100" cy="110" rx="56" ry="56" stroke-width="2.4" style="animation-delay:0s"/><ellipse class="txmr" cx="100" cy="110" rx="30" ry="56" stroke-width="2.4" style="animation-delay:-1.3s"/><path d="M48 90h104M48 130h104" stroke-width="2.4" opacity=".6"/><circle class="txpp" cx="124" cy="84" r="5" fill="currentColor" stroke="none"/><circle class="txpp" cx="78" cy="138" r="5" fill="currentColor" stroke="none" style="animation-delay:-1.2s"/><g transform="translate(30 186)" opacity=".9"><path d="M0 18a16 16 0 0 1 16-16M-6 18a22 22 0 0 1 22-22" stroke-width="2.6" opacity=".7"/><rect x="2" y="10" width="26" height="16" rx="4"/><circle cx="19" cy="18" r="4"/></g><g transform="translate(132 184)"><rect x="0" y="0" width="38" height="26" rx="6"/><path d="M12 30h14M19 26v4" opacity=".6"/><path class="txpp" d="M15 7l11 6-11 6z" fill="currentColor" stroke="none"/></g></svg>`,
     tr: ["VOXORA", "Dünya radyoları ve canlı TV, tek uygulamada", "Binlerce radyo, yüzlerce kanal. Arka planda ve ekran kapalıyken de çalar."],
     en: ["VOXORA", "World radio and live TV, in one app", "Thousands of stations, hundreds of channels. Keeps playing in the background and with the screen off."],
@@ -5088,6 +5093,14 @@ token++; try{ tvSession(null,"paused"); }catch(x){} try{recStop();}catch(e){} st
   const w=setInterval(()=>{ if(document.getElementById("intro")) return; clearInterval(w); draw(); },300);
   root.style.display="none"; const w2=setInterval(()=>{ if(!document.getElementById("intro")){ clearInterval(w2); root.style.display="flex"; } },300);
 })();
+
+window.vxAF=function(ev){
+  try{
+    if(ev==="loss"){ if(!window.__afPaused){ const tvp=window.voxTv&&window.voxTv.mini&&window.voxTv.mini()||(window.voxTv&&window.voxTv.active&&window.voxTv.active()); if(tvp){ window.voxTv.pause(); window.__afPaused="tv"; } else if(typeof wantPlay!=="undefined"&&wantPlay&&audio&&!audio.paused){ window.__afPaused="radio"; userPause(); } } }
+    else if(ev==="gain"){ const w=window.__afPaused; window.__afPaused=null; if(w==="tv"){ window.voxTv.play(); } else if(w==="radio"){ if(current){ const b=document.getElementById("pp"); if(b&&!b.disabled) b.click(); } } }
+  }catch(e){}
+};
+setInterval(function(){ try{ if(!window.VxAF) return; const rp=(typeof wantPlay!=="undefined"&&wantPlay&&audio&&!audio.paused); const tp=window.voxTv&&((window.voxTv.mini&&window.voxTv.mini())||(window.voxTv.active&&window.voxTv.active())); window.VxAF.set(!!(rp||tp||window.__afPaused)); }catch(e){} },1500);
 </script>
 </body>
 </html>

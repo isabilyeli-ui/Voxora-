@@ -632,9 +632,38 @@ public class MainActivity extends BridgeActivity {
             getBridge().getWebView().addJavascriptInterface(new Object() {
                 @android.webkit.JavascriptInterface public void set(boolean b) { pipOk = b; }
             }, "VxPip");
+            getBridge().getWebView().addJavascriptInterface(new Object() {
+                @android.webkit.JavascriptInterface public void set(boolean on) { afSet(on); }
+            }, "VxAF");
         } catch (Exception e) { }
     }
     public static boolean pipOk = false;
+    private android.media.AudioManager.OnAudioFocusChangeListener afl;
+    private boolean afHeld = false;
+    private void sendAf(final String ev) {
+        runOnUiThread(new Runnable() { @Override public void run() {
+            try { getBridge().getWebView().evaluateJavascript("if(window.vxAF)window.vxAF('" + ev + "')", null); } catch (Exception e) { }
+        } });
+    }
+    public void afSet(final boolean on) {
+        runOnUiThread(new Runnable() { @Override public void run() {
+            try {
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(android.content.Context.AUDIO_SERVICE);
+                if (on && !afHeld) {
+                    if (afl == null) afl = new android.media.AudioManager.OnAudioFocusChangeListener() {
+                        @Override public void onAudioFocusChange(int c) {
+                            if (c == android.media.AudioManager.AUDIOFOCUS_LOSS || c == android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) sendAf("loss");
+                            else if (c == android.media.AudioManager.AUDIOFOCUS_GAIN) sendAf("gain");
+                        }
+                    };
+                    am.requestAudioFocus(afl, android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.AUDIOFOCUS_GAIN);
+                    afHeld = true;
+                } else if (!on && afHeld) {
+                    am.abandonAudioFocus(afl); afHeld = false;
+                }
+            } catch (Exception e) { }
+        } });
+    }
     @Override
     public void onUserLeaveHint() {
         super.onUserLeaveHint();
