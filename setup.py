@@ -531,8 +531,8 @@ WIDGET_RECV = '    <receiver android:name="PKG.%s" android:exported="true" andro
 
 WIDGET_SUBS.append(("VxWidgetGlobe", "package PKG;\n\npublic class VxWidgetGlobe extends VxWidgetBase {\n    @Override int layout() { return R.layout.vxw_globe; }\n    @Override int kind() { return 5; }\n}\n"))
 _NSX = 'xmlns:android="http://schemas.android.com/apk/res/android"'
-WIDGET_RES["layout/vxw_globe.xml"] = '<?xml version="1.0" encoding="utf-8"?>\n<FrameLayout ' + _NSX + ' android:id="@+id/vxw_root" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="10dp" android:background="@drawable/vxw_bg_g">\n  <ViewFlipper android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginBottom="14dp" android:autoStart="true" android:flipInterval="450">\n' + '    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g0" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g1" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g2" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g3" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g4" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g5" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g6" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g7" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g8" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g9" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g10" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g11" android:scaleType="fitCenter" />\n' + '  </ViewFlipper>\n  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:gravity="center" android:text="Dünya radyoları" android:textColor="#FFFFFFFF" android:textSize="12sp" android:textStyle="bold" />\n</FrameLayout>\n'
-WIDGET_RES["xml/vx_widget_globe.xml"] = '<?xml version="1.0" encoding="utf-8"?>\n<appwidget-provider ' + _NSX + ' android:minWidth="110dp" android:minHeight="110dp" android:updatePeriodMillis="0" android:initialLayout="@layout/vxw_globe" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen" />\n'
+WIDGET_RES["layout/vxw_globe.xml"] = '<?xml version="1.0" encoding="utf-8"?>\n<FrameLayout ' + _NSX + ' android:id="@+id/vxw_root" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="3dp">\n  <ViewFlipper android:layout_width="match_parent" android:layout_height="match_parent" android:autoStart="true" android:flipInterval="450">\n' + '    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g0" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g1" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g2" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g3" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g4" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g5" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g6" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g7" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g8" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g9" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g10" android:scaleType="fitCenter" />\n    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/vxw_g11" android:scaleType="fitCenter" />\n' + '  </ViewFlipper>\n</FrameLayout>\n'
+WIDGET_RES["xml/vx_widget_globe.xml"] = '<?xml version="1.0" encoding="utf-8"?>\n<appwidget-provider ' + _NSX + ' android:minWidth="40dp" android:minHeight="40dp" android:targetCellWidth="1" android:targetCellHeight="1" android:updatePeriodMillis="0" android:initialLayout="@layout/vxw_globe" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen" />\n'
 WIDGET_RES["drawable/vxw_bg_g.xml"] = '<?xml version="1.0" encoding="utf-8"?>\n<shape ' + _NSX + ' android:shape="rectangle"><gradient android:angle="270" android:startColor="#FF0B1D3F" android:endColor="#FF050B18" /><corners android:radius="26dp" /><stroke android:width="1dp" android:color="#33FFFFFF" /></shape>\n'
 WIDGET_RES["drawable/vxw_bg.xml"] = '<?xml version="1.0" encoding="utf-8"?>\n<shape ' + _NSX + ' android:shape="rectangle"><gradient android:angle="315" android:startColor="#FF1E2B40" android:endColor="#FF0C121B" /><corners android:radius="22dp" /><stroke android:width="1dp" android:color="#33FFFFFF" /></shape>\n'
 GLOBE_RLE = "74|74|74|74|2u0347|1v0g0402030k40|1o03020f0111170204050c0109031n|1k0203050207070w0m0501041a02010501021h|1b02060202010301020803100p0302021i031i|16030101060205010506070y01011o010n081d|19090301010201090g0r1i040i0j0f0101040q|140507020302010306040f0p1i020h03010g01020j020q|1304010903030101030a0f0n1h030902070y080302010m|00010f010r0a0602030c0c0k02011h0308030115010e02020f01|0c0f010105040103030b020101030403010101070a0l0t0b0b0107040204011q0105010501|00020811040301010201020401040308090f01010v0i0301040g0123|0006071k0707070e0y0j020k0124|0303031l01010501010502010809010109070i080207042r|0d1f0303060609080e030j08023201|0b1f0701070101010c060z08023401|0a1f0c050g040x09032o0301010705|0901030601010201050w0c051i09072i04020c|0g0201010b0v0b0a1403060202040101022c0d030c|0f0102010c0x0701020a140208010203032c0c050c|0b010l0y0401010c12040704052a0e040d|0b010l10030f0y0302020604012e0e030e|0y01010y020g0x030104022r09020f|111f1104012q01010q|111702020301152r01010q|1301011504040z2v01010q|1416182t02010q|1419160m02020207031p0u|14130201190a02090707021p04010q|141218080401010202080905031k010105030p|1411190804010202030603030306041h10|14101a06060104010202020h031b020409010r|140z1a0709020403010g031a050208020r|150x1c050a0204010101010h021d030206020s|160w1i080f01021n050205030s|160v1e0c0i1o09030v|190q1f0e0h1p06030x|190p1f0i0305051q16|1a01010h02031f2m15|1b0d09021d17011e16|1b01010a0a021c0x010a021d16|1c0101090b011b0y020b041817|1d0101080d011810020a02010810020115|1g061n10030e070y020116|1h060c021712020e070e020f1c|0h010z060502070201011312020d0b0a040a02011d|0h01100603030a031113020c0b08060902021d|1k091g1302090d0708090a0115|1m071f1402070f0609010108080215|1q070f010v1502040i040d081e|1s050f010v1601020k040d08070215|1u021c170n030d010205080412|1v02050703010x1501040i030h020a0313|1w02040b0y190i0201010c010c01030213|1y01010e0x180m010u0212|210e0x09020w0m010d010b01040113|210i0v02080u0y010202080318|210j170r0z020102070318|200k170p1204050518|1z0m160o13050306020115|1r01070n140o15030405070102020x|1z0p130m1704020502020501010102020t|1z0t100k1902060202020303010806010j|1y0w0y0k1a010a01010109070o|1z0w0y0j1b020i01020705010h|200v0y0j1d0605010401040706010g|0s01170v0y0j1h010101010102020e0208010d|210t100j1k010t010c|210s110j02011p0206010q|05011w0q110k06011k0504010q|220q110k05021h02010504020p|240o100k04031h0a02030g010701|250n100j04041g0h0m0101|260m110h05041f0i0o|260l120g06041d0m0b010a|260l130f06031c0o0b0209|260i160f06031b0q0l|260g180f06031b0r0k|260g190c1m0s0j|260f1a0c1m0s0j|250g1b0b1n0r0j|250f1c0a1o0r0j|250e1e081p0r0j|250e1e071q07070c0k|250d1g011v030b0101090l|240b3w080l|240b3x070h0103|240a41010k0301|24084o0202|230745020h0204|230746010g0205|23064n0206|23054n0207|23064m0108|22074v|22062p0126|230406024p|24044w|240101030l0149|26034v|74|74|74|74|74|2e024o|2a0237011k|270101012a040m0k050302090r|2802250i071d0n|25071v03020l051n0f|2502010512010102021c021w09|1k0403010a01020201050y1l012007|120101020d0t0t01033l0a|0t0r010q0w3l0c|0m01011i0t3t0c|0g1n0i03073y0b|0b04051h040201010b050a3r0e|0k1n040205020801013w0e|0i1t070501440c|0b6p04|0074|0074|0074|0074|"
@@ -548,26 +548,50 @@ def globe_frames(res):
             if v:
                 for k in range(x, min(x + n, 256)): mask[y * 256 + k] = 1
             x += n; v ^= 1
-    S = 240
+    S = 200
     d = os.path.join(res, "drawable-nodpi"); os.makedirs(d, exist_ok=True)
+    def sm(a, b, x):
+        t = min(1.0, max(0.0, (x - a) / (b - a))); return t * t * (3 - 2 * t)
     for f in range(12):
         lon0 = f * 30.0
         im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); px = im.load()
         for j in range(S):
-            yy = (S / 2.0 - j - 0.5) / (S / 2.0 - 3)
+            yy = (S / 2.0 - j - 0.5) / (S / 2.0 - 2)
             for i in range(S):
-                xx = (i + 0.5 - S / 2.0) / (S / 2.0 - 3)
+                xx = (i + 0.5 - S / 2.0) / (S / 2.0 - 2)
                 r2 = xx * xx + yy * yy
-                if r2 > 1.04: continue
+                if r2 > 1.07: continue
                 if r2 >= 1.0:
-                    px[i, j] = (120, 190, 255, int(max(0, (1.04 - r2) / 0.04) * 255)); continue
+                    a = (1.07 - r2) / 0.07
+                    px[i, j] = (110, 170, 255, int(a * a * 150)); continue
                 z = math.sqrt(1.0 - r2)
-                lat = math.asin(yy); lon = math.degrees(math.atan2(xx, z)) + lon0
-                u = int(((lon / 360.0 + 0.5) % 1.0) * 256) % 256; vv = min(127, max(0, int((0.5 - lat / math.pi) * 128)))
-                sh = 0.35 + 0.65 * max(0.0, z * 0.75 - xx * 0.35 + yy * 0.3)
-                rim = (1.0 - z) ** 3 * 70
-                c = (60, 190, 120) if mask[vv * 256 + u] else (22, 78, 160)
-                px[i, j] = (min(255, int(c[0] * sh + rim)), min(255, int(c[1] * sh + rim)), min(255, int(c[2] * sh + rim * 1.4)), 255)
+                lat = math.asin(yy); lon = math.atan2(xx, z) + math.radians(lon0)
+                u = int(((lon / (2 * math.pi) + 0.5) % 1.0) * 256) % 256; vv = min(127, max(0, int((0.5 - lat / math.pi) * 128)))
+                land = mask[vv * 256 + u]
+                al = abs(math.degrees(lat))
+                nz = 0.5 + 0.5 * math.sin(5.3 * lon + 2.1 * math.sin(4.1 * lat)) * math.sin(3.7 * lat + 1.9 * math.sin(3.3 * lon))
+                if land:
+                    desert = sm(10, 24, al) * (1 - sm(30, 42, al)) * sm(0.35, 0.7, nz)
+                    c = (44 + 24 * nz, 140 + 30 * nz, 66)
+                    c = tuple(c[k] * (1 - desert) + (186, 160, 98)[k] * desert for k in range(3))
+                    ice = sm(62, 72, al + 6 * nz)
+                    c = tuple(c[k] * (1 - ice) + (236, 242, 248)[k] * ice for k in range(3))
+                else:
+                    c = (10 + 8 * z, 52 + 26 * z, 124 + 46 * z)
+                    ice = sm(70, 78, al + 4 * nz)
+                    c = tuple(c[k] * (1 - ice) + (222, 232, 242)[k] * ice for k in range(3))
+                lx, ly, lz = -0.45, 0.45, 0.77
+                dif = max(0.0, xx * lx + yy * ly + z * lz)
+                sh = 0.22 + 0.9 * dif
+                cl = 0.0 + sm(0.78, 0.98, 0.5 + 0.5 * math.sin(2.3 * lon + 1.7 * math.sin(3.1 * lat + 1.0)) * math.sin(1.9 * lat + 2.2 * math.sin(2.7 * lon)))
+                c = tuple(c[k] * (1 - 0.5 * cl) + 250 * 0.5 * cl for k in range(3))
+                spec = 0.0
+                if not land:
+                    rx, ry, rz = 2 * z * xx * 0 + 0, 0, 0
+                    h = max(0.0, (xx * (lx + 0) + yy * ly + z * (lz + 1)) / math.sqrt((lx) ** 2 + (ly) ** 2 + (lz + 1) ** 2))
+                    spec = (h ** 60) * 90
+                rim = (1.0 - z) ** 3 * 120
+                px[i, j] = (min(255, int(c[0] * sh + spec + rim * 0.5)), min(255, int(c[1] * sh + spec + rim * 0.75)), min(255, int(c[2] * sh + spec + rim)), 255)
         im.save(os.path.join(d, "vxw_g%d.png" % f))
 
 def patch():
