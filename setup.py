@@ -58,7 +58,7 @@ def project():
         open("capacitor.config.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     open("build-ms.js", "w").write("import { MediaSession } from '@jofr/capacitor-media-session';\nwindow.CapMediaSession = MediaSession;\n")
 
-PERMS = ["INTERNET", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "POST_NOTIFICATIONS", "WAKE_LOCK"]
+PERMS = ["INTERNET", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "POST_NOTIFICATIONS", "WAKE_LOCK", "ACCESS_COARSE_LOCATION"]
 
 PROXY_JAVA = r"""package PKG;
 
