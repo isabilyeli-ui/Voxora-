@@ -2,7 +2,7 @@
 <html lang="tr" data-theme="modern">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#080b11">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1365,7 +1365,7 @@ window.vxTablet=function(){ try{ const m=(JSON.parse(localStorage.getItem("dr-se
 (function(){ let last=null;
   function tick(){ try{ const st=document.getElementById("tvStage"); const fs=!!(st&&(st.classList.contains("pfs")||document.fullscreenElement)); const fill=fs&&(function(){ try{ return (JSON.parse(localStorage.getItem("dr-set")||"{}").fill)!==false; }catch(e){ return true; } })();
     document.documentElement.dataset.fill=fill?"1":"0"; document.documentElement.dataset.tab=window.vxTablet()?"1":"0";
-    if(fs!==last){ last=fs; try{ const C=window.Capacitor, K=C&&C.isNativePlatform&&C.isNativePlatform()&&((C.Plugins&&C.Plugins.ScreenKeeper)||C.registerPlugin("ScreenKeeper")); if(K&&K.immersive) K.immersive({on:fs}); }catch(e){} } }catch(e){} }
+    if(fs!==last){ last=fs; try{ const C=window.Capacitor, K=C&&C.isNativePlatform&&C.isNativePlatform()&&((C.Plugins&&C.Plugins.ScreenKeeper)||C.registerPlugin("ScreenKeeper")); if(K&&K.immersive) K.immersive({on:fs||!!vxs("fsall",false)}); }catch(e){} } }catch(e){} }
   setInterval(tick,300);
 })();
 </script>
@@ -4315,6 +4315,7 @@ const SETS = [
     { type: "choice", k: "lang", t: "Dil / Language / زبان", def: "tr", opts: [["tr", "Türkçe"], ["en", "English"], ["fa", "فارسی"]] },
     { type: "choice", k: "trans", t: "Radyo ↔ TV geçiş efekti", def: "fade", opts: TR_FX, preview: true },
     { type: "choice", k: "vvanim", t: "Logo menüsü açılışı", def: "mix", opts: [["mix", "Her seferinde farklı"], ["drop", "Süzül"], ["slide", "Kay"], ["rise", "Yüksel"], ["fan", "Yelpaze"], ["blur", "Belir"]] },
+    { type: "switch", k: "fsall", t: "Tam ekran modu", d: "Durum ve gezinme çubuklarını gizler; kenardan kaydırınca geçici görünür", def: false },
     { type: "switch", k: "motion", t: "Hareketli efektler", d: "Kapatırsan animasyonlar azalır, pil tasarrufu", def: true },
     { type: "switch", k: "retro", t: "Klasik radyo görünümü", d: "Radyo sekmesinin üstünde ahşap radyoyu göster", def: false } ] },
   { id: "land", ic: "📱", t: "Yatay radyo ekranı", d: "Telefonu yan çevirince görünen ekran", items: [
@@ -5908,6 +5909,72 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     else if (acc < -25) document.body.classList.remove("navhide");
   }, true);
   document.addEventListener("click", e => { if (e.target.closest(".bnav")) document.body.classList.remove("navhide"); }, true);
+})();
+
+// ---- Yeni ekran çevirileri, tam ekran modu, yakınlaştırma kilidi ----
+(function () {
+  const T = {
+    "Nasıl müzik istiyorsun?": ["What music do you want?", "چه موسیقی‌ای می‌خواهی؟"],
+    "Birkaç seçim yap ya da yaz, sana radyo planı çıkarayım.": ["Pick a few options or type, and I'll build a radio plan.", "چند گزینه انتخاب کن یا بنویس تا برنامه رادیویی بسازم."],
+    "Ruh halin": ["Your mood", "حال و هوای تو"], "Ne yapıyorsun?": ["What are you doing?", "چه می‌کنی؟"], "Dil": ["Language", "زبان"], "Söz": ["Vocals", "کلام"],
+    "Enerjik": ["Energetic", "پرانرژی"], "Sakin": ["Calm", "آرام"], "Mutlu": ["Happy", "شاد"], "Hüzünlü": ["Sad", "غمگین"], "Romantik": ["Romantic", "عاشقانه"], "Nostaljik": ["Nostalgic", "نوستالژیک"],
+    "Çalışırken": ["Working", "هنگام کار"], "Spor": ["Sports", "ورزش"], "Yolculuk": ["Travel", "سفر"], "Uyumadan": ["Before sleep", "پیش از خواب"], "Yemekte": ["Dining", "هنگام غذا"], "Parti": ["Party", "مهمانی"],
+    "Türkçe": ["Turkish", "ترکی"], "Yabancı": ["Foreign", "خارجی"], "Fark etmez": ["Any", "فرقی نمی‌کند"], "Sözlü": ["With vocals", "با کلام"], "Sözsüz": ["Instrumental", "بی‌کلام"],
+    "Plan yap": ["Make plan", "ساخت برنامه"], "AKILLI": ["SMART", "هوشمند"],
+    "ya da yaz: yağmurlu pazar, odaklan, yolculuk…": ["or type: rainy Sunday, focus, road trip…", "یا بنویس: یکشنبه بارانی، تمرکز، سفر…"],
+    "✧ Seçim yap ya da yaz, planı hemen çıkarayım": ["✧ Pick or type, and I'll make the plan", "✧ انتخاب کن یا بنویس تا برنامه را بسازم"],
+    "Plan hazırlanıyor…": ["Preparing plan…", "در حال ساخت برنامه…"], "Radyo bulunamadı": ["No radio found", "رادیویی پیدا نشد"],
+    "Seçimi biraz genişlet ya da internet bağlantını kontrol et.": ["Broaden your choice or check your connection.", "انتخاب را گسترده‌تر کن یا اینترنت را بررسی کن."],
+    "▶ Hepsini sırayla çal": ["▶ Play all in order", "▶ پخش همه به‌ترتیب"],
+    "⚡ Daha enerjik": ["⚡ More energetic", "⚡ پرانرژی‌تر"], "🍃 Daha sakin": ["🍃 Calmer", "🍃 آرام‌تر"], "🇹🇷 Sadece Türkçe": ["🇹🇷 Turkish only", "🇹🇷 فقط ترکی"], "🎹 Sözsüz": ["🎹 Instrumental", "🎹 بی‌کلام"], "🔀 Karıştır": ["🔀 Shuffle", "🔀 درهم"],
+    "Bu bir yapay zekâ değil, kural tabanlı bir eşleştirme. Radyo listesi canlı alınır, bu yüzden hep günceldir. Daha özel bir isteğin varsa ": ["This is not AI, it is rule-based matching. The station list is fetched live, so it is always current. For a more specific request ", "این هوش مصنوعی نیست، تطبیق مبتنی بر قاعده است. فهرست رادیوها زنده دریافت می‌شود. برای درخواست خاص‌تر "],
+    "Claude’a sor ↗": ["Ask Claude ↗", "از Claude بپرس ↗"], "Müzik sihirbazı": ["Music wizard", "دستیار موسیقی"],
+    "Ne izlemek istiyorsun?": ["What do you want to watch?", "چه چیزی می‌خواهی ببینی؟"],
+    "Tür ve ülke seç ya da kanal adını yaz, sana kanalları getireyim.": ["Pick a genre and country or type a channel name.", "ژانر و کشور انتخاب کن یا نام کانال را بنویس."],
+    "Tür": ["Genre", "ژانر"], "Ülke": ["Country", "کشور"], "Haber": ["News", "اخبار"], "Müzik": ["Music", "موسیقی"], "Film": ["Movies", "فیلم"], "Çocuk": ["Kids", "کودک"], "Belgesel": ["Documentary", "مستند"], "Eğlence": ["Entertainment", "سرگرمی"], "Genel": ["General", "عمومی"],
+    "Türkiye": ["Türkiye", "ترکیه"], "Almanya": ["Germany", "آلمان"], "İngiltere": ["United Kingdom", "بریتانیا"], "ABD": ["USA", "آمریکا"], "Fransa": ["France", "فرانسه"],
+    "ya da kanal adı yaz: TRT, Euronews, CNN…": ["or type a channel: TRT, Euronews, CNN…", "یا نام کانال: TRT, Euronews, CNN…"],
+    "Kanalları göster": ["Show channels", "نمایش کانال‌ها"], "✧ Seçim yap ya da kanal adı yaz": ["✧ Pick or type a channel name", "✧ انتخاب کن یا نام کانال بنویس"],
+    "📺 Aranıyor": ["📺 Searching", "📺 در حال جستجو"], "📺 Kanallar listelendi": ["📺 Channels listed", "📺 کانال‌ها فهرست شد"], "TV rehberi": ["TV guide", "راهنمای تلویزیون"], "Kanal ara": ["Search channels", "جستجوی کانال"],
+    "Yatay radyo ekranı": ["Landscape radio screen", "صفحه رادیوی افقی"], "Uyku ve gece": ["Sleep and night", "خواب و شب"], "Oynatma": ["Playback", "پخش"], "Dünya düğmesi": ["Globe button", "دکمه کره زمین"],
+    "Keşif ve kullanım": ["Discover and use", "کشف و استفاده"], "Tüm ayarlar": ["All settings", "همه تنظیمات"],
+    "Araç modu": ["Car mode", "حالت خودرو"], "Büyük kontroller, sade ekran": ["Big controls, simple screen", "کنترل‌های بزرگ، صفحه ساده"],
+    "Voxora Rehber": ["Voxora Guide", "راهنمای Voxora"], "Soru sor, özelliklerin yerini öğren": ["Ask, and find where features are", "بپرس و جای امکانات را بیاب"],
+    "Arka planda çalma": ["Background play", "پخش در پس‌زمینه"], "İzinleri ver, durumu kontrol et": ["Grant permissions, check status", "مجوزها را بده، وضعیت را ببین"],
+    "Ekranı açık tut": ["Keep screen on", "روشن نگه داشتن صفحه"], "Uygulama açıkken ekran kapanmasın": ["Screen won't sleep while the app is open", "تا وقتی برنامه باز است صفحه خاموش نشود"],
+    "Ekolayzır ve ses": ["Equalizer and sound", "اکولایزر و صدا"], "Bas, tiz ve ses profili": ["Bass, treble and sound profile", "بیس، تیز و پروفایل صدا"],
+    "Uyku zamanlayıcısı": ["Sleep timer", "تایمر خواب"], "Müziği zamanla kapat": ["Turn music off on a timer", "خاموش‌کردن موسیقی با زمان‌سنج"],
+    "Dinlediğim radyoyu paylaş": ["Share the radio I'm hearing", "اشتراک رادیوی در حال پخش"], "Bağlantıyı gönder veya kopyala": ["Send or copy the link", "ارسال یا کپی پیوند"],
+    "Aç ›": ["Open ›", "باز کردن ›"], "Aç": ["Open", "باز"], "Değiştir": ["Change", "تغییر"], "Paylaş ›": ["Share ›", "اشتراک ›"],
+    "Tam ekran modu": ["Full screen mode", "حالت تمام‌صفحه"], "Durum ve gezinme çubuklarını gizler; kenardan kaydırınca geçici görünür": ["Hides status and navigation bars; swipe from the edge to show them briefly", "نوار وضعیت و ناوبری را پنهان می‌کند؛ با کشیدن از لبه موقتاً دیده می‌شوند"],
+    "Ayar ara (örn: uyku, ses, tema)": ["Search settings (e.g. sleep, sound, theme)", "جستجوی تنظیمات (مثلاً خواب، صدا، تم)"]
+  };
+  const RX = [
+    [/^✧ (\d+) seçimle sana özel radyo planı hazır$/, "✧ Your radio plan is ready with $1 choices", "✧ برنامه رادیویی با $1 انتخاب آماده است"],
+    [/^(\d+) canlı radyo · aranan türler: (.+)$/, "$1 live radios · searched genres: $2", "$1 رادیوی زنده · ژانرها: $2"],
+    [/^(.+) planı$/, "$1 plan", "برنامه $1"],
+    [/^(.+) · Türkçe$/, "$1 · Turkish", "$1 · ترکی"], [/^(.+) · Yabancı$/, "$1 · Foreign", "$1 · خارجی"], [/^(.+) · Sözsüz$/, "$1 · Instrumental", "$1 · بی‌کلام"], [/^(.+) · Sözlü$/, "$1 · With vocals", "$1 · با کلام"],
+    [/^✧ (\d+) seçimle kanallar hazır$/, "✧ Channels ready with $1 choices", "✧ کانال‌ها با $1 انتخاب آماده است"]
+  ];
+  try { Object.keys(T).forEach(k => { if (!I18N[k]) I18N[k] = T[k]; }); RX.forEach(r => I18N_RX.unshift(r)); } catch (e) {}
+  try { if (LANG !== "tr") trWalk(document.body); } catch (e) {}
+  // Tam ekran
+  function fsAll() {
+    const on = !!vxs("fsall", false);
+    try { const C = window.Capacitor, K = C && C.isNativePlatform && C.isNativePlatform() && ((C.Plugins && C.Plugins.ScreenKeeper) || C.registerPlugin("ScreenKeeper")); if (K && K.immersive) { K.immersive({ on }); return; } } catch (e) {}
+    try { if (on) { if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
+  }
+  window.vxFsAll = fsAll;
+  document.addEventListener("click", e => { if (e.target.closest('[data-sw="fsall"]')) setTimeout(fsAll, 30); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && vxs("fsall", false)) setTimeout(fsAll, 300); });
+  window.addEventListener("focus", () => { if (vxs("fsall", false)) setTimeout(fsAll, 300); });
+  setTimeout(() => { if (vxs("fsall", false)) fsAll(); }, 1200);
+  document.addEventListener("touchstart", function f() { if (vxs("fsall", false) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) fsAll(); }, { passive: true });
+  // Yakınlaştırma kilidi
+  const st = document.createElement("style"); st.textContent = "html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}";
+  document.head.appendChild(st);
+  ["gesturestart", "gesturechange", "gestureend"].forEach(n => document.addEventListener(n, ev => ev.preventDefault()));
+  document.addEventListener("dblclick", ev => { if (!ev.target.closest("input,textarea")) ev.preventDefault(); }, { passive: false });
 })();
 </script>
 </body>
