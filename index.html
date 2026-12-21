@@ -6312,6 +6312,111 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     I18N_RX.unshift([/^Şu an: (.+) · Sonra: (.+)$/, "Now: $1 · Next: $2", "اکنون: $1 · بعدی: $2"]);
   } catch (e) {}
 })();
+
+// ---- Canlı keşif: yeni tasarım (temaya uyumlu, neon çizgi simgeler, sade alarm) ----
+(function () {
+  const st = document.createElement("style"); st.id = "vxhCss";
+  st.textContent = [
+    "#featureHub .fh-bar{gap:12px;padding:12px 14px;border-radius:20px;border:1px solid var(--cline,var(--line));background:var(--card,var(--panel));color:var(--cink,var(--ink));box-shadow:0 6px 20px rgba(0,0,0,.14)}",
+    "#featureHub.open .fh-bar{border-color:color-mix(in srgb,var(--accent) 60%,var(--cline,var(--line)));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent),0 8px 24px rgba(0,0,0,.16)}",
+    "#featureHub .vxh-ic{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);color:var(--accent)}#featureHub .vxh-ic svg{width:26px;height:26px;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 70%,transparent))}html[data-lt] #featureHub .vxh-ic svg{filter:none}",
+    ".vxh-art{display:block;width:44px;height:24px;background:var(--accent);-webkit-mask:var(--art) center/contain no-repeat;mask:var(--art) center/contain no-repeat;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 75%,transparent))}",
+    "html[data-lt] .vxh-art{filter:none}",
+    "#featureHub .fh-bt b{font-size:16px}#featureHub .fh-bt small{color:var(--cmute,var(--mute));font-size:12px}",
+    "#featureHub .vxh-live{display:flex;align-items:center;gap:5px;flex:none;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--accent);padding:4px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}",
+    "#featureHub .vxh-live i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:vxhP 1.8s ease-in-out infinite}",
+    "@keyframes vxhP{0%,100%{opacity:1}50%{opacity:.25}}",
+    "#featureHub .fh-chev{display:grid;place-items:center;width:30px;height:30px;font-size:0;color:var(--cmute,var(--mute))}#featureHub .fh-chev svg{width:18px;height:18px;transition:transform .25s}#featureHub.open .fh-chev svg{transform:rotate(180deg)}#featureHub.open .fh-chev{transform:none}",
+    "#featureHub .fh-body{margin-top:10px;padding:16px 14px 14px;border-radius:22px;border:1px solid var(--cline,var(--line))!important;background:radial-gradient(120% 70% at 100% 0,color-mix(in srgb,var(--accent) 10%,transparent),transparent 60%),var(--card,var(--panel))!important;color:var(--cink,var(--ink))!important;box-shadow:0 14px 36px rgba(0,0,0,.18)}",
+    ".vxh-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}",
+    ".vxh-stat{padding:11px 10px;border-radius:16px;border:1px solid var(--cline,var(--line));background:color-mix(in srgb,var(--cink,var(--ink)) 3%,transparent)}",
+    ".vxh-stat b{display:block;font-size:22px;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}.vxh-stat span{display:block;font-size:11.5px;color:var(--cmute,var(--mute));margin-top:3px}",
+    ".vxh-sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 2px 9px}.vxh-sec b{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--cmute,var(--mute))}.vxh-sec small{font-size:11.5px;color:var(--cmute,var(--mute));opacity:.85}",
+    ".vxh-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}",
+    ".vxh-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:112px;padding:13px 12px;border-radius:18px;border:1px solid var(--cline,var(--line));background:color-mix(in srgb,var(--cink,var(--ink)) 3%,transparent);color:var(--cink,var(--ink));font:inherit;text-align:left;cursor:pointer;position:relative;overflow:hidden;transition:transform .12s,border-color .2s}",
+    ".vxh-card:active{transform:scale(.97)}.vxh-card.on{border-color:var(--accent)}",
+    ".vxh-card::after{content:\"\";position:absolute;right:-30px;top:-30px;width:110px;height:110px;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 14%,transparent),transparent 65%);pointer-events:none}html[data-lt] .vxh-card::after{display:none}",
+    ".vxh-card .vxh-art{width:66px;height:36px;margin:-4px 0 6px -8px}.vxh-card b{font-size:15px}.vxh-card small{font-size:12px;line-height:1.35;color:var(--cmute,var(--mute))}",
+    "#featureHub .fh-result{margin-top:10px}#featureHub .fh-result:empty{display:none}#featureHub .fh-title{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 6px}#featureHub .fh-title b{font-size:15px}#featureHub .fh-title small{color:var(--cmute,var(--mute));font-size:12px}",
+    "#featureHub .fh-empty{color:var(--cmute,var(--mute))!important;background:color-mix(in srgb,var(--cink,var(--ink)) 4%,transparent)!important;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.45}",
+    "#featureHub .fh-recent{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}#featureHub .fh-recent::-webkit-scrollbar{display:none}",
+    "#featureHub .fh-recent button{flex:0 0 auto;max-width:180px;border:1px solid var(--cline,var(--line))!important;background:color-mix(in srgb,var(--cink,var(--ink)) 3%,transparent)!important;color:var(--cink,var(--ink))!important;border-radius:14px;padding:9px 13px}",
+    "#featureHub .fh-recent b{font-size:13px}#featureHub .fh-recent small{color:var(--cmute,var(--mute))!important;font-size:11px}",
+    ".vxh-alarm{padding:13px;border-radius:18px;border:1px solid var(--cline,var(--line));background:color-mix(in srgb,var(--cink,var(--ink)) 3%,transparent)}",
+    ".vxh-al-st{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--cmute,var(--mute));margin-bottom:11px}.vxh-al-st b{color:var(--cink,var(--ink));font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".vxh-al-row{display:flex;align-items:center;gap:8px;margin-top:11px}",
+    ".vxh-time{display:block;width:100%;box-sizing:border-box;height:58px;padding:0 16px;border-radius:16px;border:1px solid var(--cline,var(--line));background:color-mix(in srgb,var(--cink,var(--ink)) 4%,transparent);color:var(--cink,var(--ink));font:inherit;font-size:28px;font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums;text-align:center;color-scheme:dark}html[data-lt] .vxh-time{color-scheme:light}",
+    ".vxh-al-row button{height:50px;padding:0 18px;border-radius:15px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}",
+    "#fhAlarmSet{flex:1;border:0;background:var(--accent);color:var(--on,#fff);box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 35%,transparent)}",
+    "#fhAlarmCancel{border:1px solid var(--cline,var(--line));background:transparent;color:var(--cink,var(--ink))}",
+    ".vxh-quick{display:flex;gap:6px;margin-top:9px}.vxh-quick button{flex:1;min-width:0;border:1px solid var(--cline,var(--line));background:transparent;color:var(--cink,var(--ink));border-radius:999px;padding:7px 0;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums}.vxh-quick button.on{border-color:var(--accent);color:var(--accent)}",
+    "#featureHub #fhAlarmStatus{margin-top:10px}#featureHub #fhAlarmStatus.ok{color:var(--cink,var(--ink))!important;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}"
+  ].join("");
+  document.head.appendChild(st);
+
+  const mk = k => { try { const A = window.__vxAR; if (!A || !A[k]) return ""; return "--art:url(&quot;data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64"><g stroke="#000" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none">' + A[k] + "</g></svg>") + "&quot;)"; } catch (e) { return ""; } };
+  const art = k => '<span class="vxh-art" style="' + mk(k) + '"></span>';
+  const days = () => { try { return new Set(drHistory.map(x => new Date(x.playedAt).toDateString())).size; } catch (e) { return 0; } };
+  drHub = function () {
+    let mins = 0, cnt = 0; try { mins = Math.floor(drListenSeconds / 60); cnt = drHistory.length; } catch (e) {}
+    return '<section class="feature-hub' + (hubOpen ? " open" : "") + '" id="featureHub"><button type="button" class="fh-bar" id="fhBar" aria-expanded="' + hubOpen + '" aria-controls="fhBody"><span class="vxh-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.8 2.9 2.8 14.1 0 17M12 3.5c-2.8 2.9-2.8 14.1 0 17"/></svg></span><span class="fh-bt"><b>Canlı keşif</b><small>Dünya turu · Trend · Alarm</small></span><span class="vxh-live"><i></i>CANLI</span><span class="fh-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>' +
+      '<div class="fh-body" id="fhBody">' +
+      '<div class="vxh-stats"><div class="vxh-stat"><b id="fhMinutes">' + mins + '</b><span>Dinleme dakikası</span></div><div class="vxh-stat"><b id="fhCount">' + cnt + '</b><span>Farklı radyo</span></div><div class="vxh-stat"><b id="fhDays">' + days() + '</b><span>Dinleme günü</span></div></div>' +
+      '<div class="vxh-sec"><b>Keşfet</b><small>Bir karta dokun</small></div><div class="vxh-grid">' +
+      '<button type="button" class="vxh-card" id="fhWorld">' + art("globe") + '<b>Rastgele ülke</b><small>Bir ülkenin en sevilen 5 radyosu</small></button>' +
+      '<button type="button" class="vxh-card" id="fhTrending">' + art("chart") + '<b>Dünyada trend</b><small>Şu an en çok dinlenenler</small></button>' +
+      '<button type="button" class="vxh-card" data-hubmw="1">' + art("dj") + '<b>Müzik sihirbazı</b><small>Ne dinlemek istediğini söyle</small></button>' +
+      '<button type="button" class="vxh-card" data-pod="1">' + art("disc") + '<b>Podcast</b><small>Ara, abone ol, kaldığın yerden dinle</small></button>' +
+      '</div><div class="fh-result" id="fhWorldResult"></div>' +
+      '<div class="vxh-sec"><b>Son dinlediklerin</b><small>Dokun, tekrar çal</small></div><div class="fh-recent" id="fhRecent"></div>' +
+      '<div class="vxh-sec"><b>Radyo alarmı</b><small>Sevdiğin radyoyla uyan</small></div>' +
+      '<div class="vxh-alarm"><div class="vxh-al-st">' + art("sun") + '<span id="vxhAlSt"></span></div>' +
+      '<input type="time" id="fhAlarmClock" class="vxh-time" value="' + (load("dr-alclock", "07:30")) + '" aria-label="Alarm saati">' +
+      '<div class="vxh-quick">' + ["06:30", "07:00", "07:30", "08:00", "09:00"].map(t => '<button type="button" data-alq="' + t + '">' + t + "</button>").join("") + '</div>' +
+      '<div class="vxh-al-row"><button type="button" id="fhAlarmSet">Alarm kur</button><button type="button" id="fhAlarmCancel">İptal</button></div>' +
+      '<input type="datetime-local" id="fhAlarmTime" hidden><div class="fh-empty" id="fhAlarmStatus"></div></div>' +
+      "</div></section>";
+  };
+  const pad = n => String(n).padStart(2, "0");
+  const L3 = (a, e, f) => (typeof LANG !== "undefined" && LANG === "en") ? e : (typeof LANG !== "undefined" && LANG === "fa") ? f : a;
+  function alSync() {
+    const s = document.getElementById("vxhAlSt"); if (!s) return;
+    let c = null; try { c = current && !current.local ? current : null; } catch (e) {}
+    s.innerHTML = c ? L3("Çalacak radyo: ", "Station: ", "رادیو: ") + "<b>" + esc(c.name) + "</b>" : L3("Önce bir radyo çal, alarm onunla kurulur.", "Play a station first; the alarm uses it.", "اول یک رادیو پخش کن؛ زنگ با آن تنظیم می‌شود.");
+    const st = document.getElementById("fhAlarmStatus"); if (!st) return;
+    const a = load("dr-alarm", null);
+    if (a && a.when > Date.now()) {
+      const d = new Date(a.when), now = new Date(), tm = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const day = d.toDateString() === now.toDateString() ? L3("Bugün", "Today", "امروز") : d.toDateString() === tm.toDateString() ? L3("Yarın", "Tomorrow", "فردا") : d.toLocaleDateString(L3("tr-TR", "en-GB", "fa"), { day: "numeric", month: "long" });
+      st.textContent = "⏰ " + day + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + " · " + a.station.name + (isNative() ? L3(" · ekran kapalıyken de çalar", " · works with the screen off", " · با صفحه خاموش هم کار می‌کند") : L3(" · sayfa açık kalmalı", " · keep the page open", " · صفحه باید باز بماند"));
+      st.classList.add("ok");
+    } else { st.textContent = L3("Saati seç, “Alarm kur”a dokun. ", "Pick a time and tap “Set alarm”. ", "ساعت را انتخاب کن و «تنظیم زنگ» را بزن. ") + (isNative() ? L3("Uygulamayı tamamen kapatmazsan ekran kapalıyken de çalar.", "It rings with the screen off unless you fully close the app.", "اگر برنامه را کامل نبندی، با صفحه خاموش هم زنگ می‌زند.") : L3("Tarayıcıda sayfa açık kalmalı.", "In the browser, keep the page open.", "در مرورگر صفحه باید باز بماند.")); st.classList.remove("ok"); }
+    const cl = document.getElementById("fhAlarmClock"); document.querySelectorAll("[data-alq]").forEach(b => b.classList.toggle("on", !!cl && b.dataset.alq === cl.value));
+  }
+  const origSet = drSetAlarm;
+  drSetAlarm = function () {
+    const c = document.getElementById("fhAlarmClock"), h = document.getElementById("fhAlarmTime");
+    if (c && h && c.value) { const p = c.value.split(":").map(Number), d = new Date(); d.setHours(p[0], p[1], 0, 0); if (d.getTime() <= Date.now() + 30000) d.setDate(d.getDate() + 1); h.value = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(p[0]) + ":" + pad(p[1]); save("dr-alclock", c.value); }
+    const r = origSet.apply(this, arguments); setTimeout(alSync, 0); return r;
+  };
+  document.addEventListener("click", e => {
+    if (e.target.closest("[data-hubmw]")) { try { (window.mwOpen || function () {})(); } catch (x) {} return; }
+    const q = e.target.closest("[data-alq]"); if (q) { const c = document.getElementById("fhAlarmClock"); if (c) { c.value = q.dataset.alq; save("dr-alclock", c.value); alSync(); } return; }
+    if (e.target.closest("#fhAlarmCancel")) { setTimeout(alSync, 0); return; }
+    if (e.target.closest("#fhBar")) { setTimeout(() => { alSync(); try { drRenderHistory(); } catch (x) {} }, 0); return; }
+    const w = e.target.closest("#fhWorld,#fhTrending"); if (w) { document.querySelectorAll("#featureHub .vxh-card").forEach(b => b.classList.toggle("on", b === w)); }
+  });
+  document.addEventListener("change", e => { if (e.target && e.target.id === "fhAlarmClock") { save("dr-alclock", e.target.value); alSync(); } });
+  onA("playing", () => alSync());
+  // Ana sayfa zaten çizildiyse yeni tasarıma geçir
+  function swap() { const h = document.getElementById("featureHub"); if (!h || h.querySelector(".vxh-stats")) return; h.outerHTML = drHub(); try { drRenderHistory(); } catch (e) {} alSync(); try { if (typeof LANG !== "undefined" && LANG !== "tr") trWalk(document.getElementById("featureHub")); } catch (e) {} }
+  swap(); setTimeout(swap, 800); setTimeout(swap, 2500);
+  try { new MutationObserver(() => { const h = document.getElementById("featureHub"); if (h && !h.dataset.vxs) { h.dataset.vxs = "1"; alSync(); } }).observe(document.getElementById("content") || document.body, { childList: true }); } catch (e) {}
+  try {
+    const T = { "Dünya turu · Trend · Alarm": ["World tour · Trends · Alarm", "سفر جهانی · پرطرفدار · زنگ"], "CANLI": ["LIVE", "زنده"], "Dinleme dakikası": ["Minutes listened", "دقیقه شنیدن"], "Farklı radyo": ["Different stations", "رادیوی مختلف"], "Dinleme günü": ["Listening days", "روز شنیدن"], "Keşfet": ["Discover", "کشف"], "Bir karta dokun": ["Tap a card", "روی یک کارت بزن"], "Rastgele ülke": ["Random country", "کشور تصادفی"], "Bir ülkenin en sevilen 5 radyosu": ["A country's 5 most loved stations", "۵ رادیوی محبوب یک کشور"], "Dünyada trend": ["Trending worldwide", "پرطرفدار جهانی"], "Şu an en çok dinlenenler": ["Most listened right now", "پرشنونده‌ترین‌های الان"], "Müzik sihirbazı": ["Music wizard", "دستیار موسیقی"], "Ne dinlemek istediğini söyle": ["Say what you want to hear", "بگو چه می‌خواهی بشنوی"], "Podcast": ["Podcast", "پادکست"], "Ara, abone ol, kaldığın yerden dinle": ["Search, subscribe, resume", "جستجو، اشتراک، ادامه"], "Son dinlediklerin": ["Recently played", "اخیراً شنیده‌شده"], "Dokun, tekrar çal": ["Tap to play again", "بزن تا دوباره پخش شود"], "Radyo alarmı": ["Radio alarm", "زنگ رادیو"], "Sevdiğin radyoyla uyan": ["Wake up to your favorite station", "با رادیوی محبوبت بیدار شو"], "Alarm kur": ["Set alarm", "تنظیم زنگ"], "İptal": ["Cancel", "لغو"], "Önce bir radyo çal, alarm onunla kurulur.": ["Play a station first; the alarm uses it.", "اول یک رادیو پخش کن؛ زنگ با آن تنظیم می‌شود."] };
+    Object.keys(T).forEach(k => { if (!I18N[k]) I18N[k] = T[k]; });
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>
