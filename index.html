@@ -5677,8 +5677,10 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
 
   // ---- Müzik Sihirbazı ----
   const fold = s => String(s || "").toLowerCase().replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c");
-  const MOOD = { enerjik: ["dance", "electro", "rock"], sakin: ["chill", "ambient", "lounge"], mutlu: ["pop", "dance", "funk"], huzunlu: ["slow", "ballad", "arabesk"], romantik: ["romantic", "love songs", "slow"], nostaljik: ["oldies", "80s", "90s"] };
-  const ACT = { calisirken: ["lofi", "instrumental", "ambient"], spor: ["dance", "electro", "rock"], yolculuk: ["pop", "rock", "hits"], uyku: ["sleep", "ambient", "relax"], yemek: ["jazz", "lounge", "bossa nova"], parti: ["dance", "club", "pop"] };
+  const MOOD = { enerjik: ["dance", "electro", "rock", "edm", "house", "pop rock", "hits"], sakin: ["chill", "ambient", "lounge", "downtempo", "acoustic", "easy listening", "piano"], mutlu: ["pop", "dance", "funk", "happy", "disco", "summer", "hits"], huzunlu: ["slow", "ballad", "sad", "blues", "piano", "acoustic", "soul"], romantik: ["romantic", "love songs", "slow", "ballad", "soul", "jazz", "easy listening"], nostaljik: ["oldies", "80s", "90s", "retro", "classic hits", "70s", "golden oldies"] };
+  const MOODTR = { enerjik: ["turkish pop", "pop", "dance", "remix", "rock", "hits", "eglence"], sakin: ["slow", "akustik", "sanat", "chillout", "turkish classical", "lounge", "fasil"], mutlu: ["turkish pop", "pop", "eglence", "dance", "hits", "remix", "90s"], huzunlu: ["arabesk", "slow", "fantezi", "turkish folk", "sanat", "ballad", "damar"], romantik: ["slow", "turkish pop", "sanat", "love songs", "romantic", "ballad", "ask"], nostaljik: ["90s", "80s", "oldies", "nostalji", "turkish pop", "arabesk", "sanat"] };
+  const pick = (a, n) => a.slice().sort(() => Math.random() - 0.5).slice(0, n);
+  const ACT = { calisirken: ["lofi", "instrumental", "ambient", "chillout", "jazz", "piano", "focus"], spor: ["dance", "electro", "rock", "hip hop", "edm", "workout", "hits"], yolculuk: ["pop", "rock", "hits", "classic rock", "country", "80s", "dance"], uyku: ["sleep", "ambient", "relax", "piano", "meditation", "nature", "chillout"], yemek: ["jazz", "lounge", "bossa nova", "easy listening", "soul", "acoustic", "classical"], parti: ["dance", "club", "pop", "house", "disco", "remix", "hits"] };
   const LB = { enerjik: "Enerjik", sakin: "Sakin", mutlu: "Mutlu", huzunlu: "Hüzünlü", romantik: "Romantik", nostaljik: "Nostaljik", calisirken: "Çalışırken", spor: "Spor", yolculuk: "Yolculuk", uyku: "Uyumadan", yemek: "Yemekte", parti: "Parti" };
   const GEN = { pop: "pop", rock: "rock", rap: "rap", hiphop: "hip hop", caz: "jazz", jazz: "jazz", klasik: "classical", piyano: "piano", elektronik: "electronic", dans: "dance", haber: "news", turku: "turkish folk", halk: "turkish folk", arabesk: "arabesk", fantezi: "arabesk", metal: "metal", blues: "blues", reggae: "reggae", latin: "latin", country: "country", lofi: "lofi", sozsuz: "instrumental", enstruman: "instrumental", akustik: "acoustic", sanat: "turkish classical", "90lar": "90s", "80ler": "80s", "70ler": "70s", eski: "oldies", yeni: "hits", hit: "hits" };
   const KW = { enerjik: ["enerji", "hareketli", "coskulu", "hizli", "tempolu", "canli"], sakin: ["sakin", "huzur", "dingin", "rahat", "sessiz", "yumusak", "gevse"], mutlu: ["mutlu", "neseli", "keyif", "iyi hisset", "gul"], huzunlu: ["huzun", "hüzün", "uzgun", "aglamak", "kirik", "melankol", "ayrilik"], romantik: ["romantik", "ask", "sevgili", "sevdig"], nostaljik: ["nostalji", "eski", "anilar", "gecmis", "yillar"], calisirken: ["calis", "ders", "odak", "konsantr", "ofis", "kod"], spor: ["spor", "kosu", "antrenman", "fitness", "gym", "yuru"], yolculuk: ["yol", "araba", "arac", "seyahat", "trafik", "surus"], uyku: ["uyku", "uyu", "gece", "dinlen"], yemek: ["yemek", "aksam yemegi", "kahvalti", "kafe"], parti: ["parti", "eglen", "dans", "kutlama", "club"] };
@@ -5697,24 +5699,25 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   function tags() {
     const o = parse(S.txt || ""), m = S.m.concat(o.m), a = S.a.concat(o.a);
     let t = [];
-    if (S.v === "instr" || o.v) t = ["instrumental", "ambient", "piano", "lofi"];
-    m.forEach(k => t = t.concat(MOOD[k].slice(0, 2))); a.forEach(k => t = t.concat(ACT[k].slice(0, 2)));
+    const lg = S.l || o.l, MP = lg === "tr" ? MOODTR : MOOD;
+    if (S.v === "instr" || o.v) t = pick(["instrumental", "ambient", "piano", "lofi", "classical", "chillout", "jazz"], 3);
+    m.forEach(k => t = t.concat(pick(MP[k], 2))); a.forEach(k => t = t.concat(pick(ACT[k], 2)));
     t = S.g.concat(o.g, t);
     if (S.e > 0) t = ["dance", "rock"].concat(t); if (S.e < 0) t = ["chill", "ambient"].concat(t);
     if (!t.length) { const top = Object.entries((typeof TASTE !== "undefined" && TASTE.tg) || {}).sort((x, y) => y[1] - x[1]).map(x => x[0]).slice(0, 3); t = top.length ? top : ["pop", "hits"]; }
-    return { t: [...new Set(t)].slice(0, 4), l: S.l || o.l, labels: [...new Set(m.concat(a))].map(k => LB[k]).concat(o.g.map(x => x[0].toUpperCase() + x.slice(1))), instr: S.v === "instr" || !!o.v };
+    return { t: [...new Set(t)].slice(0, 5), l: S.l || o.l, voc: S.v === "voc", labels: [...new Set(m.concat(a))].map(k => LB[k]).concat(o.g.map(x => x[0].toUpperCase() + x.slice(1))), instr: S.v === "instr" || !!o.v };
   }
   async function run(el) {
     const box = el.querySelector("#mwOut"); box.innerHTML = '<div class="mw-plan"><p>Plan hazırlanıyor…</p></div>';
     const p = tags(), lang = p.l === "tr" ? "&language=turkish" : p.l === "en" ? "&language=english" : "";
     const lists = [];
     for (const t of p.t) {
-      try { const l = dedupe(await api("/json/stations/search?hidebroken=true&hls=0&order=clickcount&reverse=true&limit=40&tag=" + encodeURIComponent(t) + lang), 40); const off = (S.sh * 3) % Math.max(1, l.length); lists.push(l.slice(off).concat(l.slice(0, off))); } catch (e) { lists.push([]); }
+      try { const ord = pick(["clickcount", "votes", "clicktrend"], 1)[0], offs = Math.floor(Math.random() * 70); let l = dedupe(await api("/json/stations/search?hidebroken=true&hls=0&order=" + ord + "&reverse=true&limit=70&offset=" + offs + "&tag=" + encodeURIComponent(t) + lang), 70); if (p.voc) l = l.filter(s => !/instrumental|ambient|classical|piano|lofi|meditation|sleep|news|talk|nature/i.test((s.tags || "") + " " + (s.name || ""))); lists.push(pick(l, l.length)); } catch (e) { lists.push([]); }
     }
     const seen = new Set(), out = []; for (let i = 0; i < 8 && out.length < 16; i++) lists.forEach(a => { const s = a[i]; if (s && !seen.has(s.id) && out.length < 16) { seen.add(s.id); out.push(s); } });
     if (!out.length) { box.innerHTML = '<div class="mw-plan"><h3>Radyo bulunamadı</h3><p>Seçimi biraz genişlet ya da internet bağlantını kontrol et.</p></div>'; return; }
     SHL.mw = out;
-    const ttl = (p.labels.length ? p.labels.slice(0, 3).join(" · ") : "Senin için") + (p.l === "tr" ? " · Türkçe" : p.l === "en" ? " · Yabancı" : "") + (p.instr ? " · Sözsüz" : "");
+    const ttl = (p.labels.length ? p.labels.slice(0, 3).join(" · ") : "Senin için") + (p.l === "tr" ? " · Türkçe" : p.l === "en" ? " · Yabancı" : "") + (p.instr ? " · Sözsüz" : p.voc ? " · Sözlü" : "");
     box.innerHTML = '<div class="mw-plan"><h3>' + esc(ttl) + ' planı</h3><p>' + out.length + " canlı radyo · aranan türler: " + p.t.map(esc).join(", ") + '</p><button type="button" class="mw-pa" data-pa="1">▶ Hepsini sırayla çal</button><div class="shr">' + out.map(s => tileH(s, "mw")).join("") + '</div><div class="mw-rf"><button data-rf="up">⚡ Daha enerjik</button><button data-rf="dn">🍃 Daha sakin</button><button data-rf="tr">🇹🇷 Sadece Türkçe</button><button data-rf="in">🎹 Sözsüz</button><button data-rf="sh">🔀 Karıştır</button></div></div>' +
       '<div class="mw-n">Bu bir yapay zekâ değil, kural tabanlı bir eşleştirme. Radyo listesi canlı alınır, bu yüzden hep günceldir. Daha özel bir isteğin varsa <button type="button" data-ask="1">Claude’a sor ↗</button></div>';
   }
@@ -5729,7 +5732,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
       grp("Ruh halin", "m", [["enerjik", "Enerjik", "bolt"], ["sakin", "Sakin", "waves"], ["mutlu", "Mutlu", "smile"], ["huzunlu", "Hüzünlü", "rain"], ["romantik", "Romantik", "heart"], ["nostaljik", "Nostaljik", "cassette"]]) +
       grp("Ne yapıyorsun?", "a", [["calisirken", "Çalışırken", "laptop"], ["spor", "Spor", "run"], ["yolculuk", "Yolculuk", "car"], ["uyku", "Uyumadan", "moon"], ["yemek", "Yemekte", "fork"], ["parti", "Parti", "note"]]) +
       grp("Dil", "l", [["tr", "Türkçe", "moon"], ["en", "Yabancı", "globe"], ["", "Fark etmez", "shuffle"]]) +
-      grp("Söz", "v", [["", "Sözlü", "mic"], ["instr", "Sözsüz", "piano"]]) +
+      grp("Söz", "v", [["", "Fark etmez", "shuffle"], ["voc", "Sözlü", "mic"], ["instr", "Sözsüz", "piano"]]) +
       '<div id="mwOut"></div></div><div class="mw-ft"><div class="mw-hint" id="mwHint"></div><div class="mw-r"><span>' + ico("wand") + '</span><input id="mwIn" type="text" placeholder="ya da yaz: yağmurlu pazar, odaklan, yolculuk…" autocomplete="off">' + (SRc ? '<button type="button" data-mic="1" aria-label="Sesle söyle">' + ico("mic") + "</button>" : "") + '</div><button type="button" class="mw-go" data-go="1">' + ico("wand") + "<span>Plan yap</span></button></div></div>";
     document.body.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
     const sync = () => {
@@ -5812,7 +5815,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     gfPlace = function () {
       const fab = $("#glFab"), y = Math.max(90, Math.min(innerHeight - 220, GF.pos.y * innerHeight));
       fab.style.top = y + "px"; fab.classList.add("pin"); fab.dataset.side = GF.pos.side;
-      fab.style.left = GF.pos.side === "l" ? "8px" : "auto"; fab.style.right = GF.pos.side === "r" ? "8px" : "auto";
+      fab.style.left = GF.pos.side === "l" ? "-31px" : "auto"; fab.style.right = GF.pos.side === "r" ? "-31px" : "auto";
     };
     GF.px = null;
   } catch (e) {}
@@ -5873,9 +5876,9 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   const st = document.createElement("style"); st.id = "mgCss";
   st.textContent = "#t-ayar{display:flex!important}#menuOpen2{display:none!important}" +
     ".bnav{padding:4px 10px max(6px,env(safe-area-inset-bottom))!important;transition:transform .3s cubic-bezier(.3,.8,.3,1)}.bnav .tabs{flex:1;justify-content:space-around;padding:3px!important}" +
-    ".bnav .tabs button{min-height:42px!important;gap:1px!important;padding:3px 10px!important}.bnav .tabs button svg{width:20px!important;height:20px!important}.bnav .tabs button::after{font-size:10px!important}" +
+    ".bnav .tabs button{min-height:46px!important;gap:3px!important;padding:4px 8px!important}.bnav .tabs button svg{width:19px!important;height:19px!important;flex:none}.bnav .tabs button::after{font-size:10px!important;line-height:1.15!important}" +
     ".player{transition:bottom .3s cubic-bezier(.3,.8,.3,1)}" +
-    "body.navhide .bnav{transform:translateY(calc(100% + 16px))}body.navhide .player{bottom:calc(10px + env(safe-area-inset-bottom))!important}" +
+    "body.navhide .bnav{transform:translateY(calc(100% + 16px))}body.navhide .player{bottom:0!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important;border-radius:18px 18px 0 0}" +
     ".qlab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute,#8d97a8);margin:6px 4px 8px;font-weight:800}" +
     ".qc{position:relative;display:flex;align-items:center;gap:8px;width:100%;min-height:76px;margin:0 0 9px;padding:10px 12px 10px 92px;border-radius:20px;border:1px solid var(--cline,var(--line));background:var(--card,var(--panel));color:var(--cink,var(--ink));font:inherit;text-align:left;overflow:hidden;cursor:pointer}.qc:active{transform:scale(.985)}" +
     ".qc::after{content:\"\";position:absolute;left:-34px;top:-30px;width:150px;height:150px;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 26%,transparent),transparent 65%);pointer-events:none}html[data-lt] .qc::after{display:none}" +
