@@ -5611,6 +5611,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     sun: '<circle cx="68" cy="32" r="11"/><path d="M68 10v6M68 48v6M46 32h6M84 32h6M52 16l4 4M80 44l4 4M84 16l-4 4M56 44l-4 4"/>',
     share: '<circle cx="52" cy="32" r="6"/><circle cx="84" cy="18" r="6"/><circle cx="84" cy="46" r="6"/><path d="M57 29l22-9M57 35l22 9"/>'
   };
+  window.__vxAR = AR;
   const url = k => "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64">' + W + AR[k] + E + "</svg>") + "\")";
   const DR = { carModeBtn: "car", gdBtn: "help", bgBtn: "dj", wakeBtn: "sun", shareRadioBtn: "share", eqb: "sound", themeb: "look", npOpen: "play", sleep: "night", vzb: "chart", allSetBtn: "widget", tvMyl: "start", tvRecs: "tv", tvClrFav: "data", tvToRadio: "tv" };
   const ICN = {
@@ -5865,6 +5866,45 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     if (gs && !gs.dataset.tv) { const n = gs.cloneNode(true); n.dataset.tv = "1"; n.title = "Kanal ara"; n.setAttribute("aria-label", "Kanal ara"); gs.replaceWith(n); n.addEventListener("click", () => { const row = document.getElementById("tvSearchRow"), sb = document.getElementById("tvSearchBtn"); if (row && row.hidden && sb) sb.click(); const q = document.getElementById("tvQ"); if (q) q.focus(); }); }
   }
   wire(); setTimeout(wire, 1500);
+})();
+
+// ---- Birleşik alt menü, yeni Ayarlar sayfası, kaydırınca saklanma ----
+(function () {
+  const st = document.createElement("style"); st.id = "mgCss";
+  st.textContent = "#t-ayar{display:flex!important}#menuOpen2{display:none!important}" +
+    ".bnav{padding:4px 10px max(6px,env(safe-area-inset-bottom))!important;transition:transform .3s cubic-bezier(.3,.8,.3,1)}.bnav .tabs{flex:1;justify-content:space-around;padding:3px!important}" +
+    ".bnav .tabs button{min-height:42px!important;gap:1px!important;padding:3px 10px!important}.bnav .tabs button svg{width:20px!important;height:20px!important}.bnav .tabs button::after{font-size:10px!important}" +
+    ".player{transition:bottom .3s cubic-bezier(.3,.8,.3,1)}" +
+    "body.navhide .bnav{transform:translateY(calc(100% + 16px))}body.navhide .player{bottom:calc(10px + env(safe-area-inset-bottom))!important}" +
+    ".qlab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute,#8d97a8);margin:6px 4px 8px;font-weight:800}" +
+    ".qc{position:relative;display:flex;align-items:center;gap:8px;width:100%;min-height:76px;margin:0 0 9px;padding:10px 12px 10px 92px;border-radius:20px;border:1px solid var(--cline,var(--line));background:var(--card,var(--panel));color:var(--cink,var(--ink));font:inherit;text-align:left;overflow:hidden;cursor:pointer}.qc:active{transform:scale(.985)}" +
+    ".qc::after{content:\"\";position:absolute;left:-34px;top:-30px;width:150px;height:150px;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 26%,transparent),transparent 65%);pointer-events:none}html[data-lt] .qc::after{display:none}" +
+    ".qc .xa-t{flex:1;min-width:0}.qc .xa-t b{display:block;font-size:16.5px}.qc .xa-t small{font-size:12px;opacity:.7}.qc .qp{position:relative;z-index:1;flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--cline,var(--line));background:color-mix(in srgb,var(--accent) 10%,transparent);font-size:13px;font-weight:700}";
+  document.head.appendChild(st);
+  const Q = [["carModeBtn", "car", "Araç modu", "Büyük kontroller, sade ekran", "Aç ›"], ["gdBtn", "help", "Voxora Rehber", "Soru sor, özelliklerin yerini öğren", "Aç"], ["bgBtn", "dj", "Arka planda çalma", "İzinleri ver, durumu kontrol et", "Aç ›"], ["wakeBtn", "sun", "Ekranı açık tut", "Uygulama açıkken ekran kapanmasın", "Değiştir"], ["eqb", "sound", "Ekolayzır ve ses", "Bas, tiz ve ses profili", "Aç ›"], ["sleep", "night", "Uyku zamanlayıcısı", "Müziği zamanla kapat", "Aç ›"], ["shareRadioBtn", "share", "Dinlediğim radyoyu paylaş", "Bağlantıyı gönder veya kopyala", "Paylaş ›"]];
+  const mk = k => "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64"><g stroke="#000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none">' + (window.__vxAR ? window.__vxAR[k] : "") + "</g></svg>") + "\")";
+  function addQ() {
+    const body = document.getElementById("ayarBody"); if (!body || body.querySelector(".qc")) return;
+    const AR = window.__vxAR || {};
+    const html = '<div class="qlab">Keşif ve kullanım</div>' + Q.map(q => '<button type="button" class="qc" data-q="' + q[0] + '"><span class="neo-w"><span class="neo"></span></span><span class="xa-t"><b>' + q[2] + "</b><small>" + q[3] + '</small></span><span class="qp">' + q[4] + "</span></button>").join("") + '<div class="qlab" style="margin-top:14px">Tüm ayarlar</div>';
+    body.insertAdjacentHTML("afterbegin", html);
+    body.querySelectorAll(".qc").forEach(b => { const q = Q.find(x => x[0] === b.dataset.q); if (q && AR[q[1]]) b.style.setProperty("--art", mk(q[1])); });
+  }
+  try { const rs = renderSettings; renderSettings = function () { rs.apply(this, arguments); addQ(); }; } catch (e) {}
+  addQ(); setTimeout(addQ, 1500);
+  document.addEventListener("click", e => { const q = e.target.closest(".qc[data-q]"); if (!q) return; const b = document.getElementById(q.dataset.q); if (b) b.click(); });
+  // kaydırınca alt menü + çalar saklanır
+  const last = new WeakMap(); let acc = 0;
+  document.addEventListener("scroll", e => {
+    const t = e.target === document ? document.scrollingElement : e.target; if (!t || t.scrollTop === undefined) return;
+    const y = t.scrollTop, p = last.has(t) ? last.get(t) : y; last.set(t, y); const d = y - p; if (!d) return;
+    if (t.scrollHeight - t.clientHeight < 120) return;
+    acc = (acc * d >= 0) ? acc + d : d;
+    if (y < 30) { document.body.classList.remove("navhide"); acc = 0; }
+    else if (acc > 40) document.body.classList.add("navhide");
+    else if (acc < -25) document.body.classList.remove("navhide");
+  }, true);
+  document.addEventListener("click", e => { if (e.target.closest(".bnav")) document.body.classList.remove("navhide"); }, true);
 })();
 </script>
 </body>
