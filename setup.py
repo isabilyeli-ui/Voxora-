@@ -76,7 +76,7 @@ def project():
         open("capacitor.config.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     open("build-ms.js", "w").write("import { MediaSession } from '@jofr/capacitor-media-session';\nwindow.CapMediaSession = MediaSession;\n")
 
-PERMS = ["INTERNET", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "POST_NOTIFICATIONS", "WAKE_LOCK", "ACCESS_COARSE_LOCATION"]
+PERMS = ["INTERNET", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "POST_NOTIFICATIONS", "WAKE_LOCK", "ACCESS_COARSE_LOCATION", "USE_FULL_SCREEN_INTENT", "USE_EXACT_ALARM", "SCHEDULE_EXACT_ALARM"]
 
 PROXY_JAVA = r"""package PKG;
 
@@ -698,6 +698,17 @@ public class VxSchedPlugin extends Plugin {
         try {
             AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
             PendingIntent p = pi(c, id, title, text, cmd, at, rep);
+            if (cmd != null && cmd.startsWith("alarm:")) {
+                try {
+                    Intent sh = new Intent(c, MainActivity.class);
+                    int f2 = PendingIntent.FLAG_UPDATE_CURRENT;
+                    if (Build.VERSION.SDK_INT >= 23) f2 |= PendingIntent.FLAG_IMMUTABLE;
+                    PendingIntent show = PendingIntent.getActivity(c, 90000 + id, sh, f2);
+                    am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, show), p);
+                    return;
+                } catch (Exception e1) { }
+                try { if (Build.VERSION.SDK_INT >= 23) { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p); return; } } catch (Exception e2) { }
+            }
             if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p);
             else am.set(AlarmManager.RTC_WAKEUP, at, p);
         } catch (Exception e) { }
@@ -743,8 +754,10 @@ public class VxSchedReceiver extends BroadcastReceiver {
             long at = i.getLongExtra("at", 0);
             long rep = i.getLongExtra("rep", 0);
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            boolean alarm = cmd != null && cmd.startsWith("alarm:");
             if (Build.VERSION.SDK_INT >= 26) {
                 nm.createNotificationChannel(new NotificationChannel("vxsched", "Hatirlaticilar", NotificationManager.IMPORTANCE_HIGH));
+                if (alarm) nm.createNotificationChannel(new NotificationChannel("vxalarm", "Radyo alarmi", NotificationManager.IMPORTANCE_HIGH));
             }
             Intent open = new Intent(c, MainActivity.class);
             open.putExtra("vxcmd", cmd);
@@ -752,9 +765,14 @@ public class VxSchedReceiver extends BroadcastReceiver {
             int fl = PendingIntent.FLAG_UPDATE_CURRENT;
             if (Build.VERSION.SDK_INT >= 23) fl |= PendingIntent.FLAG_IMMUTABLE;
             PendingIntent pi = PendingIntent.getActivity(c, id, open, fl);
-            Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, "vxsched") : new Notification.Builder(c);
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, alarm ? "vxalarm" : "vxsched") : new Notification.Builder(c);
             b.setSmallIcon(c.getApplicationInfo().icon).setContentTitle(title == null ? "Voxora" : title).setContentText(text == null ? "" : text).setContentIntent(pi).setAutoCancel(true);
+            if (alarm) {
+                b.setCategory(Notification.CATEGORY_ALARM).setFullScreenIntent(pi, true);
+                if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MAX);
+            }
             nm.notify(7000 + id, b.build());
+            if (alarm) { try { c.startActivity(open); } catch (Exception ex) { } }
             if (rep > 0) VxSchedPlugin.arm(c, id, title, text, cmd, at + rep, rep);
         } catch (Exception e) { }
     }
@@ -942,6 +960,12 @@ public class MainActivity extends BridgeActivity {
             final String c = i.getStringExtra("vxcmd");
             if (c == null) return;
             i.removeExtra("vxcmd");
+            if (c.startsWith("alarm:")) {
+                try {
+                    if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
+                    getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON | android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                } catch (Exception e0) { }
+            }
             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() { @Override public void run() { runCmd(c); } }, 1500);
         } catch (Exception e) { }
     }

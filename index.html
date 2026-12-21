@@ -4320,7 +4320,7 @@ const SETS = [
     { type: "switch", k: "motion", t: "Hareketli efektler", d: "Kapatırsan animasyonlar azalır, pil tasarrufu", def: true },
     { type: "switch", k: "retro", t: "Klasik radyo görünümü", d: "Radyo sekmesinin üstünde ahşap radyoyu göster", def: false } ] },
   { id: "land", ic: "📱", t: "Yatay radyo ekranı", d: "Telefonu yan çevirince görünen ekran", items: [
-    { type: "choice", k: "lvth", t: "Yatay radyo ekranı", d: "Telefonu yan çevirince görünen ekran", def: "klasik", opts: [["klasik", "Klasik radyo"], ["synth", "Neon · Synthwave"], ["vinil", "Vinil plak"], ["vu", "VU metre"], ["dash", "Dijital gösterge"], ["aurora", "Aurora"]] },
+    { type: "choice", k: "lvth", t: "Yatay radyo ekranı", d: "Telefonu yan çevirince görünen ekran", def: "klasik", opts: [["klasik", "Klasik radyo"], ["synth", "Neon · Synthwave"], ["vinil", "Vinil plak"], ["vu", "VU metre"], ["dash", "Dijital gösterge"], ["aurora", "Aurora"], ["studio", "Stüdyo · Spektrum"], ["wave", "Okyanus dalgası"], ["nixie", "Nixie tüp saat"], ["cassette", "Kaset"], ["lcd", "Oto teyp ekranı"], ["galaxy", "Galaksi"]] },
     { type: "info", t: "Yatay ekran", d: "Radyo çalarken telefonu yan çevirince seçtiğin ekran açılır." } ] },
   { id: "sound", ic: "🔊", t: "Ses", d: "Ekolayzır, ortam sesi, radyo başına ses", items: [
     { type: "choice", custom: "stvol", t: "Bu radyonun ses seviyesi", get: () => stM(), opts: [[1, "Normal"], [0.8, "%80"], [0.6, "%60"], [0.4, "%40"]] },
@@ -4832,20 +4832,20 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
     const r=await fetch(BASE+(m.t==="c"?"countries/"+m.v.toLowerCase():"categories/"+m.v)+".m3u"); if(!r.ok) throw new Error(r.status);
     const arr=parse(await r.text()); await enrich(arr); return cache[k]=arr;
   }
-  const modeName=()=>mode.t==="c"?cname(mode.v):mode.t==="f"?"Favoriler":mode.t==="r"?"Kayıtlarım":mode.t==="u"?"Listem":mode.t==="l"?((myLists.find(x=>x.id===mode.v)||{}).name||"Listem"):(CATS.find(c=>c[0]===mode.v)||[,""])[1];
+  const modeName=()=>mode.t==="c"?cname(mode.v):mode.t==="f"?"Favoriler":mode.t==="r"?"Kayıtlarım":mode.t==="u"?"IPTV":mode.t==="l"?((myLists.find(x=>x.id===mode.v)||{}).name||"IPTV"):(CATS.find(c=>c[0]===mode.v)||[,""])[1];
   async function setMode(m){
-    serOpen=null; fltReset(m); if(m.t==="l") save("dr-tvlast",m.v); mode=m; save("dr-tvmode",(m.t==="f"||m.t==="r"||m.t==="u"||m.t==="l")?{t:"c",v:"TR"}:m); renderTop(); if(m.t==="r"){ renderTvRecs(); return; } if(m.t==="u"){ renderTvLists(); return; }
+    serOpen=null; fltReset(m); if(m.t==="l") save("dr-tvlast",m.v); mode=m; if(m.t==="c") save("dr-tvcc",m.v); save("dr-tvmode",(m.t==="f"||m.t==="r"||m.t==="u")?{t:"c",v:load("dr-tvcc","TR")}:m); renderTop(); if(m.t==="r"){ renderTvRecs(); return; } if(m.t==="u"){ renderTvLists(); return; }
     $("#tvList").innerHTML='<div class="tv-empty">Kanallar yükleniyor…</div>'; $("#tvCount").textContent="";
-    try{ list = m.t==="f" ? favs.slice() : await fetchList(m); }catch(e){ list=[]; $("#tvList").innerHTML= m.t==="l" ? '<div class="tv-empty"><b>Liste açılamadı</b><br>'+esc((e&&e.vx)||"Bağlantı kurulamadı.")+'<br><br>Çözüm: APK uygulamasında dene. Ya da adresi Chrome\'da açıp inen .m3u dosyasını Listem → Liste ekle → Dosya ile ekle.</div>' : '<div class="tv-empty">Kanal listesine ulaşılamadı. İnternetini kontrol edip tekrar dene.</div>'; return; }
+    try{ list = m.t==="f" ? favs.slice() : await fetchList(m); }catch(e){ list=[]; $("#tvList").innerHTML= m.t==="l" ? '<div class="tv-empty"><b>Liste açılamadı</b><br>'+esc((e&&e.vx)||"Bağlantı kurulamadı.")+'<br><br>Çözüm: APK uygulamasında dene. Ya da adresi Chrome\'da açıp inen .m3u dosyasını IPTV → Liste ekle → Dosya ile ekle.</div>' : '<div class="tv-empty">Kanal listesine ulaşılamadı. İnternetini kontrol edip tekrar dene.</div>'; return; }
     if(m.t==="l") renderTop();
     renderList();
   }
   function renderTop(){
-    $("#tvCddLabel").textContent=$("#tvCtyLbl").textContent=mode.t==="c"?cname(mode.v):"Ülke";
+    $("#tvCddLabel").textContent=$("#tvCtyLbl").textContent=cname(mode.t==="c"?mode.v:load("dr-tvcc","TR"));
     $("#tvCtyBtn").classList.toggle("on",mode.t==="c" && false);
-    if(mode.t==="l"){ const all=cache["l"+mode.v]||[]; const KN=[["canli","📺 Canlı TV"],["film","🎞 Filmler"],["dizi","🍿 Diziler"]]; $("#tvChips").innerHTML='<button data-t="u" data-v="u">⬅ Listem</button>'+KN.filter(k=>all.some(c=>(c.kind||"canli")===k[0])).map(k=>`<button data-t="l" data-v="${esc(mode.v)}" data-k="${k[0]}" class="${mode.k===k[0]?"on":""}">${k[1]} <small>${all.filter(c=>(c.kind||"canli")===k[0]).length}</small></button>`).join(""); }
-    else $("#tvChips").innerHTML=[["u","📁 Listem"],["r","🎬 Kayıtlarım"],["f","⭐ Favoriler"+(favs.length?" "+favs.length:"")],...CATS].map(c=>`<button data-t="${"urf".includes(c[0])?c[0]:"k"}" data-v="${c[0]}" class="${(((mode.t==="u"||mode.t==="l")&&c[0]==="u")||((mode.t==="f"||mode.t==="r")&&c[0]===mode.t)||(mode.t==="k"&&mode.v===c[0]))?"on":""}">${c[1]}</button>`).join("");
-    $("#tvListT").textContent=mode.t==="r"?"TV kayıtlarım":mode.t==="u"?"Kendi listelerim":modeName()+" kanalları";
+    if(mode.t==="l"){ const all=cache["l"+mode.v]||[]; const KN=[["canli","📺 Canlı TV"],["film","🎞 Filmler"],["dizi","🍿 Diziler"]]; $("#tvChips").innerHTML='<button data-t="u" data-v="u">⬅ IPTV</button>'+KN.filter(k=>all.some(c=>(c.kind||"canli")===k[0])).map(k=>`<button data-t="l" data-v="${esc(mode.v)}" data-k="${k[0]}" class="${mode.k===k[0]?"on":""}">${k[1]} <small>${all.filter(c=>(c.kind||"canli")===k[0]).length}</small></button>`).join(""); }
+    else $("#tvChips").innerHTML=[["u","📡 IPTV"],["r","🎬 Kayıtlarım"],["f","⭐ Favoriler"+(favs.length?" "+favs.length:"")],...CATS].map(c=>`<button data-t="${"urf".includes(c[0])?c[0]:"k"}" data-v="${c[0]}" class="${(((mode.t==="u"||mode.t==="l")&&c[0]==="u")||((mode.t==="f"||mode.t==="r")&&c[0]===mode.t)||(mode.t==="k"&&mode.v===c[0]))?"on":""}">${c[1]}</button>`).join("");
+    $("#tvListT").textContent=mode.t==="r"?"TV kayıtlarım":mode.t==="u"?"IPTV listelerim":modeName()+" kanalları";
     { const _F=$("#tvFilt"); if(_F&&!(mode.t==="c"||mode.t==="k"||mode.t==="l")) _F.hidden=true; }
     $("#tvCddList").innerHTML=CC.map(c=>`<button type="button" role="option" class="cdd-o${mode.t==="c"&&mode.v===c?" on":""}" data-v="${c}">${esc(cname(c))}</button>`).join("");
   }
@@ -5007,7 +5007,7 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
     if(cur>=0||v().getAttribute("src")){ token++; try{ recStop(); }catch(e){} stopPlay(); cur=-1; try{ setOn(-1); }catch(e){} $("#tvNow").textContent="Kanal seçilmedi"; $("#tvSub").textContent=""; msg("Bir kanal seç ↓"); try{ tvSession(null,"paused"); }catch(e){} rp(); return; }
     closeTv(fromPop);
   }
-  function openTv(){ if(open) return; miniBack(); open=true; try{ loadHls().catch(()=>{}); }catch(e){} window.__tvo=true; try{ document.body.classList.remove("lvr"); }catch(e){} $("#tv").hidden=false; try{history.pushState({tv:1},"");}catch(e){} try{closeDrawer();}catch(e){} if(!list.length){ const lid=load("dr-tvlast",null); if(lid&&myLists.some(x=>x.id===lid)) mode={t:"l",v:lid,k:mode.k}; setMode(mode); } else renderTop(); document.querySelectorAll('.modesw button').forEach(b=>{});}
+  function openTv(){ if(open) return; miniBack(); open=true; try{ loadHls().catch(()=>{}); }catch(e){} window.__tvo=true; try{ document.body.classList.remove("lvr"); }catch(e){} $("#tv").hidden=false; try{history.pushState({tv:1},"");}catch(e){} try{closeDrawer();}catch(e){} if(!list.length){ if(mode.t==="l"&&!myLists.some(x=>x.id===mode.v)) mode={t:"c",v:load("dr-tvcc","TR")}; setMode(mode); } else renderTop(); document.querySelectorAll('.modesw button').forEach(b=>{});}
   let miniEl=null, miniOpen=false;
   function miniOn(){
     if(miniOpen) return; miniOpen=true;
@@ -5067,7 +5067,7 @@ token++; try{ tvSession(null,"paused"); }catch(x){} try{recStop();}catch(e){} st
   function addOpen(){ $("#tvAdd").hidden=false; ["tvaName","tvaUrl","tvaSrv","tvaUser","tvaPass"].forEach(i=>$("#"+i).value=""); $("#tvaFile").value=""; setSeg("url"); }
   function setSeg(k){ $("#tvAddSeg").dataset.k=k; document.querySelectorAll("#tvAddSeg button").forEach(b=>b.classList.toggle("on",b.dataset.k===k)); document.querySelectorAll("#tvAdd [data-p]").forEach(d=>d.hidden=d.dataset.p!==k); }
   async function addSave(){
-    const k=$("#tvAddSeg").dataset.k||"url", name=$("#tvaName").value.trim()||"Listem";
+    const k=$("#tvAddSeg").dataset.k||"url", name=$("#tvaName").value.trim()||"IPTV";
     let l={id:"l"+Date.now(),name,type:k};
     try{
       if(k==="url"){ const u=$("#tvaUrl").value.trim(); if(!/^https?:\/\//i.test(u)) return toast("Adres http:// ya da https:// ile başlamalı."); l.url=u; }
@@ -5337,7 +5337,7 @@ setTimeout(() => { try { remAll(); remWeb(); } catch (e) {} }, 3000);
 
 // ---- yatay ekran temaları ----
 (function lvThemes(){
-  const TH={synth:"Neon · Synthwave",vinil:"Vinil plak",vu:"VU metre",dash:"Dijital gösterge",aurora:"Aurora"};
+  const TH={synth:"Neon · Synthwave",vinil:"Vinil plak",vu:"VU metre",dash:"Dijital gösterge",aurora:"Aurora",studio:"Stüdyo · Spektrum",wave:"Okyanus dalgası",nixie:"Nixie tüp saat",cassette:"Kaset",lcd:"Oto teyp ekranı",galaxy:"Galaksi"};
   const css=document.createElement("style");
   css.textContent="#lvT{position:fixed;inset:0;z-index:62;display:none;color:#fff;font-family:system-ui,sans-serif;overflow:hidden;background:#000}body.lvr.lvt #lvT{display:block}body.lvt .tuner{visibility:hidden}#lvT canvas{position:absolute;inset:0;width:100%;height:100%}#lvT .lv-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 40px}#lvT .lv-name{font-weight:800;line-height:1.05;text-align:center;max-width:90vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lvT .lv-sub{opacity:.8;margin-top:8px;font-size:clamp(13px,3.4vh,20px);max-width:80vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}#lvT .lv-ctl{display:flex;align-items:center;gap:16px;margin-top:20px}#lvT .lv-ctl button{border:0;color:inherit;font-size:22px;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.14);backdrop-filter:blur(8px)}#lvT .lv-ctl button.big{width:70px;height:70px;font-size:28px;background:rgba(255,255,255,.24)}#lvT .lv-ctl input{width:min(26vw,200px)}#lvT .lv-x{position:absolute;top:10px;right:12px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.4);color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;z-index:3}"
   +"#lvT.th-synth .lv-name{font-size:clamp(28px,11vh,76px);color:#fff;text-shadow:0 0 8px #ff3cac,0 0 24px #ff3cac,0 0 50px #784ba0;letter-spacing:.04em;text-transform:uppercase}#lvT.th-synth .lv-sub{color:#7df9ff;text-shadow:0 0 10px #00e5ff}#lvT.th-synth .lv-ctl button{box-shadow:0 0 14px #ff3cac88;background:rgba(40,0,60,.55);border:1px solid #ff3cac}"
@@ -5347,7 +5347,7 @@ setTimeout(() => { try { remAll(); remWeb(); } catch (e) {} }, 3000);
   +"#lvT.th-aurora .lv-name{font-size:clamp(28px,12vh,84px);font-weight:300;letter-spacing:-.01em}#lvT.th-aurora .lv-sub{font-size:clamp(14px,3.6vh,22px);opacity:.75}#lvT.th-aurora .lv-ctl button{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35)}";
   document.head.appendChild(css);
   const root=document.createElement("div"); root.id="lvT"; document.body.appendChild(root);
-  let cur="", raf=0, T=0, lv=0.2, ph=0;
+  let cur="", raf=0, T=0, lv=0.2, ph=0, SP=null, ST=null, PV="";
   const cv=document.createElement("canvas"); const cx=cv.getContext("2d");
   const hue=s=>{ let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))%360; return h; };
   function build(t){
@@ -5357,9 +5357,10 @@ setTimeout(() => { try { remAll(); remWeb(); } catch (e) {} }, 3000);
     root.insertBefore(cv,root.firstChild);
     const v=root.querySelector("[data-a=vol]"); v.value=VOLV;
   }
-  root.addEventListener("click",e=>{ const b=e.target.closest("[data-a]"); if(!b) return; const a=b.dataset.a; if(a==="x") $("#vclose").click(); else if(a==="pp") $("#pp").click(); else if(a==="prev") $("#prev").click(); else if(a==="next") $("#next").click(); });
+  window.vxLvPrev=t=>{ PV=TH[t]?t:""; sync(); root.classList.toggle("prev",!!PV); };
+  root.addEventListener("click",e=>{ const b=e.target.closest("[data-a]"); if(!b) return; const a=b.dataset.a; if(a==="x"&&PV){ window.vxLvPrev(""); return; } if(a==="x") $("#vclose").click(); else if(a==="pp") $("#pp").click(); else if(a==="prev") $("#prev").click(); else if(a==="next") $("#next").click(); });
   root.addEventListener("input",e=>{ if(e.target.dataset.a==="vol") setVol(+e.target.value); });
-  function sizeCv(){ const w=innerWidth,h=innerHeight,d=Math.min(2,devicePixelRatio||1); if(cv.width!==Math.round(w*d)){ cv.width=Math.round(w*d); cv.height=Math.round(h*d); } cx.setTransform(cv.width/w,0,0,cv.height/h,0,0); }
+  function sizeCv(){ const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight,d=Math.min(2,devicePixelRatio||1); if(cv.width!==Math.round(w*d)){ cv.width=Math.round(w*d); cv.height=Math.round(h*d); } cx.setTransform(cv.width/w,0,0,cv.height/h,0,0); }
   function draw(t,w,h,pl,name){
     cx.clearRect(0,0,w,h);
     if(t==="synth"){
@@ -5396,6 +5397,69 @@ setTimeout(() => { try { remAll(); remWeb(); } catch (e) {} }, 3000);
       cx.fillStyle="#02070a"; cx.fillRect(0,0,w,h);
       const n=28, bw=w/n; for(let i=0;i<n;i++){ const v=pl?(.2+.8*Math.abs(Math.sin(T*.002*(1+i%5*.3)+i*1.7)))*(.5+.5*Math.random()):.04; const bh=v*h*.28; cx.fillStyle="rgba(57,255,136,"+(.12+v*.5)+")"; cx.fillRect(i*bw+bw*.15,h-bh,bw*.7,bh); }
       cx.strokeStyle="rgba(57,255,136,.18)"; cx.lineWidth=1; cx.strokeRect(14,14,w-28,h-28);
+    } else if(t==="studio"){
+      const hu=hue(name), g=cx.createRadialGradient(w*.28,h*.5,0,w*.28,h*.5,Math.max(w,h)*.8); g.addColorStop(0,"#161b28"); g.addColorStop(1,"#030406"); cx.fillStyle=g; cx.fillRect(0,0,w,h);
+      const x0=w*.27, y0=h*.5, R=Math.min(h*.24,w*.15), N=72; if(!SP||SP.length!==N) SP=new Array(N).fill(0);
+      for(let i=0;i<N;i++){ const tg=pl?(.2+.8*Math.abs(Math.sin(T*.0017*(1+(i%7)*.13)+i*.9))*(.55+.45*Math.random())):.04; SP[i]+=(tg-SP[i])*.2; }
+      cx.lineCap="round"; cx.lineWidth=Math.max(2,R*.05);
+      for(let i=0;i<N;i++){ const a=i/N*Math.PI*2-Math.PI/2, l=R*(.1+SP[i]*.8); cx.strokeStyle="hsla("+((hu+i*2.5)%360)+",90%,"+(55+SP[i]*15)+"%,"+(.5+SP[i]*.5)+")"; cx.beginPath(); cx.moveTo(x0+Math.cos(a)*R*1.1,y0+Math.sin(a)*R*1.1); cx.lineTo(x0+Math.cos(a)*(R*1.1+l),y0+Math.sin(a)*(R*1.1+l)); cx.stroke(); }
+      const rg=cx.createRadialGradient(x0,y0-R*.3,R*.1,x0,y0,R); rg.addColorStop(0,"hsl("+hu+",65%,38%)"); rg.addColorStop(1,"hsl("+hu+",70%,12%)"); cx.fillStyle=rg; cx.beginPath(); cx.arc(x0,y0,R,0,7); cx.fill();
+      cx.strokeStyle="hsla("+hu+",90%,72%,.55)"; cx.lineWidth=2; cx.beginPath(); cx.arc(x0,y0,R,0,7); cx.stroke();
+      cx.fillStyle="#fff"; cx.font="800 "+Math.round(R*.55)+"px system-ui,sans-serif"; cx.textAlign="center"; cx.textBaseline="middle"; cx.fillText((typeof ini==="function"?ini(name):name.slice(0,2)),x0,y0); cx.textAlign="left"; cx.textBaseline="alphabetic";
+    } else if(t==="wave"){
+      const g=cx.createLinearGradient(0,0,w,h); g.addColorStop(0,"#03101f"); g.addColorStop(1,"#08394a"); cx.fillStyle=g; cx.fillRect(0,0,w,h);
+      const amp=pl?1:.35;
+      for(let k=0;k<5;k++){ const yb=h*(.5+k*.08), A=h*(.045+.018*k)*amp, f=.006+k*.0012, sp=T*.0009*(1+k*.25);
+        cx.beginPath(); cx.moveTo(0,h); for(let x=0;x<=w+8;x+=8) cx.lineTo(x, yb+Math.sin(x*f+sp+k)*A+Math.sin(x*f*2.3-sp*1.4)*A*.35); cx.lineTo(w,h); cx.closePath();
+        cx.fillStyle="hsla("+(185+k*12)+",85%,"+(42+k*5)+"%,"+(.16+k*.06)+")"; cx.fill(); }
+      const sg=cx.createRadialGradient(w*.8,h*.18,0,w*.8,h*.18,h*.5); sg.addColorStop(0,"rgba(120,230,255,.18)"); sg.addColorStop(1,"rgba(120,230,255,0)"); cx.fillStyle=sg; cx.fillRect(0,0,w,h);
+    } else if(t==="nixie"){
+      const g=cx.createRadialGradient(w/2,h*.35,0,w/2,h*.35,Math.max(w,h)*.8); g.addColorStop(0,"#21130a"); g.addColorStop(1,"#040201"); cx.fillStyle=g; cx.fillRect(0,0,w,h);
+      const d=new Date(), s=String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0");
+      const tw=Math.min(w*.14,h*.3), th=tw*1.6, gap=tw*.16, total=tw*4+gap*3+tw*.45, x0=(w-total)/2, y0=h*.08;
+      cx.textAlign="center"; cx.textBaseline="middle";
+      for(let i=0;i<4;i++){ const x=x0+i*(tw+gap)+(i>1?tw*.45:0);
+        const gg=cx.createLinearGradient(x,0,x+tw,0); gg.addColorStop(0,"rgba(255,255,255,.035)"); gg.addColorStop(.5,"rgba(255,255,255,.11)"); gg.addColorStop(1,"rgba(255,255,255,.03)"); cx.fillStyle=gg; cx.beginPath(); cx.roundRect(x,y0,tw,th,tw*.45); cx.fill(); cx.strokeStyle="rgba(255,200,150,.2)"; cx.lineWidth=1.5; cx.stroke();
+        cx.strokeStyle="rgba(255,160,80,.06)"; cx.lineWidth=1; for(let yy=y0+tw*.35;yy<y0+th-tw*.25;yy+=6){ cx.beginPath(); cx.moveTo(x+tw*.14,yy); cx.lineTo(x+tw*.86,yy); cx.stroke(); }
+        cx.font="300 "+Math.round(th*.62)+"px Georgia,serif"; cx.fillStyle="rgba(255,140,60,.07)"; cx.fillText("8",x+tw/2,y0+th*.54);
+        cx.shadowColor="#ff7a1a"; cx.shadowBlur=tw*.4; cx.fillStyle="#ffb36b"; cx.globalAlpha=pl?(.9+Math.random()*.1):.8; cx.fillText(s[i],x+tw/2,y0+th*.54); cx.globalAlpha=1; cx.shadowBlur=0;
+      }
+      if(d.getSeconds()%2===0){ const cxp=(x0+(tw+gap)+tw+x0+2*(tw+gap)+tw*.45)/2; cx.fillStyle="#ff9a40"; cx.shadowColor="#ff7a1a"; cx.shadowBlur=12; [.38,.68].forEach(k=>{ cx.beginPath(); cx.arc(cxp,y0+th*k,tw*.06,0,7); cx.fill(); }); cx.shadowBlur=0; }
+      cx.textAlign="left"; cx.textBaseline="alphabetic";
+    } else if(t==="cassette"){
+      const g=cx.createLinearGradient(0,0,0,h); g.addColorStop(0,"#2c313c"); g.addColorStop(1,"#121419"); cx.fillStyle=g; cx.fillRect(0,0,w,h);
+      const cw=Math.min(w*.5,h*.85), ch=cw*.62, x=(w-cw)/2, y=h*.05, hu=hue(name); ph+=pl?.06:0;
+      cx.fillStyle="rgba(0,0,0,.35)"; cx.beginPath(); cx.roundRect(x+6,y+10,cw,ch,cw*.04); cx.fill();
+      const bg=cx.createLinearGradient(0,y,0,y+ch); bg.addColorStop(0,"#3d4350"); bg.addColorStop(1,"#252932"); cx.fillStyle=bg; cx.beginPath(); cx.roundRect(x,y,cw,ch,cw*.04); cx.fill(); cx.strokeStyle="rgba(255,255,255,.14)"; cx.lineWidth=1.5; cx.stroke();
+      const lx=x+cw*.06, ly=y+ch*.08, lw=cw*.88, lh=ch*.44; cx.fillStyle="#f3ead7"; cx.beginPath(); cx.roundRect(lx,ly,lw,lh,6); cx.fill();
+      cx.fillStyle="hsl("+hu+",70%,55%)"; cx.fillRect(lx,ly+lh*.62,lw,lh*.1); cx.fillStyle="hsl("+((hu+40)%360)+",70%,50%)"; cx.fillRect(lx,ly+lh*.74,lw,lh*.06);
+      cx.fillStyle="#2b2b2b"; cx.font="700 "+Math.round(lh*.2)+"px 'Courier New',monospace"; let nm=name; while(nm.length>3&&cx.measureText(nm).width>lw*.86) nm=nm.slice(0,-2); cx.fillText(nm,lx+lw*.06,ly+lh*.36);
+      cx.font="600 "+Math.round(lh*.11)+"px 'Courier New',monospace"; cx.fillStyle="#6b5a3e"; cx.fillText("SIDE A · VOXORA",lx+lw*.06,ly+lh*.54);
+      const wx=x+cw*.2, wy=y+ch*.56, ww=cw*.6, wh=ch*.24; cx.fillStyle="#0c0d10"; cx.beginPath(); cx.roundRect(wx,wy,ww,wh,wh*.4); cx.fill();
+      [[.3,1.25],[.7,.85]].forEach(([k,sz],i)=>{ const rx=wx+ww*k, ry=wy+wh/2, r=wh*.36; cx.fillStyle="#3a2414"; cx.beginPath(); cx.arc(rx,ry,r*sz,0,7); cx.fill(); cx.fillStyle="#e9e4da"; cx.beginPath(); cx.arc(rx,ry,r*.55,0,7); cx.fill(); cx.strokeStyle="#555"; cx.lineWidth=2; for(let k2=0;k2<6;k2++){ const a=ph*(i?1.3:1)+k2*Math.PI/3; cx.beginPath(); cx.moveTo(rx+Math.cos(a)*r*.18,ry+Math.sin(a)*r*.18); cx.lineTo(rx+Math.cos(a)*r*.5,ry+Math.sin(a)*r*.5); cx.stroke(); } });
+      cx.fillStyle="#1b1e25"; cx.beginPath(); cx.moveTo(x+cw*.2,y+ch); cx.lineTo(x+cw*.26,y+ch*.84); cx.lineTo(x+cw*.74,y+ch*.84); cx.lineTo(x+cw*.8,y+ch); cx.closePath(); cx.fill();
+      cx.fillStyle="#9aa0aa"; [[.03,.05],[.97,.05],[.03,.95],[.97,.95]].forEach(([a,b])=>{ cx.beginPath(); cx.arc(x+cw*a,y+ch*b,cw*.011,0,7); cx.fill(); });
+    } else if(t==="lcd"){
+      cx.fillStyle="#0b0c0f"; cx.fillRect(0,0,w,h);
+      const lw=w*.86, lh=h*.5, x=(w-lw)/2, y=h*.07;
+      const bz=cx.createLinearGradient(0,y-16,0,y+lh+16); bz.addColorStop(0,"#2a2d33"); bz.addColorStop(1,"#121317"); cx.fillStyle=bz; cx.beginPath(); cx.roundRect(x-16,y-16,lw+32,lh+32,18); cx.fill();
+      const lg=cx.createLinearGradient(0,y,0,y+lh); lg.addColorStop(0,"#0c3358"); lg.addColorStop(1,"#0a5288"); cx.fillStyle=lg; cx.beginPath(); cx.roundRect(x,y,lw,lh,8); cx.fill();
+      cx.save(); cx.beginPath(); cx.roundRect(x,y,lw,lh,8); cx.clip();
+      cx.fillStyle="rgba(0,0,0,.1)"; for(let yy=y;yy<y+lh;yy+=3) cx.fillRect(x,yy,lw,1);
+      cx.shadowColor="#4cc3ff"; cx.shadowBlur=10; cx.fillStyle="#c9eeff";
+      cx.font="700 "+Math.round(lh*.1)+"px ui-monospace,Menlo,monospace"; cx.fillText("FM  STEREO  ◉ LIVE",x+lw*.04,y+lh*.16);
+      const d=new Date(), ck=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); cx.textAlign="right"; cx.fillText(ck,x+lw*.96,y+lh*.16); cx.textAlign="left";
+      cx.font="700 "+Math.round(lh*.24)+"px ui-monospace,Menlo,monospace"; const tx=name.toUpperCase(), tw=cx.measureText(tx).width;
+      if(tw>lw*.9){ const L=tw+lw*.3, off=(T*.06)%L; cx.fillText(tx,x+lw*.04-off,y+lh*.5); cx.fillText(tx,x+lw*.04-off+L,y+lh*.5); } else cx.fillText(tx,x+lw*.04,y+lh*.5);
+      const N=36; if(!SP||SP.length!==N) SP=new Array(N).fill(0); const bw=lw*.92/N;
+      for(let i=0;i<N;i++){ const tg=pl?(.15+.85*Math.abs(Math.sin(T*.002*(1+(i%6)*.2)+i*1.3))*(.5+.5*Math.random())):.03; SP[i]+=(tg-SP[i])*.25; const bh=SP[i]*lh*.3, seg=Math.max(3,lh*.03); for(let yy=0;yy<bh;yy+=seg+2) cx.fillRect(x+lw*.04+i*bw,y+lh*.94-yy-seg,bw*.7,seg); }
+      cx.shadowBlur=0; cx.restore();
+    } else if(t==="galaxy"){
+      cx.fillStyle="#02030a"; cx.fillRect(0,0,w,h);
+      const hu=hue(name), ng=cx.createRadialGradient(w*.5,h*.45,0,w*.5,h*.45,Math.max(w,h)*.55); ng.addColorStop(0,"hsla("+hu+",80%,45%,.28)"); ng.addColorStop(.5,"hsla("+((hu+60)%360)+",80%,30%,.12)"); ng.addColorStop(1,"rgba(0,0,0,0)"); cx.fillStyle=ng; cx.fillRect(0,0,w,h);
+      if(!ST){ ST=[]; for(let i=0;i<420;i++) ST.push({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()}); }
+      const sp=pl?.0065:.0012, cxm=w/2, cym=h/2, f=Math.max(w,h)*.5; cx.lineCap="round";
+      for(const s of ST){ const pz=s.z; s.z-=sp; if(s.z<=.02){ s.x=Math.random()*2-1; s.y=Math.random()*2-1; s.z=1; continue; } const X=cxm+s.x/s.z*f*.5, Y=cym+s.y/s.z*f*.5, PX=cxm+s.x/pz*f*.5, PY=cym+s.y/pz*f*.5; const a=Math.min(1,(1-s.z)*1.5); cx.strokeStyle="rgba(210,225,255,"+a+")"; cx.lineWidth=Math.max(.6,(1-s.z)*2.6); cx.beginPath(); cx.moveTo(PX,PY); cx.lineTo(X,Y); cx.stroke(); }
     } else {
       const base=hue(name); cx.fillStyle="#070812"; cx.fillRect(0,0,w,h); cx.globalCompositeOperation="lighter";
       for(let i=0;i<4;i++){ const a=T*.00018*(1+i*.4)+i*1.9, x=w*(.5+.38*Math.cos(a)), y=h*(.5+.34*Math.sin(a*1.3+i)), r=Math.max(w,h)*(.32+.06*i); const g=cx.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,"hsla("+((base+i*55)%360)+",85%,55%,.55)"); g.addColorStop(1,"hsla("+((base+i*55)%360)+",85%,55%,0)"); cx.fillStyle=g; cx.fillRect(0,0,w,h); }
@@ -5404,12 +5468,12 @@ setTimeout(() => { try { remAll(); remWeb(); } catch (e) {} }, 3000);
   }
   function frame(ts){
     raf=requestAnimationFrame(frame);
-    if(document.hidden||!document.body.classList.contains("lvt")||!document.body.classList.contains("lvr")) return;
+    if(document.hidden||!document.body.classList.contains("lvt")||(!document.body.classList.contains("lvr")&&!PV)) return;
     T=ts; sizeCv(); const pl=!audio.paused; const nm=(current&&current.name)||"Voxora";
-    draw(cur,innerWidth,innerHeight,pl,nm);
+    draw(cur,root.clientWidth||innerWidth,root.clientHeight||innerHeight,pl,nm);
   }
   function sync(){
-    const t=vxs("lvth","klasik"); const on=!!TH[t]&&document.body.classList.contains("lvr");
+    const t=PV||vxs("lvth","klasik"); const on=(!!TH[t]&&document.body.classList.contains("lvr"))||!!PV;
     document.body.classList.toggle("lvt",on);
     if(!TH[t]) return; if(on&&cur!==t) build(t);
     if(!on||cur!==t) return;
@@ -6570,7 +6634,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   const days = () => { try { return new Set(drHistory.map(x => new Date(x.playedAt).toDateString())).size; } catch (e) { return 0; } };
   drHub = function () {
     let mins = 0, cnt = 0; try { mins = Math.floor(drListenSeconds / 60); cnt = drHistory.length; } catch (e) {}
-    return '<section class="feature-hub' + (hubOpen ? " open" : "") + '" id="featureHub"><button type="button" class="fh-bar" id="fhBar" aria-expanded="' + hubOpen + '" aria-controls="fhBody"><span class="vxh-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.8 2.9 2.8 14.1 0 17M12 3.5c-2.8 2.9-2.8 14.1 0 17"/></svg></span><span class="fh-bt"><b>Canlı keşif</b><small>Dünya turu · Trend · Alarm</small></span><span class="vxh-live"><i></i>CANLI</span><span class="fh-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>' +
+    return '<section class="feature-hub' + (hubOpen ? " open" : "") + '" id="featureHub"><button type="button" class="fh-bar" id="fhBar" aria-expanded="' + hubOpen + '" aria-controls="fhBody"><span class="vxh-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.8 2.9 2.8 14.1 0 17M12 3.5c-2.8 2.9-2.8 14.1 0 17"/></svg></span><span class="fh-bt"><b>Canlı keşif</b><small>Dünya turu · Trend · Podcast</small></span><span class="vxh-live"><i></i>CANLI</span><span class="fh-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>' +
       '<div class="fh-body" id="fhBody">' +
       '<div class="vxh-stats"><div class="vxh-stat"><b id="fhMinutes">' + mins + '</b><span>Dinleme dakikası</span></div><div class="vxh-stat"><b id="fhCount">' + cnt + '</b><span>Farklı radyo</span></div><div class="vxh-stat"><b id="fhDays">' + days() + '</b><span>Dinleme günü</span></div></div>' +
       '<div class="vxh-sec"><b>Keşfet</b><small>Bir karta dokun</small></div><div class="vxh-grid">' +
@@ -6580,12 +6644,6 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
       '<button type="button" class="vxh-card" data-pod="1">' + art("disc") + '<b>Podcast</b><small>Ara, abone ol, kaldığın yerden dinle</small></button>' +
       '</div><div class="fh-result" id="fhWorldResult"></div>' +
       '<div class="vxh-sec"><b>Son dinlediklerin</b><small>Dokun, tekrar çal</small></div><div class="fh-recent" id="fhRecent"></div>' +
-      '<div class="vxh-sec"><b>Radyo alarmı</b><small>Sevdiğin radyoyla uyan</small></div>' +
-      '<div class="vxh-alarm"><div class="vxh-al-st">' + art("sun") + '<span id="vxhAlSt"></span></div>' +
-      '<input type="time" id="fhAlarmClock" class="vxh-time" value="' + (load("dr-alclock", "07:30")) + '" aria-label="Alarm saati">' +
-      '<div class="vxh-quick">' + ["06:30", "07:00", "07:30", "08:00", "09:00"].map(t => '<button type="button" data-alq="' + t + '">' + t + "</button>").join("") + '</div>' +
-      '<div class="vxh-al-row"><button type="button" id="fhAlarmSet">Alarm kur</button><button type="button" id="fhAlarmCancel">İptal</button></div>' +
-      '<input type="datetime-local" id="fhAlarmTime" hidden><div class="fh-empty" id="fhAlarmStatus"></div></div>' +
       "</div></section>";
   };
   const pad = n => String(n).padStart(2, "0");
@@ -6624,7 +6682,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   swap(); setTimeout(swap, 800); setTimeout(swap, 2500);
   try { new MutationObserver(() => { const h = document.getElementById("featureHub"); if (h && !h.dataset.vxs) { h.dataset.vxs = "1"; alSync(); } }).observe(document.getElementById("content") || document.body, { childList: true }); } catch (e) {}
   try {
-    const T = { "Dünya turu · Trend · Alarm": ["World tour · Trends · Alarm", "سفر جهانی · پرطرفدار · زنگ"], "CANLI": ["LIVE", "زنده"], "Dinleme dakikası": ["Minutes listened", "دقیقه شنیدن"], "Farklı radyo": ["Different stations", "رادیوی مختلف"], "Dinleme günü": ["Listening days", "روز شنیدن"], "Keşfet": ["Discover", "کشف"], "Bir karta dokun": ["Tap a card", "روی یک کارت بزن"], "Rastgele ülke": ["Random country", "کشور تصادفی"], "Bir ülkenin en sevilen 5 radyosu": ["A country's 5 most loved stations", "۵ رادیوی محبوب یک کشور"], "Dünyada trend": ["Trending worldwide", "پرطرفدار جهانی"], "Şu an en çok dinlenenler": ["Most listened right now", "پرشنونده‌ترین‌های الان"], "Müzik sihirbazı": ["Music wizard", "دستیار موسیقی"], "Ne dinlemek istediğini söyle": ["Say what you want to hear", "بگو چه می‌خواهی بشنوی"], "Podcast": ["Podcast", "پادکست"], "Ara, abone ol, kaldığın yerden dinle": ["Search, subscribe, resume", "جستجو، اشتراک، ادامه"], "Son dinlediklerin": ["Recently played", "اخیراً شنیده‌شده"], "Dokun, tekrar çal": ["Tap to play again", "بزن تا دوباره پخش شود"], "Radyo alarmı": ["Radio alarm", "زنگ رادیو"], "Sevdiğin radyoyla uyan": ["Wake up to your favorite station", "با رادیوی محبوبت بیدار شو"], "Alarm kur": ["Set alarm", "تنظیم زنگ"], "İptal": ["Cancel", "لغو"], "Önce bir radyo çal, alarm onunla kurulur.": ["Play a station first; the alarm uses it.", "اول یک رادیو پخش کن؛ زنگ با آن تنظیم می‌شود."] };
+    const T = { "Dünya turu · Trend · Podcast": ["World tour · Trends · Podcasts", "سفر جهانی · پرطرفدار · پادکست"], "CANLI": ["LIVE", "زنده"], "Dinleme dakikası": ["Minutes listened", "دقیقه شنیدن"], "Farklı radyo": ["Different stations", "رادیوی مختلف"], "Dinleme günü": ["Listening days", "روز شنیدن"], "Keşfet": ["Discover", "کشف"], "Bir karta dokun": ["Tap a card", "روی یک کارت بزن"], "Rastgele ülke": ["Random country", "کشور تصادفی"], "Bir ülkenin en sevilen 5 radyosu": ["A country's 5 most loved stations", "۵ رادیوی محبوب یک کشور"], "Dünyada trend": ["Trending worldwide", "پرطرفدار جهانی"], "Şu an en çok dinlenenler": ["Most listened right now", "پرشنونده‌ترین‌های الان"], "Müzik sihirbazı": ["Music wizard", "دستیار موسیقی"], "Ne dinlemek istediğini söyle": ["Say what you want to hear", "بگو چه می‌خواهی بشنوی"], "Podcast": ["Podcast", "پادکست"], "Ara, abone ol, kaldığın yerden dinle": ["Search, subscribe, resume", "جستجو، اشتراک، ادامه"], "Son dinlediklerin": ["Recently played", "اخیراً شنیده‌شده"], "Dokun, tekrar çal": ["Tap to play again", "بزن تا دوباره پخش شود"], "Radyo alarmı": ["Radio alarm", "زنگ رادیو"], "Sevdiğin radyoyla uyan": ["Wake up to your favorite station", "با رادیوی محبوبت بیدار شو"], "Alarm kur": ["Set alarm", "تنظیم زنگ"], "İptal": ["Cancel", "لغو"], "Önce bir radyo çal, alarm onunla kurulur.": ["Play a station first; the alarm uses it.", "اول یک رادیو پخش کن؛ زنگ با آن تنظیم می‌شود."] };
     Object.keys(T).forEach(k => { if (!I18N[k]) I18N[k] = T[k]; });
   } catch (e) {}
 })();
@@ -6674,14 +6732,14 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   function days() { try { return new Set(drHistory.map(x => new Date(x.playedAt).toDateString())).size; } catch (e) { return 0; } }
   function html() {
     let mins = 0, cnt = 0; try { mins = Math.floor(drListenSeconds / 60); cnt = drHistory.length; } catch (e) {}
-    return '<div class="vxs-h"><span class="vxs-ic">' + GLOBE + '</span><span class="vxs-t"><b>' + L3("Canlı keşif", "Live discovery", "کشف زنده") + "</b><small>" + L3("Dinleme özetin ve radyo alarmın", "Your listening summary and radio alarm", "خلاصه شنیدن و زنگ رادیو") + '</small></span><span class="vxs-live">' + L3("CANLI", "LIVE", "زنده") + "</span></div>" +
+    return '<button type="button" class="vxs-h" data-vxsh="1" aria-expanded="false"><span class="vxs-ic">' + GLOBE + '</span><span class="vxs-t"><b>' + L3("Canlı keşif", "Live discovery", "کشف زنده") + "</b><small>" + L3("Dinleme özetin ve keşif kısayolları", "Your listening summary and shortcuts", "خلاصه شنیدن و میانبرها") + '</small></span><span class="vxs-live">' + L3("CANLI", "LIVE", "زنده") + "</span><i class=\"vxs-chev\">▾</i></button><div class=\"vxs-bd\">" +
       '<div class="vxs-stats"><div class="vxs-st"><b id="stMin">' + mins + "</b><span>" + L3("Dinleme dakikası", "Minutes listened", "دقیقه شنیدن") + '</span></div><div class="vxs-st"><b id="stCnt">' + cnt + "</b><span>" + L3("Farklı radyo", "Different stations", "رادیوی مختلف") + '</span></div><div class="vxs-st"><b id="stDay">' + days() + "</b><span>" + L3("Dinleme günü", "Days listened", "روز شنیدن") + "</span></div></div>" +
-      '<div class="vxs-al"><h4>' + L3("Radyo alarmı", "Radio alarm", "زنگ رادیو") + '</h4><input type="time" id="stAlClock" class="vxs-time" value="' + load("dr-alclock", "07:30") + '" aria-label="' + L3("Alarm saati", "Alarm time", "ساعت زنگ") + '"><div class="vxs-q">' + ["06:30", "07:00", "07:30", "08:00", "09:00"].map(t => '<button type="button" data-sq="' + t + '">' + t + "</button>").join("") + '</div><div class="vxs-row"><button type="button" id="stAlSet">' + L3("Alarm kur", "Set alarm", "تنظیم زنگ") + '</button><button type="button" id="stAlCancel">' + L3("İptal", "Cancel", "لغو") + '</button></div><div class="vxs-note" id="stAlNote"></div></div>' +
-      '<div class="vxs-go"><button type="button" data-hubmw="1">' + L3("Müzik sihirbazı", "Music wizard", "جادوگر موسیقی") + '</button><button type="button" data-pod="1">Podcast</button></div>';
+      '<div class="vxs-go"><button type="button" data-hubmw="1">' + L3("Müzik sihirbazı", "Music wizard", "جادوگر موسیقی") + '</button><button type="button" data-pod="1">Podcast</button></div></div>';
   }
   function sync() {
-    const g = id => document.getElementById(id); if (!g("stAlNote")) return;
+    const g = id => document.getElementById(id); if (!g("stMin")) return;
     try { g("stMin").textContent = Math.floor(drListenSeconds / 60); g("stCnt").textContent = drHistory.length; g("stDay").textContent = days(); } catch (e) {}
+    if (!g("stAlNote")) return;
     const nt = g("stAlNote"), a = load("dr-alarm", null);
     if (a && a.when > Date.now()) {
       const d = new Date(a.when), now = new Date(), tm = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
@@ -6726,7 +6784,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   try { const rs = renderSettings; renderSettings = function () { rs.apply(this, arguments); addHub(); }; } catch (e) {}
   addHub(); setTimeout(addHub, 1800);
   onA("playing", sync);
-  setInterval(() => { if (document.getElementById("stAlNote")) sync(); }, 15000);
+  setInterval(() => { if (document.getElementById("stMin")) sync(); }, 15000);
   try {
     const T = { "Radyo alarmı": ["Radio alarm", "زنگ رادیو"], "Çevrim dışı": ["Offline", "آفلاین"] };
     Object.keys(T).forEach(k => { if (!I18N[k]) I18N[k] = T[k]; });
@@ -6992,6 +7050,439 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && t.dataset && t.dataset.lu) { const u = t.dataset.lu; MEM.delete(u); dDel(u); BAD[u] = Date.now(); badSave(); } }, true);
   scan();
   window.vxLogoStats = () => ({ mem: MEM.size, bad: Object.keys(BAD).length, queue: Q.length, run });
+})();
+
+
+// ==== Araç modu · Radyo alarmı · Küre ipuçları · Tablet · İlk açılış ayarları ====
+(function () {
+  const L3 = (a, e, f) => (typeof LANG !== "undefined" && LANG === "en") ? e : (typeof LANG !== "undefined" && LANG === "fa") ? f : a;
+  const pad = n => String(n).padStart(2, "0");
+  const GR = "linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#7a2cff))";
+  const SVG = (p, s) => '<svg viewBox="0 0 24 24" width="' + (s || 22) + '" height="' + (s || 22) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>";
+  const IC = {
+    clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M5 4 2.5 6.5M19 4l2.5 2.5"/>',
+    car: '<path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="16" r="1.4"/><circle cx="16.5" cy="16" r="1.4"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/>',
+    screen: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8"/>',
+    img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+    vol: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="m8 21 4-4 4 4"/>',
+    hand: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v4.5a5.5 5.5 0 0 1-5.5 5.5h-.8a5 5 0 0 1-4-2l-3-4a1.5 1.5 0 0 1 2.4-1.8L8 15"/>'
+  };
+  const st = document.createElement("style"); st.id = "vxXCss";
+  st.textContent = [
+    /* ---- Araç modu ---- */
+    "#vxCar{position:fixed;inset:0;z-index:3000;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 0 0,color-mix(in srgb,var(--accent) 18%,#06080d),#05070b 60%);color:#f4f6fa;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:filter .4s}",
+    "#vxCar.night{filter:brightness(.6) saturate(.8)}",
+    "#vxCar .cr-top{display:flex;align-items:center;gap:12px;min-height:56px}",
+    "#vxCar .cr-x{height:52px;padding:0 20px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:17px;font-weight:800}",
+    "#vxCar .cr-clock{flex:1;text-align:center;font-size:clamp(30px,7vmin,54px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em}",
+    "#vxCar .cr-ib{width:56px;height:52px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;display:grid;place-items:center}#vxCar .cr-ib.on{background:var(--accent);color:var(--on,#fff);border-color:transparent}",
+    "#vxCar .cr-body{flex:1;display:grid;grid-template-rows:auto auto 1fr;gap:16px;min-height:0;margin-top:10px}",
+    "@media (orientation:landscape){#vxCar .cr-body{grid-template-columns:1.1fr 1fr;grid-template-rows:1fr;gap:22px}#vxCar .cr-left{display:flex;flex-direction:column;justify-content:center;gap:18px}}",
+    "#vxCar .cr-now{display:flex;align-items:center;gap:16px;padding:16px;border-radius:24px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}",
+    "#vxCar .cr-logo{position:relative;width:clamp(76px,18vmin,120px);height:clamp(76px,18vmin,120px);flex:none;border-radius:20px;overflow:hidden;display:grid;place-items:center;font-size:30px;font-weight:800;color:#14172a}#vxCar .cr-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:10%}",
+    "#vxCar .cr-txt{min-width:0;flex:1}#vxCar .cr-name{display:block;font-size:clamp(22px,5.4vmin,36px);font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    "#vxCar .cr-song{display:block;margin-top:6px;font-size:clamp(15px,3.4vmin,20px);color:#b9c1cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    "#vxCar .cr-live{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--accent)}#vxCar .cr-live i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}",
+    "#vxCar .cr-ctl{display:flex;align-items:center;justify-content:center;gap:clamp(14px,5vmin,34px)}",
+    "#vxCar .cr-ctl button{width:clamp(74px,19vmin,104px);height:clamp(74px,19vmin,104px);border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center}#vxCar .cr-ctl button:active{transform:scale(.93)}",
+    "#vxCar .cr-ctl .cr-pp{width:clamp(104px,27vmin,148px);height:clamp(104px,27vmin,148px);border:0;background:" + GR + ";box-shadow:0 0 40px color-mix(in srgb,var(--accent) 55%,transparent)}#vxCar .cr-ctl svg{width:44%;height:44%}",
+    "#vxCar .cr-vol{display:flex;align-items:center;gap:12px}#vxCar .cr-vol button{width:64px;height:56px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;font-size:28px;font-weight:700}",
+    "#vxCar .cr-vb{flex:1;height:14px;border-radius:7px;background:rgba(255,255,255,.12);overflow:hidden}#vxCar .cr-vb s{display:block;height:100%;background:var(--accent);border-radius:7px}",
+    "#vxCar .cr-favs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-content:start;min-height:0;overflow:auto}",
+    "#vxCar .cr-f{position:relative;min-height:clamp(78px,15vmin,112px);border-radius:20px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:clamp(14px,3.2vmin,18px);font-weight:800;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;overflow:hidden}",
+    "#vxCar .cr-f span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.15}#vxCar .cr-f.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,transparent);box-shadow:0 0 20px color-mix(in srgb,var(--accent) 35%,transparent)}",
+    "#vxCar .cr-f:active{transform:scale(.96)}#vxCar .cr-hint{grid-column:1/-1;text-align:center;font-size:13px;color:#8d96a6;padding:6px}",
+    "#vxCar .cr-swipe{font-size:12.5px;color:#7f8898;text-align:center;margin-top:-4px}",
+    /* ---- Alarm ekranı ---- */
+    "#vxAl{position:fixed;inset:0;z-index:2600;display:flex;justify-content:center;background:#080b12;opacity:0;transition:opacity .22s}#vxAl.on{opacity:1}",
+    "#vxAl .al-c{width:min(620px,100%);height:100dvh;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) 18px calc(14px + env(safe-area-inset-bottom));color:#f3f1ee;background:radial-gradient(circle at 95% 5%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 45%),linear-gradient(170deg,#141926,#080b12)}",
+    "#vxAl .al-h{display:flex;align-items:center;gap:12px}#vxAl .al-h b{font-size:24px;flex:1}#vxAl .al-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:" + GR + ";color:#fff}",
+    "#vxAl .al-x,#vxAl .al-bk{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;font-size:20px;display:grid;place-items:center}",
+    "#vxAl .al-bd{flex:1;overflow-y:auto;margin:14px -18px 0;padding:0 18px 20px;scrollbar-width:none}",
+    "#vxAl .al-hero{padding:18px;border-radius:22px;background:rgba(255,255,255,.05);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);margin-bottom:14px}#vxAl .al-hero small{color:#9aa3b2;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}#vxAl .al-hero b{display:block;font-size:28px;margin-top:4px}#vxAl .al-hero span{color:#b9c1cf;font-size:14px}",
+    "#vxAl .al-row{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);margin-bottom:10px;cursor:pointer}",
+    "#vxAl .al-row.off{opacity:.55}#vxAl .al-tm{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}#vxAl .al-in{flex:1;min-width:0}#vxAl .al-in b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vxAl .al-in small{display:block;color:#9aa3b2;font-size:12.5px;margin-top:2px}",
+    "#vxAl .al-sw{width:54px;height:32px;border-radius:16px;border:0;background:rgba(255,255,255,.18);position:relative;flex:none}#vxAl .al-sw::after{content:\"\";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}#vxAl .al-sw.on{background:var(--accent)}#vxAl .al-sw.on::after{transform:translateX(22px)}",
+    "#vxAl .al-add{width:100%;height:56px;border-radius:18px;border:1px dashed color-mix(in srgb,var(--accent) 60%,transparent);background:color-mix(in srgb,var(--accent) 10%,transparent);color:#fff;font:inherit;font-size:16px;font-weight:800;margin-top:4px}",
+    "#vxAl .al-note{font-size:12.5px;color:#8d96a6;line-height:1.5;margin-top:14px}",
+    "#vxAl .al-g{margin-top:18px}#vxAl .al-g>b{display:block;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:#9aa3b2;margin-bottom:9px;font-weight:700}",
+    "#vxAl .al-time{display:block;width:100%;box-sizing:border-box;height:84px;border-radius:22px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:52px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;color-scheme:dark}",
+    "#vxAl .al-step{display:flex;gap:8px;margin-top:9px}#vxAl .al-step button{flex:1;height:42px;border-radius:13px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#e9ecf1;font:inherit;font-weight:700;font-size:13.5px}",
+    "#vxAl .al-ch{display:flex;flex-wrap:wrap;gap:8px}#vxAl .al-ch button{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#e9ecf1;border-radius:999px;padding:10px 15px;font:inherit;font-size:14px;font-weight:600}#vxAl .al-ch button.on{background:" + GR + ";border-color:transparent;color:#fff;font-weight:800}",
+    "#vxAl .al-days{display:flex;justify-content:space-between;gap:6px;margin-top:10px}#vxAl .al-days button{flex:1;aspect-ratio:1;max-width:48px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#e9ecf1;font:inherit;font-size:13px;font-weight:800}#vxAl .al-days button.on{background:var(--accent);color:var(--on,#fff);border-color:transparent}",
+    "#vxAl .al-sum{margin-top:16px;padding:13px 15px;border-radius:16px;background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);font-size:14.5px;font-weight:700}",
+    "#vxAl .al-st{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#vxAl .al-st button{display:flex;align-items:center;gap:10px;padding:9px;border-radius:15px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#e9ecf1;font:inherit;font-size:13.5px;font-weight:700;text-align:left;min-width:0}#vxAl .al-st button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vxAl .al-st button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent)}",
+    "#vxAl .al-st i{position:relative;width:36px;height:36px;border-radius:10px;flex:none;overflow:hidden;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;color:#14172a}#vxAl .al-st i img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:3px}",
+    "#vxAl input[type=range]{width:100%;accent-color:var(--accent)}#vxAl .al-ln{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px}",
+    "#vxAl .al-lbl{width:100%;box-sizing:border-box;height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:15px;padding:0 14px}",
+    "#vxAl .al-ft{display:flex;gap:10px;padding-top:12px}#vxAl .al-ft button{height:56px;border-radius:18px;font:inherit;font-size:16px;font-weight:800}#vxAl .al-save{flex:1;border:0;background:" + GR + ";color:#fff;box-shadow:0 8px 26px color-mix(in srgb,var(--accent) 45%,transparent)}#vxAl .al-del{padding:0 18px;border:1px solid rgba(255,90,90,.5);background:transparent;color:#ff8a8a}",
+    "#vxAl input[type=date]{height:42px;border-radius:13px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font:inherit;padding:0 10px;color-scheme:dark}",
+    /* çalma anı */
+    "#vxAlR{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--accent) 45%,#0a0d14),#05070b 70%)}",
+    "#vxAlR .ar-t{font-size:clamp(70px,24vmin,140px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;text-shadow:0 0 40px color-mix(in srgb,var(--accent) 60%,transparent)}",
+    "#vxAlR .ar-l{font-size:20px;font-weight:700}#vxAlR .ar-s{font-size:16px;color:#c8cfdb}",
+    "#vxAlR .ar-ring{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:" + GR + ";animation:arP 1.6s ease-in-out infinite}@keyframes arP{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}50%{box-shadow:0 0 0 28px transparent}}",
+    "#vxAlR .ar-b{display:flex;gap:12px;width:min(420px,100%);margin-top:18px}#vxAlR .ar-b button{flex:1;height:64px;border-radius:20px;font:inherit;font-size:18px;font-weight:800}",
+    "#vxAlR .ar-snz{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff}#vxAlR .ar-off{border:0;background:#fff;color:#111}#vxAlR .ar-keep{border:0;background:none;color:#c8cfdb;font:inherit;font-size:15px;text-decoration:underline;margin-top:6px}",
+    /* ---- Küre ipuçları ---- */
+    "#vxTip{position:fixed;z-index:1500;width:min(300px,calc(100vw - 96px));padding:13px 14px 12px;border-radius:20px;color:var(--cink,#f2f4f8);background:color-mix(in srgb,var(--card,#141924) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);box-shadow:0 14px 40px rgba(0,0,0,.35),0 0 26px color-mix(in srgb,var(--accent) 22%,transparent);opacity:0;transform:scale(.6);transition:opacity .35s,transform .45s cubic-bezier(.2,1.3,.3,1)}",
+    "#vxTip.on{opacity:1;transform:none}#vxTip[data-side=r]{transform-origin:100% 50%}#vxTip[data-side=l]{transform-origin:0 50%}",
+    "#vxTip::after{content:\"\";position:absolute;top:calc(50% - 8px);width:16px;height:16px;background:inherit;border:inherit;border-width:0 1px 1px 0;transform:rotate(-45deg)}#vxTip[data-side=r]::after{right:-9px}#vxTip[data-side=l]::after{left:-9px;transform:rotate(135deg)}",
+    "#vxTip .tp-h{display:flex;align-items:center;gap:10px}#vxTip .tp-i{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent)}",
+    "#vxTip b{flex:1;font-size:14.5px;line-height:1.25}#vxTip .tp-x{width:28px;height:28px;border-radius:50%;border:0;background:color-mix(in srgb,var(--cink,#fff) 8%,transparent);color:inherit;font-size:13px;flex:none}",
+    "#vxTip p{margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--cmute,#aab2c0)}#vxTip .tp-go{margin-top:9px;border:0;background:none;color:var(--accent);font:inherit;font-size:13.5px;font-weight:800;padding:0}",
+    "#vxTip .tp-bar{position:absolute;left:14px;right:14px;bottom:5px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--accent) 20%,transparent);overflow:hidden}#vxTip .tp-bar s{display:block;height:100%;background:var(--accent);width:100%;transform-origin:0 50%}",
+    "#vxTip.run .tp-bar s{animation:tpB var(--d,9s) linear forwards}@keyframes tpB{to{transform:scaleX(0)}}",
+    "#glFab.tipping{animation:gfTip 1.4s ease-in-out 3}@keyframes gfTip{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 14px var(--accent))}}",
+    /* ---- Yatay ekran: yeni temalar ve önizleme ---- */
+    "#lvT.th-studio .lv-in{align-items:flex-start;padding-left:46vmax;padding-right:4vmax}#lvT.th-studio .lv-name{font-size:clamp(24px,9vmin,64px);text-align:left;max-width:48vmax}#lvT.th-studio .lv-sub{text-align:left}",
+    "#lvT.th-wave .lv-in{justify-content:flex-start;padding-top:9vmin}#lvT.th-wave .lv-name{font-size:clamp(26px,11vmin,80px);font-weight:300;letter-spacing:.02em}#lvT.th-wave .lv-sub{color:#9ee7ff}",
+    "#lvT.th-nixie .lv-in{justify-content:flex-end;padding-bottom:5vmin}#lvT.th-nixie .lv-name{font:700 clamp(18px,6vmin,40px) Georgia,serif;color:#ffd2a6;text-shadow:0 0 14px #ff7a1a88}#lvT.th-nixie .lv-sub{color:#e0a46c}#lvT.th-nixie .lv-ctl button{background:rgba(60,30,10,.6);border:1px solid #6b4a1f}",
+    "#lvT.th-cassette .lv-in{justify-content:flex-end;padding-bottom:4vmin}#lvT.th-cassette .lv-name{display:none}",
+    "#lvT.th-lcd .lv-in{justify-content:flex-end;padding-bottom:5vmin}#lvT.th-lcd .lv-name{display:none}#lvT.th-lcd .lv-sub{font-family:ui-monospace,Menlo,monospace;color:#9fd8ff}#lvT.th-lcd .lv-ctl button{background:#1b1d22;border:1px solid #3a3d44}",
+    "#lvT.th-galaxy .lv-name{font-size:clamp(26px,11vmin,84px);font-weight:200;letter-spacing:.16em;text-transform:uppercase;text-shadow:0 0 24px rgba(160,190,255,.6)}",
+    "#lvT.prev{display:block!important;z-index:6000}",
+    "@media (orientation:portrait){#lvT.prev{inset:auto;top:0;left:100vw;width:100vh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}#lvT.prev .lv-name{max-width:90vh}#lvT.prev .lv-sub{max-width:80vh;font-size:clamp(12px,3.4vw,18px)}#lvT.prev:not(.th-studio):not(.th-wave):not(.th-nixie):not(.th-galaxy) .lv-name{font-size:clamp(20px,9vw,56px)}#lvT.prev.th-dash .lv-clk{font-size:clamp(48px,28vw,150px)}#lvT.prev.th-vinil .lv-in{padding-left:52vh}#lvT.prev.th-dash .lv-in{padding-left:6vh}}",
+    ".lvtry{margin-top:10px;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:14px;border:0;background:var(--accent);color:var(--on,#fff);font:inherit;font-weight:800;font-size:14px;cursor:pointer}",
+    /* ---- Ayarlar: Canlı keşif kartı kapalı başlar ---- */
+    ".vxs-hub .vxs-h{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}.vxs-chev{font-style:normal;color:var(--cmute,var(--mute));transition:transform .25s;margin-left:6px}.vxs-hub.open .vxs-chev{transform:rotate(180deg)}.vxs-hub:not(.open) .vxs-bd{display:none}",
+    /* ---- Tablet ---- */
+    "@media (min-width:820px){#vxMw.pod .mw-c{width:min(1100px,100%)}#vxMw.pod .pd-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#vxMw.pod .pd-row .pd-card{width:150px}#vxMw.pod .pd-now{max-width:760px;margin-left:auto;margin-right:auto}#vxMw.pod .pd-show img{width:170px;height:170px}#vxMw.pod #pdEps,#vxMw.pod .pd-sec:has(>.pd-ep){display:grid;grid-template-columns:1fr 1fr;column-gap:30px}#vxMw.pod .pd-sec>b{grid-column:1/-1}#vxMw.pod .mw-r{max-width:760px;width:100%;margin-left:auto;margin-right:auto}#vxAl .al-c{width:min(760px,100%)}#vxCar .cr-favs{grid-template-columns:repeat(4,1fr)}}"
+  ].join("");
+  document.head.appendChild(st);
+
+  /* ================= ARAÇ MODU ================= */
+  let car = null, carTm = null, wl = null;
+  const PLAY = SVG('<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>', 48), PAUSE = SVG('<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" stroke="none"/>', 48);
+  const PREV = SVG('<path d="M6 5v14M19 5 9 12l10 7z" fill="currentColor"/>', 40), NEXT = SVG('<path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor"/>', 40);
+  function carList() { const out = [], seen = new Set(); [...(favs || []), ...(recent || [])].forEach(s => { if (s && s.stream && !seen.has(s.id) && out.length < 9) { seen.add(s.id); out.push(s); } }); return out; }
+  async function awake(on) { try { const K = isNative() && plug("ScreenKeeper"); if (K) { await K.keepOn({ on }); if (K.immersive) K.immersive({ on: on || !!vxs("fsall", false) }); return; } if (on && navigator.wakeLock && !wl) { wl = await navigator.wakeLock.request("screen"); } else if (!on && wl) { const w = wl; wl = null; w.release(); } } catch (e) {} }
+  function carOpen() {
+    if (car) return; try { carBar(false); } catch (e) {}
+    car = document.createElement("div"); car.id = "vxCar"; car.setAttribute("role", "dialog"); car.setAttribute("aria-label", L3("Araç modu", "Car mode", "حالت خودرو"));
+    if (load("dr-carnight", false)) car.classList.add("night");
+    car.innerHTML = '<div class="cr-top"><button type="button" class="cr-x" data-crx>✕ ' + L3("Çık", "Exit", "خروج") + '</button><div class="cr-clock" id="crClock"></div><button type="button" class="cr-ib' + (car.classList.contains("night") ? " on" : "") + '" data-crnight aria-label="' + L3("Gece ekranı", "Night screen", "صفحه شب") + '">' + SVG(IC.moon, 26) + '</button></div>' +
+      '<div class="cr-body"><div class="cr-left"><div class="cr-now"><div class="cr-logo" id="crLogo"></div><div class="cr-txt"><b class="cr-name" id="crName"></b><span class="cr-song" id="crSong"></span><span class="cr-live"><i></i>' + L3("CANLI", "LIVE", "زنده") + '</span></div></div>' +
+      '<div class="cr-ctl" id="crMain"><button type="button" data-crprev aria-label="' + L3("Önceki radyo", "Previous", "قبلی") + '">' + PREV + '</button><button type="button" class="cr-pp" data-crpp aria-label="' + L3("Çal veya durdur", "Play or pause", "پخش/توقف") + '"></button><button type="button" data-crnext aria-label="' + L3("Sonraki radyo", "Next", "بعدی") + '">' + NEXT + '</button></div>' +
+      '<div class="cr-vol"><button type="button" data-crv="-1" aria-label="' + L3("Sesi kıs", "Volume down", "کم") + '">−</button><div class="cr-vb"><s id="crVol"></s></div><button type="button" data-crv="1" aria-label="' + L3("Sesi aç", "Volume up", "زیاد") + '">+</button></div>' +
+      '<div class="cr-swipe">' + L3("Ortadaki alanı sağa sola kaydırarak radyo değiştirebilirsin", "Swipe the middle area to change station", "برای تغییر رادیو بکشید") + '</div></div>' +
+      '<div class="cr-favs" id="crFavs"></div></div>';
+    document.body.appendChild(car); carFavs(); carSync(); clearInterval(carTm); carTm = setInterval(carSync, 1000); awake(true);
+    let sx = 0, sy = 0; const m = car.querySelector(".cr-left");
+    m.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    m.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) { const b = document.getElementById(dx < 0 ? "next" : "prev"); if (b) b.click(); setTimeout(carSync, 300); } }, { passive: true });
+    car.addEventListener("click", e => {
+      const t = e.target;
+      if (t.closest("[data-crx]")) { drCarMode(false); return; }
+      if (t.closest("[data-crnight]")) { car.classList.toggle("night"); save("dr-carnight", car.classList.contains("night")); t.closest("[data-crnight]").classList.toggle("on", car.classList.contains("night")); return; }
+      if (t.closest("[data-crpp]")) { const p = document.getElementById("pp"); if (p && !p.disabled) p.click(); else { const l = carList(); if (l[0]) play(l[0]); } setTimeout(carSync, 200); return; }
+      if (t.closest("[data-crprev]")) { document.getElementById("prev").click(); setTimeout(carSync, 300); return; }
+      if (t.closest("[data-crnext]")) { document.getElementById("next").click(); setTimeout(carSync, 300); return; }
+      const v = t.closest("[data-crv]"); if (v) { setVol(Math.round((VOLV + 0.1 * (+v.dataset.crv)) * 10) / 10); carSync(); return; }
+      const f = t.closest("[data-crf]"); if (f) { const s = carList().find(x => String(x.id) === f.dataset.crf); if (s) play(s); setTimeout(() => { carFavs(); carSync(); }, 200); }
+    });
+  }
+  function carFavs() {
+    const box = car && car.querySelector("#crFavs"); if (!box) return; const l = carList();
+    box.innerHTML = l.length ? l.map(s => '<button type="button" class="cr-f' + (current && current.id === s.id ? " on" : "") + '" data-crf="' + esc(String(s.id)) + '"><span>' + esc(s.name) + "</span></button>").join("") : '<div class="cr-hint">' + L3("Favorilerine radyo eklersen burada büyük düğmeler olarak görünür.", "Add favourites to see them here as big buttons.", "علاقه‌مندی اضافه کنید.") + "</div>";
+  }
+  let carSig = null;
+  function carSync() {
+    if (!car) return; const d = new Date(); car.querySelector("#crClock").textContent = pad(d.getHours()) + ":" + pad(d.getMinutes());
+    const c = current; const sig = c ? c.id : "";
+    if (sig !== carSig) { carSig = sig; const lg = car.querySelector("#crLogo"); lg.style.background = c ? "hsl(" + hue(c.name) + " 60% 62%)" : "rgba(255,255,255,.08)"; lg.innerHTML = c ? esc(ini(c.name)) + logoImg(c) : SVG(IC.car, 40); car.querySelector("#crName").textContent = c ? c.name : L3("Bir radyo seç", "Pick a station", "یک رادیو انتخاب کن"); carFavs(); }
+    const ns = document.getElementById("nps"); car.querySelector("#crSong").textContent = c ? (ns ? ns.textContent : "") : L3("Aşağıdan bir favorine dokun", "Tap a favourite below", "یکی از علاقه‌مندی‌ها را بزن");
+    const pp = car.querySelector("[data-crpp]"), h = audio.paused ? PLAY : PAUSE; if (pp.dataset.h !== String(audio.paused)) { pp.dataset.h = String(audio.paused); pp.innerHTML = h; }
+    car.querySelector("#crVol").style.width = Math.round((typeof VOLV === "number" ? VOLV : .8) * 100) + "%";
+  }
+  function carClose() { if (!car) return; clearInterval(carTm); car.remove(); car = null; carSig = null; awake(false); try { wakeApply(); } catch (e) {} }
+  try {
+    drCarMode = function (on) {
+      document.body.classList.toggle("car-mode", !!on); save("dr-car-mode", !!on);
+      const b = document.getElementById("carModeBtn"); if (b) { const a = b.querySelector(".ds-action"); if (a) a.textContent = on ? "Kapat ›" : "Aç ›"; }
+      const old = document.getElementById("carExit"); if (old) old.remove(); try { carBar(false); } catch (e) {}
+      if (on) carOpen(); else carClose();
+    };
+    if (document.body.classList.contains("car-mode")) setTimeout(() => drCarMode(true), 300);
+  } catch (e) {}
+
+  /* ================= RADYO ALARMI ================= */
+  const ALK = "dr-alarms"; let ALS = load(ALK, []); const FIRED = {};
+  const DN = () => [L3("Paz", "Sun", "ی"), L3("Pzt", "Mon", "د"), L3("Sal", "Tue", "س"), L3("Çar", "Wed", "چ"), L3("Per", "Thu", "پ"), L3("Cum", "Fri", "ج"), L3("Cmt", "Sat", "ش")];
+  const ORD = [1, 2, 3, 4, 5, 6, 0];
+  const alSave = () => save(ALK, ALS);
+  const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  function nextAt(a, from) {
+    from = from || Date.now(); const [hh, mm] = a.t.split(":").map(Number);
+    if (!a.days || !a.days.length) { if (!a.date) return 0; const [Y, M, D] = a.date.split("-").map(Number); const t = new Date(Y, M - 1, D, hh, mm, 0, 0).getTime(); return t > from ? t : 0; }
+    const d = new Date(from); d.setHours(hh, mm, 0, 0); for (let i = 0; i < 8; i++) { if (a.days.includes(d.getDay()) && d.getTime() > from) return d.getTime(); d.setDate(d.getDate() + 1); } return 0;
+  }
+  function dayTxt(t) {
+    const d = new Date(t), n = new Date(), tm = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1);
+    if (d.toDateString() === n.toDateString()) return L3("Bugün", "Today", "امروز"); if (d.toDateString() === tm.toDateString()) return L3("Yarın", "Tomorrow", "فردا");
+    return d.toLocaleDateString(L3("tr-TR", "en-GB", "fa"), { weekday: "long", day: "numeric", month: "long" });
+  }
+  function leftTxt(t) { const m = Math.max(0, Math.round((t - Date.now()) / 60000)), h = Math.floor(m / 60), r = m % 60; return h ? L3(h + " saat " + r + " dk sonra", "in " + h + " h " + r + " min", h + " ساعت و " + r + " دقیقه دیگر") : L3(r + " dk sonra", "in " + r + " min", r + " دقیقه دیگر"); }
+  function repTxt(a) {
+    const d = (a.days || []).slice().sort();
+    if (!d.length) return a.date ? dayTxt(nextAt(a) || new Date(a.date).getTime()) : L3("Bir kez", "Once", "یک بار");
+    if (d.length === 7) return L3("Her gün", "Every day", "هر روز"); if (d.join() === "1,2,3,4,5") return L3("Hafta içi", "Weekdays", "روزهای کاری"); if (d.join() === "0,6") return L3("Hafta sonu", "Weekends", "آخر هفته");
+    return ORD.filter(x => d.includes(x)).map(x => DN()[x]).join(", ");
+  }
+  const nid = a => 8000 + (a.id % 400), sid = a => 8400 + (a.id % 400);
+  function arm(a) {
+    a.nx = a.on ? nextAt(a) : 0; if (a.on && !a.nx && (!a.days || !a.days.length)) a.on = false;
+    const S = plug("VxSched"), nat = isNative() && S; if (!nat) return;
+    try {
+      if (a.on && a.nx) S.set({ id: nid(a), at: a.nx, title: "⏰ " + (a.label || L3("Radyo alarmı", "Radio alarm", "زنگ رادیو")) + " · " + a.st.name, text: L3("Radyon çalıyor. Açmak için dokun.", "Your radio is playing. Tap to open.", "رادیو پخش می‌شود."), cmd: "alarm:" + a.id, rep: 0 });
+      else S.cancel({ id: nid(a) });
+    } catch (e) {}
+  }
+  function armAll() { ALS.forEach(arm); alSave(); }
+  // eski tek alarmı yeni listeye taşı
+  try {
+    const o = load("dr-alarm", null);
+    if (o && o.when > Date.now() && o.station) { const d = new Date(o.when); ALS.push({ id: Date.now() % 100000, on: true, t: pad(d.getHours()) + ":" + pad(d.getMinutes()), days: [], date: ymd(d), st: o.station, label: "", vol: .7, fade: true, snz: 10 }); }
+    if (o) { save("dr-alarm", null); try { clearTimeout(drAlarmTimer); } catch (e) {} }
+  } catch (e) {}
+  armAll();
+  let ringEl = null, fadeT = null;
+  function ring(id, snoozed) {
+    const a = ALS.find(x => String(x.id) === String(id)); if (!a) return;
+    const key = snoozed ? "s" + (a.sn || 0) : a.nx; if (FIRED[a.id] === key) return; FIRED[a.id] = key;
+    if (!snoozed) { if (a.days && a.days.length) arm(a); else { a.on = false; arm(a); } alSave(); } else { a.sn = 0; alSave(); }
+    try { if (!current || current.id !== a.st.id || audio.paused) play(a.st); } catch (e) {}
+    clearInterval(fadeT); const tgt = Math.max(.1, Math.min(1, a.vol || .7));
+    if (a.fade) { let v = .06; setVol(v); fadeT = setInterval(() => { v = Math.min(tgt, v + tgt / 45); setVol(v); if (v >= tgt) clearInterval(fadeT); }, 1000); } else setVol(tgt);
+    if (ringEl) ringEl.remove();
+    ringEl = document.createElement("div"); ringEl.id = "vxAlR";
+    const d = new Date();
+    ringEl.innerHTML = '<div class="ar-ring">' + SVG(IC.clock, 56) + '</div><div class="ar-t">' + pad(d.getHours()) + ":" + pad(d.getMinutes()) + '</div><div class="ar-l">' + esc(a.label || L3("Günaydın", "Good morning", "صبح بخیر")) + '</div><div class="ar-s">' + esc(a.st.name) + '</div><div class="ar-b"><button type="button" class="ar-snz" data-ars>' + L3("Ertele", "Snooze", "تعویق") + " · " + (a.snz || 10) + " " + L3("dk", "min", "دقیقه") + '</button><button type="button" class="ar-off" data-aroff>' + L3("Durdur", "Stop", "توقف") + '</button></div><button type="button" class="ar-keep" data-arkeep>' + L3("Kapat, radyo çalmaya devam etsin", "Close, keep the radio playing", "بستن و ادامه پخش") + "</button>";
+    document.body.appendChild(ringEl);
+    ringEl.addEventListener("click", e => {
+      if (e.target.closest("[data-ars]")) {
+        clearInterval(fadeT); try { if (!audio.paused) document.getElementById("pp").click(); } catch (x) {}
+        const at = Date.now() + (a.snz || 10) * 60000; a.sn = at; alSave();
+        const S = plug("VxSched"); if (isNative() && S) { try { S.set({ id: sid(a), at, title: "⏰ " + L3("Erteleme bitti", "Snooze over", "پایان تعویق") + " · " + a.st.name, text: L3("Açmak için dokun", "Tap to open", "برای باز کردن بزن"), cmd: "alarm:" + a.id + ":s", rep: 0 }); } catch (x) {} }
+        toast("⏰ " + L3((a.snz || 10) + " dk sonra tekrar çalacak", "Rings again in " + (a.snz || 10) + " min", "دوباره زنگ می‌زند")); ringEl.remove(); ringEl = null; return;
+      }
+      if (e.target.closest("[data-aroff]")) { clearInterval(fadeT); try { if (!audio.paused) document.getElementById("pp").click(); } catch (x) {} ringEl.remove(); ringEl = null; return; }
+      if (e.target.closest("[data-arkeep]")) { ringEl.remove(); ringEl = null; }
+    });
+    alCardUpd(); if (alEl) alList();
+  }
+  // uygulama açıkken kontrol (tarayıcıda tek yol, APK'da yedek)
+  setInterval(() => {
+    const n = Date.now();
+    ALS.forEach(a => {
+      if (a.on && a.nx && n >= a.nx && n - a.nx < 5 * 60000 && FIRED[a.id] !== a.nx) ring(a.id);
+      if (a.sn && n >= a.sn && n - a.sn < 5 * 60000) ring(a.id, true);
+    });
+  }, 10000);
+  try { const vc = window.vxCmd; window.vxCmd = c => { if (typeof c === "string" && c.indexOf("alarm:") === 0) { const p = c.split(":"); setTimeout(() => ring(p[1], p[2] === "s"), 400); return; } return vc && vc(c); }; } catch (e) {}
+
+  let alEl = null, ED = null;
+  function alOpen() {
+    if (alEl) alEl.remove();
+    alEl = document.createElement("div"); alEl.id = "vxAl";
+    alEl.innerHTML = '<div class="al-c" role="dialog" aria-label="' + L3("Radyo alarmı", "Radio alarm", "زنگ رادیو") + '"><div class="al-h"><span class="al-ic" id="alIc">' + SVG(IC.clock, 24) + '</span><b id="alT">' + L3("Radyo alarmı", "Radio alarm", "زنگ رادیو") + '</b><button type="button" class="al-x" data-alx aria-label="' + L3("Kapat", "Close", "بستن") + '">✕</button></div><div class="al-bd" id="alBd"></div><div class="al-ft" id="alFt"></div></div>';
+    document.body.appendChild(alEl); requestAnimationFrame(() => requestAnimationFrame(() => alEl && alEl.classList.add("on")));
+    alEl.addEventListener("click", alClick); alEl.addEventListener("input", alInput); alEl.addEventListener("change", alInput);
+    alList();
+  }
+  window.vxAlarmOpen = alOpen;
+  function alClose() { if (!alEl) return; const e = alEl; alEl = null; ED = null; e.classList.remove("on"); setTimeout(() => e.remove(), 220); alCardUpd(); }
+  function alList() {
+    ED = null; const bd = alEl.querySelector("#alBd"), ft = alEl.querySelector("#alFt");
+    alEl.querySelector("#alT").textContent = L3("Radyo alarmı", "Radio alarm", "زنگ رادیو");
+    const nx = ALS.filter(a => a.on && a.nx).sort((a, b) => a.nx - b.nx)[0];
+    let h = '<div class="al-hero"><small>' + L3("Sonraki alarm", "Next alarm", "زنگ بعدی") + "</small>" + (nx ? "<b>" + dayTxt(nx.nx) + " " + nx.t + "</b><span>" + esc(nx.st.name) + " · " + leftTxt(nx.nx) + "</span>" : "<b>" + L3("Kurulu alarm yok", "No alarm set", "زنگی تنظیم نشده") + "</b><span>" + L3("Sevdiğin radyoyla uyanmak için bir alarm ekle.", "Add an alarm to wake up to your favourite station.", "یک زنگ اضافه کن.") + "</span>") + "</div>";
+    h += ALS.slice().sort((a, b) => a.t < b.t ? -1 : 1).map(a => '<div class="al-row' + (a.on ? "" : " off") + '" data-aled="' + a.id + '"><span class="al-tm">' + a.t + '</span><span class="al-in"><b>' + esc(a.label || a.st.name) + "</b><small>" + esc(repTxt(a)) + (a.label ? " · " + esc(a.st.name) : "") + '</small></span><button type="button" class="al-sw' + (a.on ? " on" : "") + '" data-alsw="' + a.id + '" aria-label="' + L3("Aç/kapat", "On/off", "روشن/خاموش") + '"></button></div>').join("");
+    h += '<button type="button" class="al-add" data-aladd>＋ ' + L3("Yeni alarm", "New alarm", "زنگ جدید") + "</button>";
+    h += '<div class="al-note">' + (isNative() ? L3("Telefon kilitliyken de çalar. Alarm saatinde radyo yavaşça açılır ve ekranda Ertele / Durdur düğmeleri çıkar. Uygulamayı son uygulamalardan kaydırıp kapatsan da çalar; telefon pil tasarrufu ayarlarında Voxora'ya izin vermen önerilir.", "Rings even when the phone is locked. The radio fades in and Snooze / Stop buttons appear.", "در حالت قفل هم زنگ می‌زند.") : L3("Tarayıcıda alarm, sayfa açık kaldığı sürece çalar. Telefon kilitliyken çalması için uygulamayı (APK) kullan.", "In the browser the alarm only rings while the page is open. Use the app to ring when locked.", "در مرورگر فقط با صفحه باز کار می‌کند.")) + "</div>";
+    bd.innerHTML = h; ft.innerHTML = ""; bd.scrollTop = 0;
+    alEl.querySelector(".al-ic").outerHTML; 
+  }
+  function stList() { const out = [], seen = new Set(); const add = s => { if (s && s.stream && !seen.has(s.id) && out.length < 12) { seen.add(s.id); out.push({ id: s.id, name: s.name, stream: s.stream, country: s.country || "", logo: s.logo || "", home: s.home || "", alt: s.alt || "" }); } }; try { if (current && !current.local) add(current); } catch (e) {} (favs || []).forEach(add); (recent || []).forEach(add); return out; }
+  function alEdit(id) {
+    const a0 = ALS.find(x => String(x.id) === String(id));
+    const sl = stList();
+    ED = a0 ? JSON.parse(JSON.stringify(a0)) : { id: (Date.now() % 100000) + Math.floor(Math.random() * 99), on: true, t: load("dr-alclock", "07:30"), days: [1, 2, 3, 4, 5], date: "", st: sl[0] || null, label: "", vol: .7, fade: true, snz: 10, _new: true };
+    if (ED.st && !sl.some(s => s.id === ED.st.id)) sl.unshift(ED.st);
+    ED._sl = sl; alEdRender(); alEl.querySelector("#alBd").scrollTop = 0;
+  }
+  function alEdRender() {
+    const e = ED, bd = alEl.querySelector("#alBd"), ft = alEl.querySelector("#alFt");
+    alEl.querySelector("#alT").textContent = e._new ? L3("Yeni alarm", "New alarm", "زنگ جدید") : L3("Alarmı düzenle", "Edit alarm", "ویرایش زنگ");
+    const once = !e.days.length, d = e.days.slice().sort().join();
+    const mode = once ? "once" : d === "0,1,2,3,4,5,6" ? "all" : d === "1,2,3,4,5" ? "wk" : d === "0,6" ? "we" : "cus";
+    const today = new Date(), tom = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+    let h = '<div class="al-g"><b>' + L3("Saat", "Time", "ساعت") + '</b><input type="time" class="al-time" id="alTime" value="' + e.t + '"><div class="al-step">' + [["-60", "−1 sa"], ["-10", "−10 dk"], ["10", "+10 dk"], ["60", "+1 sa"]].map(x => '<button type="button" data-alst="' + x[0] + '">' + L3(x[1], x[1].replace("sa", "h").replace("dk", "min"), x[1]) + "</button>").join("") + '</div><div class="al-ch" style="margin-top:9px">' + ["05:30", "06:00", "06:30", "07:00", "07:30", "08:00", "09:00"].map(t => '<button type="button" data-alq="' + t + '" class="' + (t === e.t ? "on" : "") + '">' + t + "</button>").join("") + "</div></div>";
+    h += '<div class="al-g"><b>' + L3("Tekrar", "Repeat", "تکرار") + '</b><div class="al-ch">' + [["once", L3("Bir kez", "Once", "یک بار")], ["all", L3("Her gün", "Every day", "هر روز")], ["wk", L3("Hafta içi", "Weekdays", "روزهای کاری")], ["we", L3("Hafta sonu", "Weekends", "آخر هفته")]].map(x => '<button type="button" data-alrep="' + x[0] + '" class="' + (mode === x[0] ? "on" : "") + '">' + x[1] + "</button>").join("") + '</div><div class="al-days">' + ORD.map(i => '<button type="button" data-alday="' + i + '" class="' + (e.days.includes(i) ? "on" : "") + '">' + DN()[i] + "</button>").join("") + "</div>";
+    if (once) h += '<div class="al-ch" style="margin-top:10px"><button type="button" data-aldt="' + ymd(today) + '" class="' + (e.date === ymd(today) ? "on" : "") + '">' + L3("Bugün", "Today", "امروز") + '</button><button type="button" data-aldt="' + ymd(tom) + '" class="' + (e.date === ymd(tom) ? "on" : "") + '">' + L3("Yarın", "Tomorrow", "فردا") + '</button><input type="date" id="alDate" min="' + ymd(today) + '" value="' + (e.date || "") + '" aria-label="' + L3("Tarih seç", "Pick a date", "انتخاب تاریخ") + '"></div>';
+    h += "</div>";
+    h += '<div class="al-sum" id="alSum"></div>';
+    h += '<div class="al-g"><b>' + L3("Hangi radyo çalsın?", "Which station?", "کدام رادیو؟") + '</b>' + (e._sl.length ? '<div class="al-st">' + e._sl.map(s => '<button type="button" data-alstn="' + esc(String(s.id)) + '" class="' + (e.st && e.st.id === s.id ? "on" : "") + '"><i style="background:hsl(' + hue(s.name) + ' 60% 62%)">' + esc(ini(s.name)) + logoImg(s) + "</i><span>" + esc(s.name) + "</span></button>").join("") + "</div>" : '<div class="al-note" style="margin-top:0">' + L3("Önce bir radyo çal ya da favorilerine ekle; burada seçebilirsin.", "Play a station or add favourites first.", "اول یک رادیو پخش کن.") + "</div>") + "</div>";
+    h += '<div class="al-g"><b>' + L3("Ses", "Volume", "صدا") + '</b><input type="range" id="alVol" min="10" max="100" step="5" value="' + Math.round(e.vol * 100) + '"><div class="al-ln"><span>' + L3("Ses seviyesi", "Level", "سطح") + ' <b id="alVolT">' + Math.round(e.vol * 100) + '%</b></span></div><div class="al-ln"><span>' + L3("Yavaşça açılsın (45 sn)", "Fade in (45 s)", "افزایش تدریجی") + '</span><button type="button" class="al-sw' + (e.fade ? " on" : "") + '" data-alfade></button></div></div>';
+    h += '<div class="al-g"><b>' + L3("Erteleme süresi", "Snooze length", "مدت تعویق") + '</b><div class="al-ch">' + [5, 10, 15, 20].map(n => '<button type="button" data-alsnz="' + n + '" class="' + (e.snz === n ? "on" : "") + '">' + n + " " + L3("dk", "min", "دقیقه") + "</button>").join("") + "</div></div>";
+    h += '<div class="al-g"><b>' + L3("Etiket (isteğe bağlı)", "Label (optional)", "برچسب") + '</b><input type="text" class="al-lbl" id="alLbl" maxlength="30" placeholder="' + L3("Örn. İş, Spor, Okul", "e.g. Work, Gym", "مثلاً کار") + '" value="' + esc(e.label || "") + '"></div>';
+    const sc = bd.scrollTop; bd.innerHTML = h; bd.scrollTop = sc;
+    ft.innerHTML = (e._new ? "" : '<button type="button" class="al-del" data-aldel>' + L3("Sil", "Delete", "حذف") + "</button>") + '<button type="button" class="al-save" data-alsave>' + L3("Kaydet", "Save", "ذخیره") + "</button>";
+    alSum();
+  }
+  function alSum() {
+    const s = alEl && alEl.querySelector("#alSum"); if (!s || !ED) return; const e = ED;
+    if (!e.days.length && !e.date) { const [hh, mm] = e.t.split(":").map(Number), d = new Date(); d.setHours(hh, mm, 0, 0); if (d.getTime() <= Date.now() + 30000) d.setDate(d.getDate() + 1); e.date = ymd(d); }
+    const n = nextAt(e); s.textContent = n ? "⏰ " + dayTxt(n) + " " + e.t + L3(" çalacak · ", " · ", " · ") + leftTxt(n) : L3("Bu saat geçmiş. Başka bir tarih ya da saat seç.", "That time has passed. Pick another.", "این زمان گذشته است.");
+  }
+  function addMin(t, m) { let [hh, mm] = t.split(":").map(Number); let x = (hh * 60 + mm + m) % 1440; if (x < 0) x += 1440; return pad(Math.floor(x / 60)) + ":" + pad(x % 60); }
+  function alClick(ev) {
+    const t = ev.target;
+    if (t.closest("[data-alx]")) { if (ED) alList(); else alClose(); return; }
+    if (!ED) {
+      const sw = t.closest("[data-alsw]"); if (sw) { const a = ALS.find(x => String(x.id) === sw.dataset.alsw); if (a) { a.on = !a.on; if (a.on && (!a.days || !a.days.length)) { a.date = ""; const [hh, mm] = a.t.split(":").map(Number), d = new Date(); d.setHours(hh, mm, 0, 0); if (d.getTime() <= Date.now() + 30000) d.setDate(d.getDate() + 1); a.date = ymd(d); } arm(a); alSave(); alList(); alCardUpd(); if (a.on && a.nx) toast("⏰ " + dayTxt(a.nx) + " " + a.t); } return; }
+      if (t.closest("[data-aladd]")) { alEdit(null); return; }
+      const r = t.closest("[data-aled]"); if (r) { alEdit(r.dataset.aled); return; }
+      return;
+    }
+    const e = ED;
+    const st = t.closest("[data-alst]"); if (st) { e.t = addMin(e.t, +st.dataset.alst); if (!e.days.length) e.date = ""; alEdRender(); return; }
+    const q = t.closest("[data-alq]"); if (q) { e.t = q.dataset.alq; if (!e.days.length) e.date = ""; alEdRender(); return; }
+    const rp = t.closest("[data-alrep]"); if (rp) { const m = rp.dataset.alrep; e.days = m === "once" ? [] : m === "all" ? [0, 1, 2, 3, 4, 5, 6] : m === "wk" ? [1, 2, 3, 4, 5] : [0, 6]; e.date = ""; alEdRender(); return; }
+    const dy = t.closest("[data-alday]"); if (dy) { const i = +dy.dataset.alday, k = e.days.indexOf(i); if (k >= 0) e.days.splice(k, 1); else e.days.push(i); e.date = ""; alEdRender(); return; }
+    const dt = t.closest("[data-aldt]"); if (dt) { e.date = dt.dataset.aldt; alEdRender(); return; }
+    const sn = t.closest("[data-alstn]"); if (sn) { e.st = e._sl.find(s => String(s.id) === sn.dataset.alstn) || e.st; alEdRender(); return; }
+    if (t.closest("[data-alfade]")) { e.fade = !e.fade; alEdRender(); return; }
+    const sz = t.closest("[data-alsnz]"); if (sz) { e.snz = +sz.dataset.alsnz; alEdRender(); return; }
+    if (t.closest("[data-aldel]")) { const i = ALS.findIndex(x => x.id === e.id); if (i >= 0) { const a = ALS[i]; a.on = false; arm(a); ALS.splice(i, 1); alSave(); } toast(L3("Alarm silindi", "Alarm deleted", "زنگ حذف شد")); alList(); alCardUpd(); return; }
+    if (t.closest("[data-alsave]")) {
+      if (!e.st) { toast(L3("Önce bir radyo seç", "Pick a station first", "اول رادیو انتخاب کن")); return; }
+      alSum(); if (!nextAt(e)) { toast(L3("Bu saat geçmiş, başka bir zaman seç", "That time has passed", "این زمان گذشته است")); return; }
+      const a = { id: e.id, on: true, t: e.t, days: e.days.slice(), date: e.days.length ? "" : e.date, st: e.st, label: (e.label || "").trim(), vol: e.vol, fade: e.fade, snz: e.snz };
+      const i = ALS.findIndex(x => x.id === a.id); if (i >= 0) ALS[i] = a; else ALS.push(a);
+      save("dr-alclock", a.t); arm(a); alSave(); toast("⏰ " + dayTxt(a.nx) + " " + a.t + " · " + a.st.name, 3500); alList(); alCardUpd();
+      try { if (isNative() && "Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (x) {}
+    }
+  }
+  function alInput(ev) {
+    if (!ED) return; const t = ev.target;
+    if (t.id === "alTime" && t.value) { ED.t = t.value; if (!ED.days.length) ED.date = ""; if (ev.type === "change") alEdRender(); else alSum(); }
+    else if (t.id === "alDate" && t.value) { ED.date = t.value; if (ev.type === "change") alEdRender(); }
+    else if (t.id === "alVol") { ED.vol = (+t.value) / 100; const v = alEl.querySelector("#alVolT"); if (v) v.textContent = t.value + "%"; }
+    else if (t.id === "alLbl") ED.label = t.value;
+  }
+  // Ayarlar kartı
+  function alCardUpd() {
+    const b = document.querySelector('#ayarBody .qc[data-alarm]'); if (!b) return;
+    const nx = ALS.filter(a => a.on && a.nx).sort((a, c) => a.nx - c.nx)[0];
+    const s = b.querySelector("small"); if (s) s.textContent = nx ? L3("Sonraki: ", "Next: ", "بعدی: ") + dayTxt(nx.nx) + " " + nx.t : L3("Sevdiğin radyoyla uyan · günleri seç", "Wake up to your radio · pick days", "با رادیو بیدار شو");
+  }
+  function addAlCard() {
+    const body = document.getElementById("ayarBody"); if (!body || body.querySelector(".qc[data-alarm]")) { alCardUpd(); return; }
+    const anchor = body.querySelector(".vxs-hub") || body.querySelector(".qc[data-pod]") || body.querySelector(".qc"); if (!anchor) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "qc"; b.dataset.alarm = "1";
+    b.innerHTML = '<span class="neo-w"><span class="neo"></span></span><span class="xa-t"><b>' + L3("Radyo alarmı", "Radio alarm", "زنگ رادیو") + "</b><small></small></span><span class=\"qp\">" + L3("Aç ›", "Open ›", "باز کردن ›") + "</span>";
+    try { const A = window.__vxAR; const k = A && (A.sun || A.disc); if (k) b.style.setProperty("--art", "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64"><g stroke="#000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none">' + k + "</g></svg>") + "\")"); } catch (e) {}
+    anchor.parentNode.insertBefore(b, anchor.nextSibling); alCardUpd();
+  }
+  document.addEventListener("click", e => {
+    if (e.target.closest(".qc[data-alarm],[data-openalarm]")) { alOpen(); return; }
+    const h = e.target.closest("[data-vxsh]"); if (h) { const c = h.closest(".vxs-hub"); if (c) { const o = c.classList.toggle("open"); h.setAttribute("aria-expanded", o); } }
+  });
+
+  /* ================= AYARLAR: kapalı başlasın, Dene düğmesi ================= */
+  try { accOpen = ""; } catch (e) {}
+  try { const tb0 = tab; tab = function (t) { try { const a = document.getElementById("ayar"); if (t === "ayar" && a && a.hidden) accOpen = ""; } catch (e) {} return tb0.apply(this, arguments); }; } catch (e) {}
+  function addTry() {
+    const c = document.querySelector('#ayarBody [data-chs="lvth"]'); if (!c || c.parentNode.querySelector(".lvtry")) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "lvtry"; b.innerHTML = SVG('<path d="M8 5v14l11-7z" fill="currentColor"/>', 16) + L3("Seçili ekranı dene", "Preview selected screen", "پیش‌نمایش"); c.after(b);
+  }
+  document.addEventListener("click", e => {
+    if (!e.target.closest(".lvtry")) return; const t = vxs("lvth", "klasik");
+    if (t === "klasik" || !window.vxLvPrev) { toast(L3("Klasik radyo: telefonu yan çevirince görünür", "Classic radio: rotate your phone to see it", "گوشی را بچرخانید"), 3500); return; }
+    window.vxLvPrev(t); const x = document.querySelector("#lvT .lv-x"); if (x) x.textContent = "✕ " + L3("Önizlemeyi kapat", "Close preview", "بستن");
+    toast(L3("Önizleme · gerçek görünüm için telefonu yan çevir", "Preview · rotate your phone for the real view", "پیش‌نمایش"), 3000);
+  });
+  document.addEventListener("click", e => { if (e.target.closest("#lvT .lv-x")) setTimeout(() => { const x = document.querySelector("#lvT .lv-x"); if (x && !document.getElementById("lvT").classList.contains("prev")) x.textContent = "☰ " + L3("Listeye dön", "Back to list", "بازگشت"); }, 50); }, true);
+  try {
+    const g = SETS.find(x => x.id === "look");
+    if (g && !g.items.some(x => x.k === "tips")) g.items.push({ type: "switch", k: "tips", t: "Küre ipuçları", d: "Dönen dünyanın yanında ara sıra kısa ipuçları göster", def: true });
+  } catch (e) {}
+  try { const rs = renderSettings; renderSettings = function () { rs.apply(this, arguments); addAlCard(); addTry(); }; } catch (e) {}
+  addAlCard(); addTry(); setTimeout(() => { addAlCard(); addTry(); }, 1900);
+
+  /* ================= GERİ TUŞU ================= */
+  try {
+    const ct = closeTop;
+    closeTop = function () {
+      if (ringEl) { ringEl.remove(); ringEl = null; return true; }
+      const lv = document.getElementById("lvT"); if (lv && lv.classList.contains("prev") && window.vxLvPrev) { window.vxLvPrev(""); return true; }
+      if (alEl) { if (ED) alList(); else alClose(); return true; }
+      if (car) { drCarMode(false); return true; }
+      return ct.apply(this, arguments);
+    };
+  } catch (e) {}
+
+  /* ================= İLK AÇILIŞ AYARLARI ================= */
+  try {
+    if (!load("dr-defs2", false)) {
+      save("dr-defs2", true);
+      vxsSet("trans", "tune"); vxsSet("vvanim", "mix"); vxsSet("tls", 84); vxsSet("fsall", true);
+      setTimeout(() => { try { window.vxFsAll && window.vxFsAll(); } catch (e) {} }, 800);
+    }
+  } catch (e) {}
+
+  /* ================= KÜRE İPUÇLARI ================= */
+  const openSet = (g, sel) => { try { tab("ayar"); } catch (e) {} setTimeout(() => { try { accOpen = g; renderSettings(); } catch (e) {} setTimeout(() => { const el = document.querySelector(sel || '[data-g="' + g + '"]'); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 160); }, 160); };
+  const TIPS = () => [
+    { i: "hand", t: L3("Beni tutup taşıyabilirsin", "You can drag me", "می‌توانی مرا جابه‌جا کنی"), p: L3("Dünyayı parmağınla sürükle, ekranın istediğin kenarına yerleşir. Dokununca dünya radyoları haritası açılır.", "Drag the globe to any edge. Tap it to open the world radio map.", "کره را بکشید؛ با لمس، نقشه باز می‌شود."), go: L3("Haritayı aç ›", "Open map ›", "باز کردن ›"), a: () => { const f = document.getElementById("glFab"); if (f) f.click(); } },
+    { i: "screen", t: L3("Telefonu yan çevir", "Rotate your phone", "گوشی را بچرخان"), p: L3("Radyo çalarken yatay ekranda tam sayfa tasarımlar açılır: Kaset, Nixie saat, Galaksi ve daha fazlası.", "While playing, landscape shows full-screen designs: Cassette, Nixie clock, Galaxy and more.", "در حالت افقی طرح‌های تمام‌صفحه باز می‌شود."), go: L3("Tasarımları gör ›", "See designs ›", "دیدن ›"), a: () => openSet("land", '[data-chs="lvth"]') },
+    { i: "car", t: L3("Arabadaysan Araç modu", "Driving? Car mode", "حالت خودرو"), p: L3("Kocaman düğmeler, saat, gece ekranı ve kaydırarak kanal değiştirme. Göz yormaz.", "Huge buttons, clock, night screen and swipe to change station.", "دکمه‌های بزرگ و ساعت."), go: L3("Araç modunu aç ›", "Open car mode ›", "باز کردن ›"), a: () => drCarMode(true) },
+    { i: "clock", t: L3("Radyoyla uyan", "Wake up to radio", "با رادیو بیدار شو"), p: L3("Radyo alarmı kur: günleri seç, radyo yavaşça açılsın, ertele düğmesi hazır.", "Set a radio alarm: pick days, gentle fade-in and snooze.", "زنگ رادیو تنظیم کن."), go: L3("Alarm kur ›", "Set alarm ›", "تنظیم ›"), a: alOpen },
+    { i: "img", t: L3("Resimleri büyüt, küçült", "Resize station images", "اندازه تصاویر"), p: L3("Radyo resimleri şu an küçük. Ayarlar → Görünüm'den büyütebilirsin.", "Station images are small now. Change it in Settings → Appearance.", "از تنظیمات تغییر بده."), go: L3("Ayara git ›", "Go to setting ›", "رفتن ›"), a: () => openSet("look", '[data-chs="tls"]') },
+    { i: "mic", t: L3("Podcast'leri internetsiz dinle", "Podcasts offline", "پادکست آفلاین"), p: L3("Bölümü indir, sonra internet olmadan da dinle. Kenardaki renkli sekmelerde indirdiklerin durur.", "Download episodes and listen offline. Find them in the coloured side tabs.", "قسمت‌ها را دانلود کن."), go: L3("Podcast'i aç ›", "Open podcasts ›", "باز کردن ›"), a: () => { try { window.vxPodOpen(); } catch (e) {} } },
+    { i: "spark", t: L3("Ne dinlesem?", "What to play?", "چه گوش کنم؟"), p: L3("Müzik sihirbazına ruh hâlini ve türü söyle, sana uygun radyoları getirsin.", "Tell the music wizard your mood and genre.", "به جادوگر موسیقی بگو."), go: L3("Sihirbazı aç ›", "Open wizard ›", "باز کردن ›"), a: () => { try { (window.mwOpen || function () {})(); } catch (e) {} } },
+    { i: "vol", t: L3("Ses tuşuyla kanal değiştir", "Change station with volume keys", "تغییر با کلید صدا"), p: L3("Sesi aç tuşuna iki kez hızlı bas: sonraki kanal. Sesi kıs tuşuna iki kez: önceki kanal.", "Press volume up twice: next station. Volume down twice: previous.", "دو بار کلید صدا."), go: "", a: null },
+    { i: "screen", t: L3("Tam ekran açık", "Full screen is on", "تمام صفحه"), p: L3("Durum çubuğu gizli. Kapatmak istersen Ayarlar → Görünüm → Tam ekran modu.", "Status bars are hidden. Turn it off in Settings → Appearance.", "از تنظیمات خاموش کن."), go: L3("Ayara git ›", "Go to setting ›", "رفتن ›"), a: () => openSet("look", '[data-sw="fsall"]') },
+    { i: "tv", t: L3("IPTV listen hazır", "Your IPTV list", "فهرست IPTV"), p: L3("TV'de IPTV sekmesinden listeni ekle. Seçtiğin ülke ve liste hatırlanır.", "Add your list under TV → IPTV. Your country and list are remembered.", "فهرستت را اضافه کن."), go: "", a: null }
+  ];
+  let tip = null, tipT = null, shown = 0, lastTip = 0;
+  const busy = () => !!(document.getElementById("vxMw") || document.getElementById("vxCar") || document.getElementById("vxAl") || document.getElementById("vxAlR") || document.querySelector(".sheet:not([hidden])") || (document.getElementById("tv") && !document.getElementById("tv").hidden) || document.body.classList.contains("lvt") || document.getElementById("intro") || document.getElementById("vxOnb") || document.hidden);
+  function tipHide() { clearTimeout(tipT); if (!tip) return; const t = tip; tip = null; t.classList.remove("on"); setTimeout(() => t.remove(), 400); const f = document.getElementById("glFab"); if (f) f.classList.remove("tipping"); }
+  function tipShow(force) {
+    if (tip || (!force && (!vxs("tips", true) || busy()))) return false;
+    const f = document.getElementById("glFab"); if (!f || f.classList.contains("gone") || getComputedStyle(f).display === "none") return false;
+    const r = f.getBoundingClientRect(); if (!r.width) return false;
+    const L = TIPS(); let i = (+load("dr-tipi", 0) || 0) % L.length; const x = L[i]; save("dr-tipi", i + 1);
+    const side = r.left + r.width / 2 > innerWidth / 2 ? "r" : "l";
+    tip = document.createElement("div"); tip.id = "vxTip"; tip.dataset.side = side; tip.setAttribute("role", "status");
+    tip.innerHTML = '<div class="tp-h"><span class="tp-i">' + SVG(IC[x.i] || IC.spark, 20) + "</span><b>" + esc(x.t) + '</b><button type="button" class="tp-x" aria-label="' + L3("Kapat", "Close", "بستن") + '">✕</button></div><p>' + esc(x.p) + "</p>" + (x.go ? '<button type="button" class="tp-go">' + esc(x.go) + "</button>" : "") + '<span class="tp-bar"><s></s></span>';
+    document.body.appendChild(tip);
+    const h = tip.offsetHeight, top = Math.max(70, Math.min(innerHeight - h - 90, r.top + r.height / 2 - h / 2));
+    tip.style.top = top + "px"; if (side === "r") tip.style.right = Math.max(10, innerWidth - r.left + 12) + "px"; else tip.style.left = Math.max(10, r.right + 12) + "px";
+    tip.style.setProperty("--d", "10s");
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (tip) { tip.classList.add("on", "run"); } }));
+    f.classList.add("tipping"); shown++; lastTip = Date.now();
+    tip.addEventListener("click", e => { if (e.target.closest(".tp-x")) { tipHide(); return; } if (e.target.closest(".tp-go")) { tipHide(); try { x.a && x.a(); } catch (er) {} return; } });
+    tip.addEventListener("pointerdown", () => { clearTimeout(tipT); tip && tip.classList.remove("run"); tipT = setTimeout(tipHide, 12000); });
+    clearTimeout(tipT); tipT = setTimeout(tipHide, 10000);
+    return true;
+  }
+  window.vxTipShow = () => tipShow(true);
+  document.addEventListener("click", e => { if (e.target.closest("#glFab")) tipHide(); }, true);
+  document.addEventListener("scroll", () => { if (tip) tipHide(); }, { passive: true, capture: true });
+  setTimeout(() => tipShow(false), 8000);
+  setInterval(() => { if (shown < 4 && Date.now() - lastTip > 4 * 60000) tipShow(false); }, 30000);
+
+  try {
+    const T = { "Küre ipuçları": ["Globe tips", "نکته‌های کره"], "Dönen dünyanın yanında ara sıra kısa ipuçları göster": ["Show short tips next to the spinning globe now and then", "گاهی کنار کره نکته نشان بده"], "Stüdyo · Spektrum": ["Studio · Spectrum", "استودیو · طیف"], "Okyanus dalgası": ["Ocean wave", "موج اقیانوس"], "Nixie tüp saat": ["Nixie tube clock", "ساعت نیکسی"], "Kaset": ["Cassette", "کاست"], "Oto teyp ekranı": ["Car stereo display", "نمایشگر ضبط ماشین"], "Galaksi": ["Galaxy", "کهکشان"], "Radyo alarmı": ["Radio alarm", "زنگ رادیو"], "📡 IPTV": ["📡 IPTV", "📡 IPTV"], "IPTV listelerim": ["My IPTV lists", "فهرست‌های IPTV من"] };
+    Object.keys(T).forEach(k => { if (!I18N[k]) I18N[k] = T[k]; });
+  } catch (e) {}
 })();
 
 </script>
