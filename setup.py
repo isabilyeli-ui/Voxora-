@@ -772,6 +772,10 @@ public class MainActivity extends BridgeActivity {
             try { getBridge().getWebView().evaluateJavascript("if(window.vxPip)window.vxPip(" + f + ")", null); } catch (Exception e) { }
         } });
     }
+    @Override
+    public void onRequestPermissionsResult(int rc, String[] perms, int[] res) {
+        try { super.onRequestPermissionsResult(rc, perms, res); } catch (IllegalStateException e) { }
+    }
     public static java.lang.ref.WeakReference<MainActivity> inst;
     @Override
     protected void onNewIntent(android.content.Intent i) {
