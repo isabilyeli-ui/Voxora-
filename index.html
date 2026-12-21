@@ -1308,6 +1308,22 @@ html[data-tab="0"] .tv.vod.noplay .tv-sheet{border-radius:0}
 .tl-row.open .tl-b{max-height:520px;opacity:1;padding:4px 18px 18px}
 .tl-b .tr-art{width:150px}
 .tl-b p{margin:0;font-size:14.5px;line-height:1.5;color:#b9c2d3}
+#eqsheet .sh2{background:radial-gradient(circle at 88% 0%,rgba(255,61,184,.22),transparent 42%),radial-gradient(circle at 6% 100%,rgba(39,225,255,.18),transparent 44%),linear-gradient(155deg,#101a2c,#0a1020 55%,#070b14)!important;border:1px solid rgba(39,225,255,.42)!important;border-bottom:0!important;box-shadow:0 -20px 60px rgba(0,0,0,.6),0 -2px 22px rgba(39,225,255,.22)!important}
+#eqsheet .drawer-head{padding:0 0 14px;margin-bottom:10px;border-bottom:1px solid rgba(39,225,255,.2)}
+#eqsheet .drawer-head h2{font-size:22px;margin:4px 0 3px}#eqsheet .drawer-head p{max-width:30ch}
+#eqsheet .eqpresets-title{color:#e9d9ad;margin-top:12px}
+#eqsheet .eqdeck{border-color:rgba(39,225,255,.25);border-radius:16px}
+#eqsheet .eqchips{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;overflow:visible;padding:0;gap:8px}
+#eqsheet .eqchips button{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px;border-radius:15px;background:rgba(10,18,34,.5);border:1px solid rgba(39,225,255,.22);backdrop-filter:blur(6px);box-shadow:none;font-size:13.5px}
+#eqsheet .eqchips button:before{display:none}
+#eqsheet .eqchips button.on{border-color:#ff3db8;background:rgba(48,20,56,.62);box-shadow:0 0 14px rgba(255,61,184,.28)}
+#eqsheet .ds-icon{width:36px;height:36px;font-size:20px;border-radius:11px}
+.eqdev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.eqdev button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:15px;background:rgba(10,18,34,.5);border:1px solid rgba(39,225,255,.22);color:#f1e7d0;font-size:11.5px;cursor:pointer;font-family:inherit}
+.eqdev button.on{border-color:#ff3db8;background:rgba(48,20,56,.62);box-shadow:0 0 14px rgba(255,61,184,.28)}
+.eqdev button:active{transform:scale(.96)}
+#eqsheet .eqbands{border-color:rgba(39,225,255,.18)}
+#eqx{background:linear-gradient(135deg,#27e1ff,#ff3db8);color:#07101c}
 </style>
 </head>
 <body>
@@ -1513,11 +1529,11 @@ window.vxTablet=function(){ try{ const m=(JSON.parse(localStorage.getItem("dr-se
 <div class="npchips npsug" id="npSug"></div>
 <div class="npbar" id="npBar" hidden><i></i></div>
 <div class="npst" id="npSt"></div><button class="npwatch" id="npWatch" type="button" hidden></button><div id="npRes" class="list"></div><button class="npx" id="npX" type="button">Kapat</button></div></div>
-<div class="sheet" id="eqsheet" hidden><div class="sh2"><h3>🎚 Hi‑Fi Ses Laboratuvarı</h3><p class="eqsub">8 bantlı profesyonel ses kontrolü</p>
+<div class="sheet" id="eqsheet" hidden><div class="sh2"><div class="drawer-head"><div><span class="drawer-kicker">VOXORA</span><h2>Ses Laboratuvarı</h2><p>8 bantlı profesyonel ses kontrolü. Cihazına ve müziğine göre ayarla.</p></div><button class="drawer-close" id="eqx2" type="button" aria-label="Kapat">✕</button></div>
   <div class="eqdeck"><div class="eqdecktop"><span>Live spectrum · 20 Hz—20 kHz</span><span class="eqled" id="eqled">Hazır</span></div><canvas id="eqscope" width="600" height="110" aria-label="Canlı ses spektrumu"></canvas></div>
   <label class="eqvol"><span>MASTER</span><input type="range" id="vol2" min="0" max="1" step="0.01" aria-label="Ses seviyesi"><output id="volout">80%</output></label>
-  <div class="eqpresets-title"><span>Ses karakteri</span><span>PRO PRESETS</span></div><div class="eqchips" id="eqchips"></div>
-  <div class="eqpresets-title"><span>Manuel frekans ayarı</span><span>−12 / +12 dB</span></div><div class="eqbands" id="eqbands"></div><p class="m" id="eqstat"></p><button class="more" id="eqx">AYARLARI KAYDET · TAMAM</button></div></div>
+  <div class="eqpresets-title"><span>Cihazına göre</span><span>01</span></div><div class="eqdev" id="eqdev"></div><div class="eqpresets-title"><span>Ses karakteri</span><span>02</span></div><div class="eqchips" id="eqchips"></div>
+  <div class="eqpresets-title"><span>Manuel frekans ayarı</span><span>03 · −12 / +12 dB</span></div><div class="eqbands" id="eqbands"></div><p class="m" id="eqstat"></p><button class="more" id="eqx">AYARLARI KAYDET · TAMAM</button></div></div>
 <div class="toast" id="toast" hidden role="status"></div>
 <audio id="audio" preload="none"></audio>
 
@@ -2591,6 +2607,7 @@ document.addEventListener("change", async e => {
 
 // ---- Ses ayarı (ekolayzır): sesi Web Audio filtrelerinden geçirir, CORS izni olan radyolarda ve kendi dosyalarında çalışır ----
 const EQ_L = ["60", "170", "310", "600", "1K", "3K", "6K", "12K"], EQ_F = [60, 170, 310, 600, 1000, 3000, 6000, 12000];
+const EQ_DEV = { spk: ["Hoparlör", "🔈", [3,2,0,-1,0,1,2,2]], kul: ["Kulaklık", "🎧", [1,1,0,0,0,-1,-1,0]], bt: ["Bluetooth", "📶", [2,1,0,0,1,2,2,1]], arac: ["Araç", "🚗", [4,3,1,0,1,3,4,3]] };
 const EQ_P = { flat: ["Referans", [0,0,0,0,0,0,0,0]], rock: ["Rock Arena", [5,3,-2,-4,-1,3,5,6]], pop: ["Pop Studio", [-1,2,4,5,3,0,-1,-2]], klasik: ["Klasik Salon", [3,2,0,0,0,-1,2,3]], caz: ["Jazz Club", [3,2,1,2,-2,-2,0,2]], elek: ["Electronic", [6,5,2,0,-2,2,4,5]], hiphop: ["Hip‑Hop", [6,5,2,3,-1,-1,2,3]], bas: ["Deep Bass", [7,6,4,1,0,0,0,0]], vokal: ["Crystal Voice", [-3,-2,0,3,5,4,2,0]], gece: ["Night Drive", [4,2,0,0,0,0,2,4]], cinema: ["Cinema 3D", [5,3,0,-2,2,4,3,5]], lounge: ["Lounge", [2,1,0,2,2,1,0,-1]], acoustic: ["Acoustic", [2,3,2,1,2,3,2,1]], podcast: ["Podcast", [-4,-2,2,4,5,3,0,-2]], turkish: ["Türk Müziği", [4,2,1,2,3,2,1,3]], warm: ["Warm Hi‑Fi", [3,2,1,0,1,1,2,2]] };
 let EQS = { preset: "flat", g: [0, 0, 0, 0, 0, 0, 0, 0], ...load("dr-eq", {}) };
 function eqActive() { return EQS.g.some(v => v !== 0); }
@@ -2622,7 +2639,9 @@ function eqRender() {
   const cur = Object.keys(EQ_P).find(k => EQ_P[k][1].every((v, i) => v === EQS.g[i]));
   const colors = ["#d7b574","#ff8068","#77d9d0","#a78bfa","#f4b35f","#8fc5ff"];
   const keys = Object.entries(EQ_P);
-  $("#eqchips").innerHTML = keys.map(([k,v],i) => `<button data-eqp="${k}" class="${k === cur ? "on" : ""}" style="--eqc:${colors[i%colors.length]}">${v[0]}</button>`).join("");
+  const EQI = { flat: "⚖️", rock: "🎸", pop: "🎤", klasik: "🎻", caz: "🎷", elek: "🎛️", hiphop: "🎧", bas: "🔊", vokal: "🗣️", gece: "🌙", cinema: "🎬", lounge: "🍸", acoustic: "🪕", podcast: "🎙️", turkish: "🪗", warm: "🔥" };
+  $("#eqchips").innerHTML = keys.map(([k,v],i) => `<button data-eqp="${k}" class="${k === cur ? "on" : ""}" style="--eqc:${colors[i%colors.length]}"><span class="ds-icon">${EQI[k] || "🎵"}</span><span class="ds-copy"><b>${v[0]}</b></span></button>`).join("");
+  $("#eqdev").innerHTML = Object.entries(EQ_DEV).map(([k,v]) => `<button data-eqd="${k}" class="${v[2].every((x, i) => x === EQS.g[i]) && eqActive() ? "on" : ""}"><span class="ds-icon">${v[1]}</span><b>${v[0]}</b></button>`).join("");
   $("#eqbands").innerHTML = EQ_L.map((l,i) => `<div class="eqb"><span class="eqv" id="eqv${i}">${EQS.g[i] > 0 ? "+" : ""}${EQS.g[i]}</span><div class="eqs"><input type="range" min="-12" max="12" step="1" value="${EQS.g[i]}" data-b="${i}" aria-label="${l} Hz"></div><span>${l}</span></div>`).join("");
   $("#vol2").value = VOLV; $("#volout").textContent = Math.round(VOLV*100)+"%"; $("#eqstat").textContent = eqStatus();
   eqScopeStart();
@@ -2652,8 +2671,9 @@ function eqSet(g, preset) {
 }
 $("#eqb").addEventListener("click", () => { $("#eqsheet").hidden = false; eqRender(); });
 $("#eqsheet").addEventListener("click", e => {
-  if (e.target.id === "eqsheet" || e.target.closest("#eqx")) { $("#eqsheet").hidden = true; eqScopeStop(); return; }
+  if (e.target.id === "eqsheet" || e.target.closest("#eqx") || e.target.closest("#eqx2")) { $("#eqsheet").hidden = true; eqScopeStop(); return; }
   const c = e.target.closest("[data-eqp]"); if (c) eqSet(EQ_P[c.dataset.eqp][1], c.dataset.eqp);
+  const dv = e.target.closest("[data-eqd]"); if (dv) { const d = EQ_DEV[dv.dataset.eqd]; eqSet(d[2], "d_" + dv.dataset.eqd); toast(d[0] + " için ses ayarlandı"); }
 });
 $("#eqbands").addEventListener("input", e => {
   const i = +e.target.dataset.b; if (isNaN(i)) return;
@@ -3586,7 +3606,7 @@ async function tastePlay() {
 // ---- YouTube Music tarzı raflar ----
 const SHL = {};
 const tileH = (s, sh) => { reg.set(s.id, s); const on = current && current.id === s.id; return `<button type="button" class="tile${on ? " on" : ""}" data-tid="${esc(s.id)}" data-sh="${sh}" aria-label="${esc(s.name)} çal"><span class="tc" style="background:hsl(${hue(s.name)} 60% 62%)"><em>${esc(ini(s.name))}</em>${logoImg(s)}<i class="tplay">▶</i></span><b>${esc(s.name)}</b><small>${esc([s.country, (s.tags || "").split(",")[0]].filter(Boolean).join(" · "))}</small></button>`; };
-const SHV = [["tr", "Türkiye’nin en çok dinlenenleri", "", "Türkiye"], ["pop", "Pop", "pop"], ["rock", "Rock", "rock"], ["turk", "Türkçe pop", "turkish pop", "Türkçe"], ["rap", "Rap & Hip‑Hop", "hip hop", "Rap"], ["jazz", "Caz", "jazz"], ["klasik", "Klasik", "classical"], ["dance", "Dans & Elektronik", "dance", "Dans"], ["chill", "Rahatlatıcı", "chillout", "Rahat"], ["nostalji", "Nostalji", "oldies"], ["turku", "Türkü & Halk", "folk", "Türkü"], ["arabesk", "Arabesk", "arabesk"]];
+const SHV = [["tr", "Türkiye’nin en çok dinlenenleri", "", "Türkiye"], ["pop", "Pop", "pop"], ["rock", "Rock", "rock"], ["turk", "Türkçe pop", "turkish pop", "Türkçe"], ["rap", "Rap & Hip‑Hop", "hip hop", "Rap"], ["jazz", "Caz", "jazz"], ["klasik", "Klasik", "classical"], ["dance", "Dans & Elektronik", "dance", "Dans"], ["chill", "Rahatlatıcı", "chillout", "Rahat"], ["nostalji", "Nostalji", "oldies"], ["turku", "Türkü & Halk", "folk", "Türkü"], ["arabesk", "Arabesk", "arabesk"], ["haber", "Haberler", "news", "Haber"], ["spor", "Spor", "sports"], ["lofi", "Lo‑fi", "lofi"], ["talk", "Sohbet & Konuşma", "talk", "Konuşma"]];
 let SHM = load("dr-shm", "tr"), SHN = 0;
 const shCC = () => SHM === "global" ? "" : String(SHM).toUpperCase();
 function shTitle() { const sel = $("#country"); let n = "Türkiye"; if (SHM === "global") n = "Dünya"; else if (SHM !== "tr") { const o = sel && [...sel.options].find(x => x.value === SHM); n = o ? o.textContent.replace(/^\W+\s*/, "").trim() : SHM; }
@@ -3595,9 +3615,10 @@ function shMode(m, fresh) { SHM = m || "tr"; save("dr-shm", SHM); SHN++; const b
 function shBuild() {
   const box = $("#shelves"); if (!box || box.dataset.b) return; box.dataset.b = "1";
   box.innerHTML = `<div id="shPers"></div>` + SHV.map(v => `<section class="shf" id="sh-${v[0]}" data-sh="${v[0]}"><div class="shh"><h3>${v[1]}</h3></div><div class="shr" id="shr-${v[0]}">${'<div class="tile sk"></div>'.repeat(4)}</div></section>`).join("");
-  $("#shChips").innerHTML = `<button type="button" class="glb" data-shglobal="1" aria-pressed="${SHM === "global"}">🌐 Global</button><button type="button" class="glb" data-shnear="1">📍 Yakınımda</button>` + SHV.map(v => `<button type="button" data-shgo="${v[0]}">${v[3] || v[1]}</button>`).join(""); shTitle();
+  $("#shChips").innerHTML = `<button type="button" class="qkb" data-qk="1">🎵 Kategoriler</button><button type="button" class="glb" data-shglobal="1" aria-pressed="${SHM === "global"}">🌐 Global</button><button type="button" class="glb" data-shnear="1">📍 Yakınımda</button>` + SHV.map(v => `<button type="button" data-shgo="${v[0]}">${v[3] || v[1]}</button>`).join(""); shTitle();
   const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); shLoad(e.target.dataset.sh); } }), { rootMargin: "400px" }) : null;
   box.querySelectorAll(".shf").forEach(el => io ? io.observe(el) : shLoad(el.dataset.sh));
+  try { shOrd(); } catch (e) {}
 }
 async function shLoad(id) {
   const v = SHV.find(x => x[0] === id), r = $("#shr-" + id); if (!v || !r) return;
@@ -5375,6 +5396,161 @@ async function tmOpen(pre) {
   const o0 = pre && tmParse(pre); if (o0) result(o0); else home();
 }
 (function tmLink() { let c = null; try { c = new URLSearchParams(location.search).get("tm"); } catch (e) {} if (!c) return; try { history.replaceState(null, "", location.pathname); } catch (e) {} let n = 0; const t = setInterval(() => { if (++n > 80) return clearInterval(t); if (document.getElementById("intro") || document.getElementById("vxOnb") || typeof tmOpen !== "function") return; clearInterval(t); tmOpen(c); }, 400); })();
+
+// ---- hızlı kategori paneli + Voxora Rehber + ayar arama ----
+(function () {
+  if (!document.getElementById("qkCss")) {
+    const st = document.createElement("style"); st.id = "qkCss";
+    st.textContent = ".shchips .qkb{background:linear-gradient(135deg,#27e1ff,#ff3db8)!important;color:#07101c!important;border-color:transparent!important;font-weight:800}" +
+      "#vxQk,#vxGd{position:fixed;inset:0;z-index:2450;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,5,11,.72);backdrop-filter:blur(12px);opacity:0;transition:opacity .22s}#vxQk.on,#vxGd.on{opacity:1}" +
+      "#vxQk .qk-c,#vxGd .qk-c{width:min(560px,100%);max-height:90dvh;display:flex;flex-direction:column;padding:20px 16px calc(16px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;border:1px solid rgba(39,225,255,.42);border-bottom:0;background:radial-gradient(circle at 88% 0%,rgba(255,61,184,.22),transparent 42%),radial-gradient(circle at 6% 100%,rgba(39,225,255,.18),transparent 44%),linear-gradient(155deg,#101a2c,#0a1020 55%,#070b14);color:#f3eee4;box-shadow:0 -20px 60px rgba(0,0,0,.6);transform:translateY(40px);transition:transform .3s cubic-bezier(.2,.8,.2,1)}#vxQk.on .qk-c,#vxGd.on .qk-c{transform:none}" +
+      "#vxQk .qk-g{overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 1px 6px}" +
+      "#vxQk .qk-i{display:flex;align-items:center;gap:10px;text-align:left;padding:10px;border-radius:15px;border:1px solid rgba(39,225,255,.22);background:rgba(10,18,34,.5);color:inherit;font:inherit;cursor:pointer;min-width:0}#vxQk .qk-i:active{transform:scale(.97)}#vxQk .qk-i.top{border-color:rgba(255,61,184,.5)}" +
+      "#vxQk .qk-i .ds-icon{width:36px;height:36px;font-size:19px;border-radius:11px}#vxQk .qk-i b{font-size:13.5px;display:block}#vxQk .qk-i small{font-size:11px;color:#9eacbc;display:block;line-height:1.3}" +
+      "#vxQk .qk-f{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px;border-top:1px solid rgba(39,225,255,.18);font-size:11.5px;color:#9eacbc}#vxQk .qk-f button{border:1px solid rgba(39,225,255,.3);background:transparent;color:#e9d9ad;border-radius:10px;padding:7px 12px;font:inherit;font-size:12px}" +
+      "#vxGd .gd-m{flex:1;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:12px 1px;min-height:200px}#vxGd .gd-b{max-width:88%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.45;white-space:pre-wrap}#vxGd .gd-b.me{align-self:flex-end;background:linear-gradient(135deg,#27e1ff,#6a8bff);color:#07101c;border-bottom-right-radius:5px}#vxGd .gd-b.ai{align-self:flex-start;background:rgba(255,255,255,.07);border:1px solid rgba(39,225,255,.2);border-bottom-left-radius:5px}" +
+      "#vxGd .gd-s{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}#vxGd .gd-s button,#vxGd .gd-b button{flex:none;border:1px solid rgba(39,225,255,.3);background:rgba(10,18,34,.55);color:#f1e7d0;border-radius:999px;padding:7px 13px;font:inherit;font-size:12.5px;cursor:pointer}#vxGd .gd-b button{margin:8px 6px 0 0;display:inline-block}" +
+      "#vxGd .gd-r{display:flex;gap:8px}#vxGd .gd-r input{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid rgba(215,181,116,.28);background:#101925;color:#f3eee4;font:inherit;font-size:14px}#vxGd .gd-r .go{border:0;border-radius:14px;padding:0 18px;font-weight:800;background:linear-gradient(135deg,#27e1ff,#ff3db8);color:#07101c}" +
+      "#setSearch{margin:0 0 12px}#setSearch input{width:100%;padding:12px 15px;border-radius:14px;border:1px solid var(--cline,var(--line));background:var(--card,var(--panel));color:inherit;font:inherit;font-size:14px}";
+    document.head.appendChild(st);
+  }
+  const ICO = { global: "🌐", near: "📍", tr: "🇹🇷", haber: "📰", spor: "⚽", pop: "🎤", rock: "🎸", turk: "🎶", rap: "🎧", jazz: "🎷", klasik: "🎻", dance: "🪩", chill: "🍃", nostalji: "📻", turku: "🪕", arabesk: "🌙", lofi: "☕", talk: "🗣️" };
+  const DSC = { global: "Dünyadan karışık, güncel", near: "Konumuna en yakın radyolar", tr: "En çok dinlenenler", haber: "Gündem ve haber radyoları", spor: "Maç ve spor yayınları", pop: "Pop hitleri", rock: "Rock ve alternatif", turk: "Türkçe pop radyoları", rap: "Rap ve hip hop", jazz: "Caz ve blues", klasik: "Klasik müzik", dance: "Dans ve elektronik", chill: "Sakin, rahatlatıcı", nostalji: "Eski hit şarkılar", turku: "Türkü ve halk müziği", arabesk: "Arabesk ve fantezi", lofi: "Çalışırken lo-fi", talk: "Sohbet ve konuşma" };
+  function qkOpen() {
+    let el = document.getElementById("vxQk"); if (el) el.remove();
+    el = document.createElement("div"); el.id = "vxQk";
+    const ord = load("dr-shord", []);
+    const items = [["global", "Global"], ["near", "Yakınımda"]].concat(SHV.map(v => [v[0], v[3] || v[1]]));
+    el.innerHTML = '<div class="qk-c" role="dialog" aria-label="Hızlı keşif"><div class="drawer-head"><div><span class="drawer-kicker">VOXORA</span><h2>Hızlı keşif</h2><p>Bir türe dokun, ana sayfa o türe göre sıralansın.</p></div><button class="drawer-close" type="button" data-x="1" aria-label="Kapat">✕</button></div><div class="qk-g">' +
+      items.map(x => '<button type="button" class="qk-i' + (x[0] === ord[0] ? " top" : "") + '" data-k="' + x[0] + '"><span class="ds-icon">' + (ICO[x[0]] || "🎵") + '</span><span style="min-width:0"><b>' + esc(x[1]) + '</b><small>' + esc(DSC[x[0]] || "") + '</small></span></button>').join("") +
+      '</div><div class="qk-f"><span>' + (ord[0] ? "En üstte: " + esc((SHV.find(v => v[0] === ord[0]) || [0, ord[0]])[1]) : "Sıralama varsayılan") + '</span><button type="button" data-reset="1">Sırayı sıfırla</button></div></div>';
+    document.body.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+    const close = () => { el.classList.remove("on"); setTimeout(() => el.remove(), 230); };
+    el.addEventListener("click", e => {
+      if (e.target === el || e.target.closest("[data-x]")) return close();
+      if (e.target.closest("[data-reset]")) { save("dr-shord", []); close(); try { shMode(SHM); } catch (x) {} toast("Sıralama sıfırlandı"); return; }
+      const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k; close();
+      if (k === "global") { setTimeout(() => { shMode("global"); toast("🌐 Dünyadan karışık, güncel liste"); }, 240); return; }
+      if (k === "near") { setTimeout(nearOpen, 240); return; }
+      const o = [k].concat(load("dr-shord", []).filter(x => x !== k)).slice(0, 8); save("dr-shord", o);
+      try { if (typeof tab === "function") tab("radyo"); } catch (x) {}
+      setTimeout(() => { shOrd(); const s = document.getElementById("sh-" + k); if (s) s.scrollIntoView({ behavior: "smooth", block: "start" }); toast((SHV.find(v => v[0] === k) || [0, k])[1] + " en üste alındı"); }, 260);
+    });
+  }
+  window.shOrd = function () {
+    const ord = load("dr-shord", []), box = document.getElementById("shelves"); if (!box || !ord.length) return;
+    let ref = document.getElementById("shPers");
+    ord.forEach(id => { const el = document.getElementById("sh-" + id); if (!el) return; box.insertBefore(el, ref ? ref.nextSibling : box.firstChild); ref = el; });
+    const ch = document.getElementById("shChips"); if (!ch) return;
+    let cr = [...ch.querySelectorAll(".glb")].pop() || null;
+    ord.forEach(id => { const b = ch.querySelector('[data-shgo="' + id + '"]'); if (!b) return; ch.insertBefore(b, cr ? cr.nextSibling : ch.firstChild); cr = b; });
+  };
+  document.addEventListener("click", e => { if (e.target.closest("[data-qk]")) qkOpen(); });
+
+  // ---- Voxora Rehber ----
+  const KB = [
+    ["Radyo çalma ve favori", "radyo cal favori kalp begen kaydet liste", "Bir radyoya dokununca çalar. Kalp simgesiyle favoriye eklersin. Favoriler Kitaplık sekmesinde durur."],
+    ["Arama", "ara arama bul sanatci ulke tur filtre", "Üstteki arama simgesi ülke, tür ve radyo adına göre arar. Yazmadan da ülke ve tür çipleriyle gezebilirsin."],
+    ["Hızlı keşif", "kategori hizli kesif tur sirala haber pop spor global yakin", "Radyo sekmesindeki renkli “🎵 Kategoriler” düğmesine bas. Bir türe dokununca ana sayfa o türe göre yeniden sıralanır. Global ve Yakınımda da orada. Sırayı sıfırla düğmesi var."],
+    ["Yakınımdaki radyolar", "yakin yakinimda konum cevre", "Radyo sekmesinde “📍 Yakınımda” ya da Ayarlar → Keşfet → Yakınımdaki radyolar. Konum izni gerekir."],
+    ["Dünya Radyoları (3D küre)", "dunya kure globe harita ulke donen", "Ayarlar → Keşfet → Dünya Radyoları ya da ekran kenarındaki küçük dönen dünya. Küreyi çevir, bir ülkeye dokun, radyosunu dinle."],
+    ["Şu an ne çalıyor?", "sarki ne caliyor sanatci bul sarki ismi", "Ayarlar → Keşfet → Şu an ne çalıyor? Sanatçı ya da şarkı yaz, onu çalan radyoları bulur."],
+    ["TV", "tv televizyon kanal izle video canli", "Alttaki TV sekmesinden kanal seç. Telefonu yan çevirince tam ekran olur. Ayarlar → TV bölümünde kutucuk görünümü, kanal şeridi ve tam ekran ayarları var."],
+    ["Mini oynatıcı ve PiP", "mini kucuk pencere pip ekran ekran video ana menu baska uygulama", "TV açıkken ana ekrana ya da başka uygulamaya geçince video küçük pencerede (PiP) devam eder. Uygulama içinde küçülünce sürükleyebilirsin, dokununca büyür, ✕ ile kapanır."],
+    ["Akıllı DJ", "dj konusma reklam atla otomatik", "Ayarlar → Akıllı DJ. “Konuşmayı atla” radyoda konuşma/reklam başlayınca müzik veren başka radyoya geçer. “DJ modu” daha ileri gider. Sadece APK’da ve şarkı bilgisi gönderen radyolarda çalışır."],
+    ["Uyku zamanlayıcısı", "uyku zamanlayici kapan dakika gece uyu", "Ayarlar → Uyku ve gece → Uyku zamanlayıcısı: 15/30/60 dk. Kapanmadan önce ses yavaşça kısılır, süresini de oradan seçersin."],
+    ["Gece karartma", "gece karart ekran karanlik parlaklik", "Ayarlar → Uyku ve gece → Gece otomatik karartma. Başlangıç saatini ve gücünü seçebilirsin."],
+    ["Ekolayzır", "ekolayzir equalizer bas tiz ses ayar kulaklik hoparlor", "Sol üstteki menü → Ses deneyimi → Ekolayzır. Cihazına göre (hoparlör, kulaklık, Bluetooth, araç) ve müziğe göre hazır ayarlar, ayrıca 8 bant manuel ayar var."],
+    ["Ortam sesi", "ortam ses somine yagmur dalga ruzgar sahne", "Ayarlar → Ses → Sahnelerde ortam sesi. Şömine, yağmur gibi sesler müziğin altında hafifçe çalar. Seviyesini de oradan ayarlarsın."],
+    ["Radyo başına ses", "radyo basina ses seviye yuksek dusuk dengele", "Ayarlar → Ses → Bu radyonun ses seviyesi. Bazı radyolar fazla yüksek olur, onları %80 ya da %60’a alabilirsin."],
+    ["Araç modu", "arac mod araba surus buyuk kontrol", "Ayarlar → Oynatma → Araç modu. Büyük düğmeler ve ilk 4 favori çubuğu gelir. Kilit simgesine 1 sn basılı tutunca açılır."],
+    ["Widget", "widget ana ekran arac ekle", "Telefonun ana ekranında boş yere uzun bas → Widget → Voxora. Mini ve favori radyolar ile dönen dünya widget’ı var. Hangi radyolar çıksın: Ayarlar → Widget."],
+    ["Hatırlatıcı ve modlar", "hatirlatici alarm bildirim mod sabah aksam is saat", "Ayarlar → Keşfet → Hatırlatıcılar ve modlar. Saati gelince radyo bildirimi gönderir. Sabah/İş/Akşam/Gece modlarına uzun basarak çalan radyoyu atayabilirsin."],
+    ["Zamanlı kayıt", "kayit kaydet zamanli kayitlar", "Ayarlar → Keşfet → Zamanlı kayıt: belirlediğin saatte çalan radyoyu kaydeder. Kayıtlar telefonda Voxora/Kayitlar klasörüne gider."],
+    ["Taste Match", "taste match arkadas zevk uyum karsilastir paylas", "Ayarlar → Keşfet → Taste Match. Linkini arkadaşına gönder, onunkini yapıştır: uyum yüzdesini ve ortak radyoları görürsün."],
+    ["Haftanın keşfi", "haftanin kesfi oneri yeni radyo kesif hafta", "Ana ekranda zevkine göre 5 yeni radyo çıkar, her hafta yenilenir. ⟳ ile hemen yenilersin. Ayarlar → Keşfet’ten kapatabilirsin."],
+    ["Yatay radyo ekranı", "yatay tema ekran yan cevir landscape synthwave vinil vu aurora", "Ayarlar → Yatay radyo ekranı bölümünde 6 seçenek var: Klasik, Neon Synthwave, Vinil, VU metre, Dijital gösterge, Aurora. Radyo çalarken telefonu yan çevirince görünür."],
+    ["Dinleme özeti", "ozet hafta ay yil istatistik dinleme sure", "Ana ekrandaki dinleme özeti kartından haftalık, aylık, yıllık özetini görürsün. Paylaşılabilir görsel de oluşturur."],
+    ["Arka planda çalma", "arka plan ekran kapali kilit calmiyor durdu pil", "Ayarlar → Oynatma → Arka planda çalma. İzinleri ver. Telefonun pil ayarlarında Voxora’yı “kısıtlama” yap, yoksa bazı telefonlar ekran kapanınca durdurur."],
+    ["Telefon çalınca", "telefon arama cagri sustu sesi ses kisil", "Arama gelince radyo/TV kendiliğinden durur, görüşme bitince devam eder (APK)."],
+    ["Ses tuşuyla kanal değiştirme", "ses tusu kanal degistir volume", "Ayarlar → Ses → Ses tuşuyla kanal değiştir. Sesi artır tuşuna iki kez bas: sonraki kanal. Ekran açıkken çalışır."],
+    ["Yayın koparsa", "yayin kopar kesil baglanti yedek benzer", "Ayarlar → Oynatma: “Yayın koparsa benzer radyoya geç” açıkken benzer bir radyo devreye girer, asıl radyo gelince döner."],
+    ["Odak modu", "odak calisma sakin sozsuz konsantre", "Ayarlar → Keşfet → Odak modu: sakin, sözsüz müzik açar ve 30 dk sonra kapanır."],
+    ["Tema ve görünüm", "tema renk gorunum karanlik aydinlik dil", "Sol üst menü → Görünüm → Tema. Ayarlar → Görünüm’de dil (TR/EN/FA), geçiş efekti ve logo animasyonu da var."],
+    ["Dil", "dil turkce ingilizce farsca language", "Ayarlar → Görünüm → Dil bölümünden Türkçe, English ya da فارسی seç."],
+    ["Yedekleme", "yedek geri yukle aktar telefon degistir", "Ayarlar → Veri ve yedek → Ayarlarımı yedekle. Favoriler, listeler ve ayarlar tek dosyada. Yeni telefonda “Yedekten geri yükle”."],
+    ["Zirveler", "zirve liste spotify sarki top siralama", "Alttaki Zirveler sekmesinde ülkeye göre günlük Spotify listesi var. Bir satıra dokununca YouTube’da çalar, 🎧 simgesiyle Spotify’da açılır."],
+    ["Şarkı geçmişi", "sarki gecmis ne calmisti liste sarkilarim", "Kitaplık → Şarkılarım’da çalan şarkıların geçmişi durur. Ayarlar → Oynatma’dan kapatabilirsin."],
+    ["Açılış videosu", "acilis video intro tanitim tur", "Ayarlar → Açılış: videonun ne sıklıkla oynayacağını seç. Ayarlar → Keşfet → Tanıtım turu öne çıkan özellikleri gösterir."],
+    ["Tablet düzeni", "tablet genis ekran yan yana", "Ayarlar → TV → Tablet düzeni: Otomatik, Açık, Kapalı. Geniş ekranda kanal listesi yanda durur."],
+    ["Paylaşma", "paylas link gonder arkadas radyo", "Çalan radyoyu Ayarlar → Oynatma → Dinlediğim radyoyu paylaş ile gönderirsin. Linke tıklayan Voxora’da o radyoyu açar."],
+    ["Gizlilik", "gizlilik veri hesap sunucu kisisel izin", "Hesap yok, kişisel veri sunucuya gitmez. Her şey telefonunda durur. Ayarlar → Veri ve yedek → Hakkında ve gizlilik."]
+  ];
+  const nz = s => String(s || "").toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ");
+  function gdFind(q) {
+    const t = nz(q).split(/\s+/).filter(x => x.length > 1); if (!t.length) return [];
+    const r = KB.map(e => { const kw = [...new Set(nz(e[0] + " " + e[1]).split(/\s+/).filter(Boolean))]; let s = 0; t.forEach(w => kw.forEach(k => { if (k === w) s += 3; else if (w.length >= 4 && k.length >= 4 && (w.startsWith(k) || k.startsWith(w) || (w.length >= 5 && k.indexOf(w.slice(0, 5)) === 0))) s += 2; })); return [s, e]; }).filter(x => x[0] >= 3).sort((a, b) => b[0] - a[0]);
+    return /(sorun|hata|bozuk|calismiyor|baglanmiyor|acilmiyor|neden|niye|yok)/.test(nz(q)) && (!r.length || r[0][0] < 6) ? [] : r;
+  }
+  function gdOpen(pre) {
+    let el = document.getElementById("vxGd"); if (el) el.remove();
+    el = document.createElement("div"); el.id = "vxGd";
+    el.innerHTML = '<div class="qk-c" role="dialog" aria-label="Voxora Rehber" style="height:min(86dvh,680px)"><div class="drawer-head"><div><span class="drawer-kicker">VOXORA</span><h2>Rehber</h2><p>Bir özelliğin nerede olduğunu ya da nasıl çalıştığını sor.</p></div><button class="drawer-close" type="button" data-x="1" aria-label="Kapat">✕</button></div><div class="gd-m" id="gdM"></div><div class="gd-s" id="gdS"></div><div class="gd-r"><input id="gdQ" placeholder="Örn: ekolayzır nerede?" autocomplete="off"><button type="button" class="go" data-go="1">Sor</button></div></div>';
+    document.body.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+    const M = el.querySelector("#gdM"), S = el.querySelector("#gdS"), Q = el.querySelector("#gdQ");
+    const add = (cls, html) => { const d = document.createElement("div"); d.className = "gd-b " + cls; d.innerHTML = html; M.appendChild(d); M.scrollTop = M.scrollHeight; return d; };
+    const sug = ["Ekolayzır nerede?", "Uyku zamanlayıcısı", "Telefon çalınca ne olur?", "Widget nasıl eklenir?", "Akıllı DJ nedir?", "Taste Match", "Ekran kapanınca duruyor"];
+    const chips = () => { S.innerHTML = sug.map(x => '<button type="button" data-q="' + esc(x) + '">' + esc(x) + '</button>').join(""); };
+    const ask = q => {
+      q = String(q || "").trim(); if (!q) return; add("me", esc(q)); Q.value = "";
+      const r = gdFind(q);
+      if (r.length) {
+        const d = add("ai", "<b>" + esc(r[0][1][0]) + "</b>\n" + esc(r[0][1][2]));
+        r.slice(1, 3).filter(x => x[0] >= 5).forEach(x => { const b = document.createElement("button"); b.type = "button"; b.dataset.q = x[1][0]; b.textContent = x[1][0]; d.appendChild(b); });
+      } else {
+        const d = add("ai", "Bunu uygulamanın bilgilerinde bulamadım. Aşağıdaki başlıklardan birine bakabilir ya da sorunu ücretsiz Claude’a sorabilirsin. Sorunun ve uygulama bilgisi hazır yazılı gelir.");
+        d.appendChild(document.createElement("br")); const b = document.createElement("button"); b.type = "button"; b.dataset.claude = q; b.textContent = "Claude’a sor ↗"; d.appendChild(b);
+      }
+    };
+    add("ai", "Merhaba! Voxora’nın özelliklerini, ayarların yerini ve ipuçlarını anlatırım. Aşağıdan seç ya da yaz.");
+    chips();
+    el.addEventListener("click", e => {
+      if (e.target === el || e.target.closest("[data-x]")) { el.classList.remove("on"); setTimeout(() => el.remove(), 230); return; }
+      if (e.target.closest("[data-go]")) return ask(Q.value);
+      const c = e.target.closest("[data-claude]"); if (c) { const q = "Voxora adlı bir internet radyo ve dünya TV uygulamasını kullanıyorum (Android, ayarlar, Akıllı DJ, ekolayzır, uyku zamanlayıcısı, widget gibi özellikleri var). Sorum: " + c.dataset.claude; window.open("https://claude.ai/new?q=" + encodeURIComponent(q), "_blank", "noopener"); return; }
+      const b = e.target.closest("[data-q]"); if (b) ask(b.dataset.q);
+    });
+    Q.addEventListener("keydown", e => { if (e.key === "Enter") ask(Q.value); });
+    if (pre) ask(pre); else setTimeout(() => Q.focus(), 300);
+  }
+  window.gdOpen = gdOpen;
+  SETS.unshift({ id: "help", ic: "💬", t: "Voxora Rehber", d: "Soru sor, özelliklerin yerini öğren", items: [
+    { type: "act", a: "guide", t: "Rehbere sor", d: "Bir özelliğin nerede olduğunu ve nasıl çalıştığını anlatır" },
+    { type: "act", a: "claudeAsk", t: "Claude’a sor (ücretsiz)", d: "Daha detaylı sorular için claude.ai’de sohbeti açar" } ] });
+  SACT.guide = () => gdOpen();
+  SACT.claudeAsk = () => window.open("https://claude.ai/new?q=" + encodeURIComponent("Voxora adlı bir internet radyo ve dünya TV uygulamasını kullanıyorum. Şu konuda yardım istiyorum: "), "_blank", "noopener");
+  try {
+    const sec = [...document.querySelectorAll("#settingsDrawer .drawer-group")].find(s => /KEŞİF VE KULLANIM/.test(s.textContent)), ref = document.getElementById("bgBtn");
+    if (sec) { const b = document.createElement("button"); b.className = "drawer-setting"; b.id = "gdBtn"; b.type = "button"; b.innerHTML = '<span class="ds-icon">💬</span><span class="ds-copy"><b>Voxora Rehber</b><small>Soru sor, özelliklerin yerini öğren</small></span><span class="ds-action">Aç</span>'; sec.insertBefore(b, ref || null); b.addEventListener("click", () => { try { closeDrawer(); } catch (e) {} setTimeout(() => gdOpen(), 260); }); }
+  } catch (e) {}
+
+  // ---- ayarlarda arama ----
+  const _rs = renderSettings;
+  renderSettings = function () { _rs(); };
+  (function () {
+    const body = document.getElementById("ayarBody"); if (!body || document.getElementById("setSearch")) return;
+    const w = document.createElement("div"); w.id = "setSearch"; w.innerHTML = '<input id="setQ" type="search" placeholder="Ayar ara (örn: uyku, ses, tema)" autocomplete="off" aria-label="Ayar ara">'; body.parentNode.insertBefore(w, body);
+    w.querySelector("input").addEventListener("input", e => {
+      const q = nz(e.target.value).trim();
+      if (!q) { renderSettings(); return; }
+      body.querySelectorAll(".xa").forEach(g => {
+        const gt = nz(g.querySelector(".xa-h").textContent).indexOf(q) >= 0; let any = false;
+        [...g.querySelector(".xa-in").children].forEach(r => { const m = gt || nz(r.textContent).indexOf(q) >= 0; r.style.display = m ? "" : "none"; if (m) any = true; });
+        g.style.display = any ? "" : "none"; g.classList.toggle("open", any); g.querySelector(".xa-h").setAttribute("aria-expanded", any);
+      });
+    });
+  })();
+})();
 </script>
 </body>
 </html>
