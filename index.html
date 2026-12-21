@@ -1324,6 +1324,38 @@ html[data-tab="0"] .tv.vod.noplay .tv-sheet{border-radius:0}
 .eqdev button:active{transform:scale(.96)}
 #eqsheet .eqbands{border-color:rgba(39,225,255,.18)}
 #eqx{background:linear-gradient(135deg,#27e1ff,#ff3db8);color:#07101c}
+
+#eqsheet .sh2::before{content:"";display:block;width:42px;height:4px;border-radius:4px;background:rgba(255,255,255,.22);margin:-10px auto 12px}
+.eqtag{display:inline-block;margin-top:10px;padding:5px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#aab6c6;font-size:10.5px;letter-spacing:.09em}
+#eqscope{height:96px!important}
+.eqvol{font-weight:800;letter-spacing:.04em}.eqvol output{color:#e9d9ad}
+.eqdev .dvi{display:grid;place-items:center;width:46px;height:46px}.eqdev button{padding:12px 4px 10px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));font-size:12.5px}
+.eqdev button.on{background:linear-gradient(160deg,rgba(255,225,160,.18),rgba(255,255,255,.04));border-color:#f2d391;box-shadow:0 0 16px rgba(242,211,145,.25)}
+#eqsheet .eqchips button{position:relative;min-height:58px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015))}
+#eqsheet .eqchips button::after{content:"";position:absolute;right:13px;top:13px;width:6px;height:6px;border-radius:50%;background:var(--eqc,#d7b574);box-shadow:0 11px 0 -1px rgba(255,255,255,.16),0 22px 0 -1px rgba(255,255,255,.16),0 0 8px var(--eqc,#d7b574)}
+#eqsheet .eqchips button.on{border-color:#c084fc;box-shadow:0 0 16px rgba(192,132,252,.4)}
+.eqfoot{margin:6px 0 10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);color:#8e9bab;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
+/* alt menü etiketleri */
+.bnav .tabs button,.bnav .bn-menu{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px}
+.bnav .tabs button::after{content:attr(title);font:700 10.5px/1 system-ui,sans-serif;opacity:.85;white-space:nowrap}
+.bnav .bn-menu::after{content:"Kontrol";font:800 10.5px/1 system-ui,sans-serif}
+.bnav .tabs button svg{width:22px;height:22px}
+/* başlıklar */
+.sh h2{text-transform:none!important;letter-spacing:-.015em!important;font-size:22px!important}
+.brand{text-transform:none}
+/* zirve kartları */
+ol.chart li{background:linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.02))!important;backdrop-filter:blur(8px);padding:11px 12px!important;border-color:color-mix(in srgb,var(--rk,var(--cline)) 75%,var(--cline))!important}
+ol.chart li:nth-child(1){--rk:#f4b942}ol.chart li:nth-child(2){--rk:#ff5a4f}ol.chart li:nth-child(3){--rk:#ff9340}ol.chart li:nth-child(4){--rk:#8b8cff}ol.chart li:nth-child(5){--rk:#4fd1c5}
+ol.chart li:nth-child(-n+5){box-shadow:0 0 18px color-mix(in srgb,var(--rk) 20%,transparent)}
+ol.chart li:nth-child(-n+5) .n,ol.chart li:nth-child(-n+5)>:first-child{color:var(--rk)}
+/* radyo/favori kartları */
+.list>.r{background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.015))!important;backdrop-filter:blur(8px)}
+.list>.r:nth-child(3n+1){--g:#ff6b9d}.list>.r:nth-child(3n+2){--g:#5aa9ff}.list>.r:nth-child(3n){--g:#f2b84b}
+.list>.r{border-color:color-mix(in srgb,var(--g,var(--cline)) 45%,var(--cline))!important}
+.list>.r.on{box-shadow:0 0 18px color-mix(in srgb,var(--g,var(--accent)) 30%,transparent)}
+/* mini oynatıcı */
+body[data-live="1"].playing .np #nps::before{content:"● LIVE";color:#34d399;font-weight:800;font-size:10px;letter-spacing:.08em;margin-right:7px}
+.player .np #npn{font-size:16px}
 </style>
 </head>
 <body>
@@ -1529,11 +1561,11 @@ window.vxTablet=function(){ try{ const m=(JSON.parse(localStorage.getItem("dr-se
 <div class="npchips npsug" id="npSug"></div>
 <div class="npbar" id="npBar" hidden><i></i></div>
 <div class="npst" id="npSt"></div><button class="npwatch" id="npWatch" type="button" hidden></button><div id="npRes" class="list"></div><button class="npx" id="npX" type="button">Kapat</button></div></div>
-<div class="sheet" id="eqsheet" hidden><div class="sh2"><div class="drawer-head"><div><span class="drawer-kicker">VOXORA</span><h2>Ses Laboratuvarı</h2><p>8 bantlı profesyonel ses kontrolü. Cihazına ve müziğine göre ayarla.</p></div><button class="drawer-close" id="eqx2" type="button" aria-label="Kapat">✕</button></div>
+<div class="sheet" id="eqsheet" hidden><div class="sh2"><div class="drawer-head"><div><span class="drawer-kicker">VOXORA</span><h2>Ses Laboratuvarı</h2><p>8 bantlı profesyonel ses kontrolü. Cihazına ve müziğine göre ayarla.</p><span class="eqtag">IP RADIO BROADCAST · DSP ENGINE</span></div><button class="drawer-close" id="eqx2" type="button" aria-label="Kapat">✕</button></div>
   <div class="eqdeck"><div class="eqdecktop"><span>Live spectrum · 20 Hz—20 kHz</span><span class="eqled" id="eqled">Hazır</span></div><canvas id="eqscope" width="600" height="110" aria-label="Canlı ses spektrumu"></canvas></div>
   <label class="eqvol"><span>MASTER</span><input type="range" id="vol2" min="0" max="1" step="0.01" aria-label="Ses seviyesi"><output id="volout">80%</output></label>
   <div class="eqpresets-title"><span>Cihazına göre</span><span>01</span></div><div class="eqdev" id="eqdev"></div><div class="eqpresets-title"><span>Ses karakteri</span><span>02</span></div><div class="eqchips" id="eqchips"></div>
-  <div class="eqpresets-title"><span>Manuel frekans ayarı</span><span>03 · −12 / +12 dB</span></div><div class="eqbands" id="eqbands"></div><p class="m" id="eqstat"></p><button class="more" id="eqx">AYARLARI KAYDET · TAMAM</button></div></div>
+  <div class="eqpresets-title"><span>Manuel frekans ayarı</span><span>03 · −12 / +12 dB</span></div><div class="eqbands" id="eqbands"></div><p class="m" id="eqstat"></p><div class="eqfoot" id="eqfoot"></div><button class="more" id="eqx">AYARLARI KAYDET · TAMAM</button></div></div>
 <div class="toast" id="toast" hidden role="status"></div>
 <audio id="audio" preload="none"></audio>
 
@@ -2607,7 +2639,7 @@ document.addEventListener("change", async e => {
 
 // ---- Ses ayarı (ekolayzır): sesi Web Audio filtrelerinden geçirir, CORS izni olan radyolarda ve kendi dosyalarında çalışır ----
 const EQ_L = ["60", "170", "310", "600", "1K", "3K", "6K", "12K"], EQ_F = [60, 170, 310, 600, 1000, 3000, 6000, 12000];
-const EQ_DEV = { spk: ["Hoparlör", "🔈", [3,2,0,-1,0,1,2,2]], kul: ["Kulaklık", "🎧", [1,1,0,0,0,-1,-1,0]], bt: ["Bluetooth", "📶", [2,1,0,0,1,2,2,1]], arac: ["Araç", "🚗", [4,3,1,0,1,3,4,3]] };
+const EQ_DEV = { spk: ["Hoparlör", "<svg viewBox=\"0 0 24 24\" width=\"30\" height=\"30\" fill=\"none\" stroke=\"#f2d391\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"6\" y=\"2.5\" width=\"12\" height=\"19\" rx=\"2.5\"/><circle cx=\"12\" cy=\"15\" r=\"3.5\"/><circle cx=\"12\" cy=\"7\" r=\"1.3\"/></svg>", [3,2,0,-1,0,1,2,2]], kul: ["Kulaklık", "<svg viewBox=\"0 0 24 24\" width=\"30\" height=\"30\" fill=\"none\" stroke=\"#f2d391\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 15v-3a8 8 0 0 1 16 0v3\"/><rect x=\"3\" y=\"14\" width=\"4\" height=\"6\" rx=\"1.5\"/><rect x=\"17\" y=\"14\" width=\"4\" height=\"6\" rx=\"1.5\"/></svg>", [1,1,0,0,0,-1,-1,0]], bt: ["Bluetooth", "<svg viewBox=\"0 0 24 24\" width=\"30\" height=\"30\" fill=\"none\" stroke=\"#f2d391\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 7l10 10-5 4V3l5 4L7 17\"/></svg>", [2,1,0,0,1,2,2,1]], arac: ["Araç", "<svg viewBox=\"0 0 24 24\" width=\"30\" height=\"30\" fill=\"none\" stroke=\"#f2d391\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 16l1.5-5a2 2 0 0 1 1.9-1.4h7.2A2 2 0 0 1 17.5 11L19 16\"/><rect x=\"3\" y=\"16\" width=\"18\" height=\"4\" rx=\"1.5\"/><path d=\"M6 20v1.5M18 20v1.5\"/></svg>", [4,3,1,0,1,3,4,3]] };
 const EQ_P = { flat: ["Referans", [0,0,0,0,0,0,0,0]], rock: ["Rock Arena", [5,3,-2,-4,-1,3,5,6]], pop: ["Pop Studio", [-1,2,4,5,3,0,-1,-2]], klasik: ["Klasik Salon", [3,2,0,0,0,-1,2,3]], caz: ["Jazz Club", [3,2,1,2,-2,-2,0,2]], elek: ["Electronic", [6,5,2,0,-2,2,4,5]], hiphop: ["Hip‑Hop", [6,5,2,3,-1,-1,2,3]], bas: ["Deep Bass", [7,6,4,1,0,0,0,0]], vokal: ["Crystal Voice", [-3,-2,0,3,5,4,2,0]], gece: ["Night Drive", [4,2,0,0,0,0,2,4]], cinema: ["Cinema 3D", [5,3,0,-2,2,4,3,5]], lounge: ["Lounge", [2,1,0,2,2,1,0,-1]], acoustic: ["Acoustic", [2,3,2,1,2,3,2,1]], podcast: ["Podcast", [-4,-2,2,4,5,3,0,-2]], turkish: ["Türk Müziği", [4,2,1,2,3,2,1,3]], warm: ["Warm Hi‑Fi", [3,2,1,0,1,1,2,2]] };
 let EQS = { preset: "flat", g: [0, 0, 0, 0, 0, 0, 0, 0], ...load("dr-eq", {}) };
 function eqActive() { return EQS.g.some(v => v !== 0); }
@@ -2641,9 +2673,10 @@ function eqRender() {
   const keys = Object.entries(EQ_P);
   const EQI = { flat: "⚖️", rock: "🎸", pop: "🎤", klasik: "🎻", caz: "🎷", elek: "🎛️", hiphop: "🎧", bas: "🔊", vokal: "🗣️", gece: "🌙", cinema: "🎬", lounge: "🍸", acoustic: "🪕", podcast: "🎙️", turkish: "🪗", warm: "🔥" };
   $("#eqchips").innerHTML = keys.map(([k,v],i) => `<button data-eqp="${k}" class="${k === cur ? "on" : ""}" style="--eqc:${colors[i%colors.length]}"><span class="ds-icon">${EQI[k] || "🎵"}</span><span class="ds-copy"><b>${v[0]}</b></span></button>`).join("");
-  $("#eqdev").innerHTML = Object.entries(EQ_DEV).map(([k,v]) => `<button data-eqd="${k}" class="${v[2].every((x, i) => x === EQS.g[i]) && eqActive() ? "on" : ""}"><span class="ds-icon">${v[1]}</span><b>${v[0]}</b></button>`).join("");
+  $("#eqdev").innerHTML = Object.entries(EQ_DEV).map(([k,v]) => `<button data-eqd="${k}" class="${v[2].every((x, i) => x === EQS.g[i]) && eqActive() ? "on" : ""}"><span class="dvi">${v[1]}</span><b>${v[0]}</b></button>`).join("");
   $("#eqbands").innerHTML = EQ_L.map((l,i) => `<div class="eqb"><span class="eqv" id="eqv${i}">${EQS.g[i] > 0 ? "+" : ""}${EQS.g[i]}</span><div class="eqs"><input type="range" min="-12" max="12" step="1" value="${EQS.g[i]}" data-b="${i}" aria-label="${l} Hz"></div><span>${l}</span></div>`).join("");
-  $("#vol2").value = VOLV; $("#volout").textContent = Math.round(VOLV*100)+"%"; $("#eqstat").textContent = eqStatus();
+  $("#vol2").value = VOLV; $("#volout").textContent = Math.round(VOLV*100)+"% · " + (VOLV > 0.01 ? (20*Math.log10(VOLV)).toFixed(1) : "−∞") + " dB"; $("#eqstat").textContent = eqStatus();
+  $("#eqfoot").textContent = current && !current.local ? "IP STREAM: " + [current.bitrate ? current.bitrate + " KBPS" : "", (current.codec || "").toUpperCase()].filter(Boolean).join(" ") : "Yerel dosya / bekleme";
   eqScopeStart();
 }
 let eqScopeRAF=0, eqScopeT=0;
@@ -2656,7 +2689,9 @@ function eqScopeStart(){
     ctx.clearRect(0,0,W,H); const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#0a1c27");bg.addColorStop(1,"#081019");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
     ctx.strokeStyle="rgba(140,180,190,.12)";ctx.lineWidth=1;for(let y=22;y<H;y+=22){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
     const n=48,bw=W/n;for(let i=0;i<n;i++){let v=anGraph?data[Math.min(data.length-1,Math.floor(Math.pow(i/n,1.7)*data.length))]/255:0.08+0.05*Math.sin(now/450+i*.48);v=Math.max(.035,v);const h=v*(H-15);const gr=ctx.createLinearGradient(0,H-h,0,H);gr.addColorStop(0,"#f3d49b");gr.addColorStop(.55,"#c49a59");gr.addColorStop(1,"#4a9d9d");ctx.fillStyle=gr;ctx.shadowColor="#d7b574";ctx.shadowBlur=anGraph?5:1;ctx.fillRect(i*bw+2,H-h,bw-4,h);}
-    ctx.shadowBlur=0;$("#eqled").textContent=anGraph?"CANLI ANALİZ":"BEKLEME MODU";
+    ctx.shadowBlur=0;ctx.fillStyle="rgba(8,16,25,.82)";ctx.fillRect(0,0,24,H);ctx.fillRect(W-34,0,34,H);ctx.fillStyle="rgba(200,215,230,.6)";ctx.font="10px system-ui";["+6","0","-12","-30","-60"].forEach((t,i)=>ctx.fillText(t,3,12+i*(H-16)/4));
+    {let sm=0;if(anGraph){for(let i=0;i<data.length;i++)sm+=data[i];sm=sm/data.length/255;}else sm=0.18+0.05*Math.sin(now/300);for(let k=0;k<2;k++){const mx=W-27+k*13,mh=(H-26)*Math.min(1,sm*1.9+(k?0.05:0)),mg=ctx.createLinearGradient(0,H-14,0,6);mg.addColorStop(0,"#27e1ff");mg.addColorStop(.6,"#6ee7b7");mg.addColorStop(1,"#ffb347");ctx.fillStyle="rgba(255,255,255,.09)";ctx.fillRect(mx,6,8,H-20);ctx.fillStyle=mg;ctx.fillRect(mx,H-14-mh,8,mh);}ctx.fillStyle="rgba(200,215,230,.7)";ctx.fillText("L",W-27,H-3);ctx.fillText("R",W-14,H-3);}
+    $("#eqled").textContent=anGraph?"CANLI ANALİZ":"BEKLEME MODU";
   }; eqScopeRAF=requestAnimationFrame(draw);
 }
 
@@ -5551,6 +5586,8 @@ async function tmOpen(pre) {
     });
   })();
 })();
+
+setInterval(() => { try { document.body.dataset.live = current && !current.local && current.stream && wantPlay ? "1" : "0"; } catch (e) {} }, 700);
 </script>
 </body>
 </html>
