@@ -5588,6 +5588,131 @@ async function tmOpen(pre) {
 })();
 
 setInterval(() => { try { document.body.dataset.live = current && !current.local && current.stream && wantPlay ? "1" : "0"; } catch (e) {} }, 700);
+
+// ---- Müzik Sihirbazı, menü illüstrasyonları, ikonlu başlık ----
+(function () {
+  const W = '<g stroke="#000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none">', E = "</g>";
+  const AR = {
+    help: '<path d="M50 12h34a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8H66l-10 9v-9h-6a8 8 0 0 1-8-8V20a8 8 0 0 1 8-8z"/><path d="M58 24h.1M67 24h.1M76 24h.1" stroke-width="5"/>',
+    look: '<path d="M70 10a22 22 0 1 0 0 44c4 0 5-3 3-6-2-4 0-7 5-7h6c6 0 10-4 10-10 0-12-10-21-24-21z"/><path d="M56 26h.1M64 20h.1M76 21h.1M54 38h.1" stroke-width="5"/>',
+    land: '<rect x="42" y="16" width="52" height="32" rx="6"/><path d="M50 32h5l3-7 5 14 4-10 3 3h8"/>',
+    sound: '<rect x="52" y="10" width="26" height="44" rx="6"/><circle cx="65" cy="36" r="8"/><circle cx="65" cy="19" r="2.5"/><path d="M88 22c4 6 4 14 0 20M95 16c7 10 7 22 0 32"/>',
+    night: '<path d="M82 14a20 20 0 1 0 14 34 16 16 0 0 1-14-34z"/><path d="M52 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" stroke-width="2.6"/>',
+    play: '<circle cx="68" cy="32" r="20"/><path d="M62 23l16 9-16 9z"/>',
+    dj: '<path d="M48 40V34a20 20 0 0 1 40 0v6"/><rect x="44" y="38" width="9" height="14" rx="3"/><rect x="83" y="38" width="9" height="14" rx="3"/>',
+    disc: '<circle cx="68" cy="32" r="20"/><path d="M76 24l-5 12-12 5 5-12z"/>',
+    globe: '<circle cx="68" cy="32" r="20"/><ellipse cx="68" cy="32" rx="8" ry="20"/><path d="M48 32h40M52 20h32M52 44h32"/>',
+    tv: '<rect x="44" y="20" width="48" height="32" rx="6"/><path d="M58 12l10 8 10-8"/>',
+    widget: '<rect x="50" y="14" width="16" height="16" rx="4"/><rect x="70" y="14" width="16" height="16" rx="4"/><rect x="50" y="34" width="16" height="16" rx="4"/><rect x="70" y="34" width="16" height="16" rx="4"/>',
+    chart: '<path d="M52 50V34M64 50V18M76 50V28M88 50V22"/>',
+    start: '<path d="M68 10l6 14 15 1-11 10 4 15-14-8-14 8 4-15-11-10 15-1z"/>',
+    data: '<ellipse cx="68" cy="18" rx="20" ry="7"/><path d="M48 18v28c0 4 9 7 20 7s20-3 20-7V18M48 32c0 4 9 7 20 7s20-3 20-7"/>',
+    car: '<path d="M46 40l4-14a6 6 0 0 1 6-4h24a6 6 0 0 1 6 4l4 14"/><rect x="42" y="40" width="52" height="10" rx="4"/><path d="M52 50v4M84 50v4" stroke-width="5"/>',
+    sun: '<circle cx="68" cy="32" r="11"/><path d="M68 10v6M68 48v6M46 32h6M84 32h6M52 16l4 4M80 44l4 4M84 16l-4 4M56 44l-4 4"/>',
+    share: '<circle cx="52" cy="32" r="6"/><circle cx="84" cy="18" r="6"/><circle cx="84" cy="46" r="6"/><path d="M57 29l22-9M57 35l22 9"/>'
+  };
+  const url = k => "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64">' + W + AR[k] + E + "</svg>") + "\")";
+  const DR = { carModeBtn: "car", gdBtn: "help", bgBtn: "dj", wakeBtn: "sun", shareRadioBtn: "share", eqb: "sound", themeb: "look", npOpen: "play", sleep: "night", vzb: "chart" };
+  const st = document.createElement("style"); st.id = "mwCss";
+  st.textContent = ".xa-h{position:relative;overflow:hidden}.xa-h::before,.drawer-setting::before{content:\"\";position:absolute;right:34px;top:6px;bottom:6px;width:92px;background:var(--accent);opacity:.34;-webkit-mask:var(--art) center/contain no-repeat;mask:var(--art) center/contain no-repeat;pointer-events:none;transition:opacity .25s}" +
+    ".drawer-setting{position:relative;overflow:hidden}.drawer-setting:not([data-art])::before{display:none}.drawer-setting[data-art]::before{right:50px}.drawer-setting::after{content:\"\";position:absolute;right:-30px;top:-30px;width:130px;height:130px;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 22%,transparent),transparent 65%);pointer-events:none}" +
+    ".xa-h::after{content:\"\";position:absolute;right:-30px;top:-34px;width:150px;height:150px;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 20%,transparent),transparent 65%);pointer-events:none}.xa.open .xa-h::before{opacity:.6}" +
+    ".xa-t{position:relative;z-index:1}.xa-c{position:relative;z-index:1}" +
+    ".modesw button span{display:none}.modesw button{padding:8px 11px;font-size:16px}" +
+    ".topicon{border-radius:13px!important;background:color-mix(in srgb,var(--accent) 9%,var(--panel))!important;border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line))!important;backdrop-filter:blur(8px)}" +
+    ".aibtn{margin-left:auto;color:var(--accent);position:relative}.aibtn+.gsbtn{margin-left:8px}.aibtn::after{content:\"\";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}" +
+    "#vxMw{position:fixed;inset:0;z-index:2450;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,5,11,.72);backdrop-filter:blur(12px);opacity:0;transition:opacity .22s}#vxMw.on{opacity:1}" +
+    "#vxMw .mw-c{width:min(560px,100%);max-height:92dvh;display:flex;flex-direction:column;padding:20px 16px calc(16px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-bottom:0;background:radial-gradient(circle at 90% 0%,color-mix(in srgb,var(--accent) 26%,transparent),transparent 45%),linear-gradient(160deg,#17202c,#0b1018);color:#f3eee4;overflow:auto}" +
+    "#vxMw .mw-g{margin:12px 0 2px}#vxMw .mw-g>b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9eacbc;margin-bottom:7px}#vxMw .mw-ch{display:flex;flex-wrap:wrap;gap:7px}" +
+    "#vxMw .mw-ch button,#vxMw .mw-rf button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:inherit;border-radius:999px;padding:8px 13px;font:inherit;font-size:13px;cursor:pointer}#vxMw .mw-ch button.on,#vxMw .mw-rf button.on{background:var(--accent);color:var(--on,#07101c);border-color:transparent;font-weight:800}" +
+    "#vxMw .mw-r{display:flex;gap:8px;margin:14px 0 4px}#vxMw .mw-r input{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:#101925;color:#f3eee4;font:inherit;font-size:14px}#vxMw .mw-go{border:0;border-radius:14px;padding:0 18px;font-weight:800;background:var(--accent);color:var(--on,#07101c);font-size:14px}" +
+    "#vxMw .mw-plan{margin-top:14px;padding:13px;border-radius:18px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:rgba(255,255,255,.05)}#vxMw .mw-plan h3{margin:0 0 3px;font-size:17px}#vxMw .mw-plan p{margin:0 0 10px;font-size:12.5px;color:#9eacbc;line-height:1.4}#vxMw .shr{display:flex;gap:10px;overflow-x:auto;padding:2px 0 8px}" +
+    "#vxMw .mw-rf{display:flex;gap:7px;overflow-x:auto;padding:4px 0;scrollbar-width:none}#vxMw .mw-rf button{flex:none}#vxMw .mw-pa{border:0;border-radius:12px;padding:10px 16px;font-weight:800;background:var(--accent);color:var(--on,#07101c);font:inherit;font-weight:800;margin-bottom:8px}#vxMw .mw-n{font-size:11px;color:#8393a5;margin-top:10px;line-height:1.45}#vxMw .mw-n a,#vxMw .mw-n button{color:var(--accent);background:none;border:0;font:inherit;font-size:11px;text-decoration:underline;padding:0}";
+  document.head.appendChild(st);
+  function art() {
+    document.querySelectorAll(".xa[data-g]").forEach(x => { const k = x.dataset.g; if (AR[k]) x.style.setProperty("--art", url(k)); });
+    for (const id in DR) { const b = document.getElementById(id); if (b && !b.dataset.art) { b.dataset.art = "1"; b.style.setProperty("--art", url(DR[id])); } }
+  }
+  try { const rs = renderSettings; renderSettings = function () { rs.apply(this, arguments); art(); }; } catch (e) {}
+  art(); setTimeout(art, 1500);
+
+  // ---- Müzik Sihirbazı ----
+  const fold = s => String(s || "").toLowerCase().replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c");
+  const MOOD = { enerjik: ["dance", "electro", "rock"], sakin: ["chill", "ambient", "lounge"], mutlu: ["pop", "dance", "funk"], huzunlu: ["slow", "ballad", "arabesk"], romantik: ["romantic", "love songs", "slow"], nostaljik: ["oldies", "80s", "90s"] };
+  const ACT = { calisirken: ["lofi", "instrumental", "ambient"], spor: ["dance", "electro", "rock"], yolculuk: ["pop", "rock", "hits"], uyku: ["sleep", "ambient", "relax"], yemek: ["jazz", "lounge", "bossa nova"], parti: ["dance", "club", "pop"] };
+  const LB = { enerjik: "Enerjik", sakin: "Sakin", mutlu: "Mutlu", huzunlu: "Hüzünlü", romantik: "Romantik", nostaljik: "Nostaljik", calisirken: "Çalışırken", spor: "Spor", yolculuk: "Yolculuk", uyku: "Uyumadan", yemek: "Yemekte", parti: "Parti" };
+  const GEN = { pop: "pop", rock: "rock", rap: "rap", hiphop: "hip hop", caz: "jazz", jazz: "jazz", klasik: "classical", piyano: "piano", elektronik: "electronic", dans: "dance", haber: "news", turku: "turkish folk", halk: "turkish folk", arabesk: "arabesk", fantezi: "arabesk", metal: "metal", blues: "blues", reggae: "reggae", latin: "latin", country: "country", lofi: "lofi", sozsuz: "instrumental", enstruman: "instrumental", akustik: "acoustic", sanat: "turkish classical", "90lar": "90s", "80ler": "80s", "70ler": "70s", eski: "oldies", yeni: "hits", hit: "hits" };
+  const KW = { enerjik: ["enerji", "hareketli", "coskulu", "hizli", "tempolu", "canli"], sakin: ["sakin", "huzur", "dingin", "rahat", "sessiz", "yumusak", "gevse"], mutlu: ["mutlu", "neseli", "keyif", "iyi hisset", "gul"], huzunlu: ["huzun", "hüzün", "uzgun", "aglamak", "kirik", "melankol", "ayrilik"], romantik: ["romantik", "ask", "sevgili", "sevdig"], nostaljik: ["nostalji", "eski", "anilar", "gecmis", "yillar"], calisirken: ["calis", "ders", "odak", "konsantr", "ofis", "kod"], spor: ["spor", "kosu", "antrenman", "fitness", "gym", "yuru"], yolculuk: ["yol", "araba", "arac", "seyahat", "trafik", "surus"], uyku: ["uyku", "uyu", "gece", "dinlen"], yemek: ["yemek", "aksam yemegi", "kahvalti", "kafe"], parti: ["parti", "eglen", "dans", "kutlama", "club"] };
+  let S = null;
+  const empty = () => ({ m: [], a: [], g: [], l: "", v: "", txt: "", e: 0, sh: 0 });
+  const tg = (arr, k) => { const i = arr.indexOf(k); i < 0 ? arr.push(k) : arr.splice(i, 1); };
+  function parse(t) {
+    const f = fold(t), o = { m: [], a: [], g: [] };
+    for (const k in KW) if (KW[k].some(w => f.indexOf(fold(w)) >= 0)) (MOOD[k] ? o.m : o.a).push(k);
+    for (const w of f.split(/[^a-z0-9]+/)) if (GEN[w] && o.g.indexOf(GEN[w]) < 0) o.g.push(GEN[w]);
+    o.l = /turkce|turk |yerli/.test(f + " ") ? "tr" : /yabanci|ingilizce|english/.test(f) ? "en" : "";
+    o.v = /sozsuz|enstruman|vokalsiz/.test(f) ? "instr" : "";
+    if (/daha enerjik|hareketlen/.test(f)) o.e = 1; if (/daha sakin|sakinle/.test(f)) o.e = -1;
+    return o;
+  }
+  function tags() {
+    const o = parse(S.txt || ""), m = S.m.concat(o.m), a = S.a.concat(o.a);
+    let t = [];
+    if (S.v === "instr" || o.v) t = ["instrumental", "ambient", "piano", "lofi"];
+    m.forEach(k => t = t.concat(MOOD[k].slice(0, 2))); a.forEach(k => t = t.concat(ACT[k].slice(0, 2)));
+    t = S.g.concat(o.g, t);
+    if (S.e > 0) t = ["dance", "rock"].concat(t); if (S.e < 0) t = ["chill", "ambient"].concat(t);
+    if (!t.length) { const top = Object.entries((typeof TASTE !== "undefined" && TASTE.tg) || {}).sort((x, y) => y[1] - x[1]).map(x => x[0]).slice(0, 3); t = top.length ? top : ["pop", "hits"]; }
+    return { t: [...new Set(t)].slice(0, 4), l: S.l || o.l, labels: [...new Set(m.concat(a))].map(k => LB[k]).concat(o.g.map(x => x[0].toUpperCase() + x.slice(1))), instr: S.v === "instr" || !!o.v };
+  }
+  async function run(el) {
+    const box = el.querySelector("#mwOut"); box.innerHTML = '<div class="mw-plan"><p>Plan hazırlanıyor…</p></div>';
+    const p = tags(), lang = p.l === "tr" ? "&language=turkish" : p.l === "en" ? "&language=english" : "";
+    const lists = [];
+    for (const t of p.t) {
+      try { const l = dedupe(await api("/json/stations/search?hidebroken=true&hls=0&order=clickcount&reverse=true&limit=40&tag=" + encodeURIComponent(t) + lang), 40); const off = (S.sh * 3) % Math.max(1, l.length); lists.push(l.slice(off).concat(l.slice(0, off))); } catch (e) { lists.push([]); }
+    }
+    const seen = new Set(), out = []; for (let i = 0; i < 8 && out.length < 16; i++) lists.forEach(a => { const s = a[i]; if (s && !seen.has(s.id) && out.length < 16) { seen.add(s.id); out.push(s); } });
+    if (!out.length) { box.innerHTML = '<div class="mw-plan"><h3>Radyo bulunamadı</h3><p>Seçimi biraz genişlet ya da internet bağlantını kontrol et.</p></div>'; return; }
+    SHL.mw = out;
+    const ttl = (p.labels.length ? p.labels.slice(0, 3).join(" · ") : "Senin için") + (p.l === "tr" ? " · Türkçe" : p.l === "en" ? " · Yabancı" : "") + (p.instr ? " · Sözsüz" : "");
+    box.innerHTML = '<div class="mw-plan"><h3>' + esc(ttl) + ' planı</h3><p>' + out.length + " canlı radyo · aranan türler: " + p.t.map(esc).join(", ") + '</p><button type="button" class="mw-pa" data-pa="1">▶ Hepsini sırayla çal</button><div class="shr">' + out.map(s => tileH(s, "mw")).join("") + '</div><div class="mw-rf"><button data-rf="up">⚡ Daha enerjik</button><button data-rf="dn">🍃 Daha sakin</button><button data-rf="tr">🇹🇷 Sadece Türkçe</button><button data-rf="in">🎹 Sözsüz</button><button data-rf="sh">🔀 Karıştır</button></div></div>' +
+      '<div class="mw-n">Bu bir yapay zekâ değil, kural tabanlı bir eşleştirme. Radyo listesi canlı alınır, bu yüzden hep günceldir. Daha özel bir isteğin varsa <button type="button" data-ask="1">Claude’a sor ↗</button></div>';
+  }
+  function mwOpen() {
+    let el = document.getElementById("vxMw"); if (el) el.remove();
+    if (!S) S = empty();
+    el = document.createElement("div"); el.id = "vxMw";
+    const grp = (t, key, arr) => '<div class="mw-g"><b>' + t + '</b><div class="mw-ch">' + arr.map(x => '<button type="button" data-k="' + key + '" data-v="' + x[0] + '">' + x[1] + "</button>").join("") + "</div></div>";
+    el.innerHTML = '<div class="mw-c" role="dialog" aria-label="Müzik sihirbazı"><div class="drawer-head"><div><span class="drawer-kicker">VOXORA ✨</span><h2>Nasıl müzik istiyorsun?</h2><p>Birkaç seçim yap ya da yaz, sana radyo planı çıkarayım.</p></div><button class="drawer-close" type="button" data-x="1" aria-label="Kapat">✕</button></div>' +
+      grp("Ruh halin", "m", [["enerjik", "⚡ Enerjik"], ["sakin", "🍃 Sakin"], ["mutlu", "😊 Mutlu"], ["huzunlu", "🌧️ Hüzünlü"], ["romantik", "💗 Romantik"], ["nostaljik", "📻 Nostaljik"]]) +
+      grp("Ne yapıyorsun?", "a", [["calisirken", "💻 Çalışırken"], ["spor", "🏃 Spor"], ["yolculuk", "🚗 Yolculuk"], ["uyku", "🌙 Uyumadan"], ["yemek", "🍽️ Yemekte"], ["parti", "🪩 Parti"]]) +
+      grp("Dil", "l", [["tr", "🇹🇷 Türkçe"], ["en", "🌍 Yabancı"], ["", "Fark etmez"]]) +
+      grp("Söz", "v", [["", "Sözlü"], ["instr", "🎹 Sözsüz"]]) +
+      '<div class="mw-r"><input id="mwIn" type="text" placeholder="ya da yaz: yağmurlu pazar, sakin caz…" autocomplete="off"><button type="button" class="mw-go" data-go="1">Plan yap</button></div><div id="mwOut"></div></div>';
+    document.body.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+    const sync = () => el.querySelectorAll("[data-k]").forEach(b => { const k = b.dataset.k, v = b.dataset.v; b.classList.toggle("on", k === "m" || k === "a" ? S[k].indexOf(v) >= 0 : S[k] === v); });
+    sync();
+    const close = () => { el.classList.remove("on"); setTimeout(() => el.remove(), 230); };
+    const go = () => { S.txt = el.querySelector("#mwIn").value.trim(); S.sh = 0; run(el); };
+    el.querySelector("#mwIn").addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+    el.addEventListener("click", e => {
+      if (e.target === el || e.target.closest("[data-x]")) return close();
+      const c = e.target.closest("[data-k]"); if (c) { const k = c.dataset.k, v = c.dataset.v; if (k === "m" || k === "a") tg(S[k], v); else S[k] = v; sync(); return; }
+      if (e.target.closest("[data-go]")) return go();
+      if (e.target.closest("[data-pa]")) { const l = SHL.mw || []; if (l.length) { activeQ = l; play(l[0]); toast("▶ Plan çalıyor"); close(); } return; }
+      if (e.target.closest("[data-ask]")) { const q = "Voxora internet radyo uygulamasında şu tarzda müzik dinlemek istiyorum: " + (el.querySelector("#mwIn").value || tags().labels.join(", ") || "bana önerin") + ". Hangi tür ve ülke radyolarını önerirsin?"; window.open("https://claude.ai/new?q=" + encodeURIComponent(q), "_blank"); return; }
+      const r = e.target.closest("[data-rf]"); if (r) { const k = r.dataset.rf; if (k === "up") S.e = 1; else if (k === "dn") S.e = -1; else if (k === "tr") S.l = "tr"; else if (k === "in") S.v = "instr"; else S.sh++; sync(); run(el); }
+    });
+  }
+  window.mwOpen = mwOpen;
+  const aiSvg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.8 4.7L17.5 9.5l-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z"/><path d="M18 14l.9 2.1 2.1.9-2.1.9L18 20l-.9-2.1-2.1-.9 2.1-.9z"/></svg>';
+  ["gsOpen", "gsOpen2"].forEach((id, i) => {
+    const g = document.getElementById(id); if (!g || document.getElementById("mwOpen" + i)) return;
+    const b = document.createElement("button"); b.type = "button"; b.id = "mwOpen" + i; b.className = "topicon aibtn"; b.title = "Müzik sihirbazı"; b.setAttribute("aria-label", "Nasıl müzik istiyorsun?"); b.innerHTML = aiSvg;
+    g.parentNode.insertBefore(b, g); b.addEventListener("click", mwOpen);
+  });
+})();
 </script>
 </body>
 </html>
