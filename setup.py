@@ -205,6 +205,132 @@ public class StreamProxy {
 }
 """
 
+DL_PLUGIN = r"""package PKG;
+
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+
+@CapacitorPlugin(name = "VxDl")
+public class VxDlPlugin extends Plugin {
+    private final Set<String> stops = Collections.synchronizedSet(new HashSet<String>());
+
+    private File dir() {
+        File d = new File(getContext().getFilesDir(), "pod");
+        if (!d.exists()) d.mkdirs();
+        return d;
+    }
+
+    private static String safe(String s) {
+        return s == null ? "x" : s.replaceAll("[^A-Za-z0-9_.-]", "_");
+    }
+
+    @PluginMethod
+    public void download(final PluginCall call) {
+        final String url = call.getString("url");
+        final String name = safe(call.getString("name", "x.mp3"));
+        if (url == null) { call.reject("url yok"); return; }
+        stops.remove(name);
+        new Thread(new Runnable() {
+            @Override public void run() {
+                HttpURLConnection c = null;
+                File tmp = new File(dir(), name + ".part");
+                File out = new File(dir(), name);
+                try {
+                    String u = url;
+                    for (int i = 0; i < 8; i++) {
+                        c = (HttpURLConnection) new URL(u).openConnection();
+                        c.setInstanceFollowRedirects(false);
+                        c.setConnectTimeout(15000);
+                        c.setReadTimeout(30000);
+                        c.setRequestProperty("User-Agent", "Mozilla/5.0 Voxora");
+                        c.setRequestProperty("Accept", "*/*");
+                        int code = c.getResponseCode();
+                        if (code >= 300 && code < 400) {
+                            String l = c.getHeaderField("Location");
+                            c.disconnect();
+                            if (l == null) throw new IOException("yonlendirme");
+                            u = new URL(new URL(u), l).toString();
+                            continue;
+                        }
+                        if (code >= 400) throw new IOException("http " + code);
+                        break;
+                    }
+                    long total = c.getContentLength();
+                    InputStream in = c.getInputStream();
+                    FileOutputStream fo = new FileOutputStream(tmp);
+                    byte[] buf = new byte[65536];
+                    int n;
+                    long got = 0, last = 0;
+                    boolean stopped = false;
+                    while ((n = in.read(buf)) > 0) {
+                        if (stops.contains(name)) { stopped = true; break; }
+                        fo.write(buf, 0, n);
+                        got += n;
+                        long now = System.currentTimeMillis();
+                        if (now - last > 400) {
+                            last = now;
+                            JSObject p = new JSObject();
+                            p.put("name", name);
+                            p.put("got", got);
+                            p.put("total", total);
+                            notifyListeners("dlp", p);
+                        }
+                    }
+                    fo.flush();
+                    fo.close();
+                    in.close();
+                    if (stopped) { tmp.delete(); stops.remove(name); call.reject("iptal"); return; }
+                    if (out.exists()) out.delete();
+                    if (!tmp.renameTo(out)) throw new IOException("kaydedilemedi");
+                    JSObject r = new JSObject();
+                    r.put("path", out.getAbsolutePath());
+                    r.put("size", out.length());
+                    call.resolve(r);
+                } catch (Exception e) {
+                    try { tmp.delete(); } catch (Exception x) { }
+                    call.reject("indirilemedi: " + e.getMessage());
+                } finally {
+                    try { if (c != null) c.disconnect(); } catch (Exception x) { }
+                }
+            }
+        }).start();
+    }
+
+    @PluginMethod
+    public void cancel(PluginCall call) {
+        stops.add(safe(call.getString("name", "x")));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void remove(PluginCall call) {
+        try { new File(dir(), safe(call.getString("name", "x"))).delete(); } catch (Exception e) { }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void info(PluginCall call) {
+        File d = dir();
+        JSObject r = new JSObject();
+        r.put("free", d.getUsableSpace());
+        r.put("path", d.getAbsolutePath());
+        call.resolve(r);
+    }
+}
+"""
+
 PROXY_PLUGIN = r"""package PKG;
 
 import com.getcapacitor.JSObject;
@@ -734,6 +860,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(StreamProxyPlugin.class);
         registerPlugin(VxWidgetPlugin.class);
         registerPlugin(VxSchedPlugin.class);
+        registerPlugin(VxDlPlugin.class);
         super.onCreate(savedInstanceState);
         inst = new java.lang.ref.WeakReference<MainActivity>(this);
         handleCmd(getIntent());
@@ -950,6 +1077,7 @@ public class ScreenKeeperPlugin extends Plugin {
         open(os.path.join(d2, "IcyPlugin.java"), "w", encoding="utf-8").write(ICY_PLUGIN.replace("PKG", pkg2))
         open(os.path.join(d2, "StreamProxy.java"), "w", encoding="utf-8").write(PROXY_JAVA.replace("PKG", pkg2))
         open(os.path.join(d2, "StreamProxyPlugin.java"), "w", encoding="utf-8").write(PROXY_PLUGIN.replace("PKG", pkg2))
+        open(os.path.join(d2, "VxDlPlugin.java"), "w", encoding="utf-8").write(DL_PLUGIN.replace("PKG", pkg2))
     try:
         globe_frames(res)
     except Exception as e:

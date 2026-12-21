@@ -6107,6 +6107,63 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   const SUBK = "dr-pods", POSK = "dr-podpos", CCK = "dr-podcc";
   let SUBS = load(SUBK, []), POS = load(POSK, {}), CC = load(CCK, (typeof LANG !== "undefined" && LANG === "en") ? "us" : "tr"), RATE = +load("dr-podrate", 1) || 1;
   const posSave = () => { try { const ks = Object.keys(POS); if (ks.length > 400) ks.sort((a, b) => (POS[a].at || 0) - (POS[b].at || 0)).slice(0, ks.length - 300).forEach(k => delete POS[k]); save(POSK, POS); } catch (e) {} };
+  // ---- Çevrim dışı indirmeler ----
+  const pk = () => { try { return current && (current.pkey || current.stream); } catch (e) { return ""; } };
+  const OFFK = "dr-podoff", OFF = load(OFFK, {}), DLP = {}, DLC = {}; let dlL = false, dlArm = "", dlTm = null;
+  const offSave = () => save(OFFK, OFF);
+  const nat = () => { try { return !!(isNative() && plug("VxDl")); } catch (e) { return false; } };
+  const extOf = u => { const m = /\.(mp3|m4a|aac|ogg|oga|wav|mp4|opus)(?:$|\?)/i.exec(String(u).split("#")[0]); return m ? m[1].toLowerCase().replace("oga", "ogg") : "mp3"; };
+  const mbs = b => b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(b / 1e6)) + " MB";
+  function idb() { return new Promise((ok, no) => { const q = indexedDB.open("vxpod", 1); q.onupgradeneeded = () => q.result.createObjectStore("b"); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); }
+  async function idbPut(k, v) { const d = await idb(); return new Promise((ok, no) => { const t = d.transaction("b", "readwrite"); t.objectStore("b").put(v, k); t.oncomplete = () => ok(); t.onerror = () => no(t.error); }); }
+  async function idbGet(k) { const d = await idb(); return new Promise((ok, no) => { const q = d.transaction("b").objectStore("b").get(k); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); }
+  async function idbDel(k) { try { const d = await idb(); d.transaction("b", "readwrite").objectStore("b").delete(k); } catch (e) {} }
+  let blobU = "";
+  async function offUrl(e) {
+    const o = OFF[e.id]; if (!o) return "";
+    try {
+      if (o.path) return window.Capacitor.convertFileSrc("file://" + o.path);
+      const b = await idbGet(e.id); if (!b) { delete OFF[e.id]; offSave(); return ""; }
+      if (blobU) URL.revokeObjectURL(blobU); blobU = URL.createObjectURL(b); return blobU;
+    } catch (x) { return ""; }
+  }
+  const DLSVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>';
+  function dlIcon(id) { return OFF[id] ? "✓" : DLP[id] != null ? (DLP[id] >= 0 ? DLP[id] + "%" : "…") : DLSVG; }
+  function dlUi(id) { if (!el) return; el.querySelectorAll('[data-dl="' + id + '"]').forEach(b => { b.innerHTML = dlIcon(id); b.classList.toggle("ok", !!OFF[id]); b.classList.toggle("busy", DLP[id] != null); }); el.querySelectorAll('.pd-ep[data-ep="' + id + '"] small').forEach(x => { const h = x.dataset.m; if (h != null) x.textContent = h + (OFF[id] ? (h ? " · " : "") + "⤓ " + T3("Çevrim dışı", "Offline", "آفلاین") : ""); }); }
+  async function dlStart(s, e) {
+    if (OFF[e.id] || DLP[e.id] != null) return;
+    if (!navigator.onLine) { toast(T3("İnternet yok, indirilemez", "No connection, can't download", "اینترنت نیست")); return; }
+    DLP[e.id] = 0; dlUi(e.id);
+    const meta = { id: e.id, t: e.t, u: e.u, d: e.d, ms: e.ms, art: e.art || s.art, s: { id: s.id, name: s.name, art: s.art, by: s.by, cc: s.cc || CC }, at: Date.now() };
+    let ok = false;
+    try {
+      if (nat()) {
+        const N = plug("VxDl"), name = "e" + e.id + "." + extOf(e.u);
+        if (!dlL) { dlL = true; try { N.addListener("dlp", p => { const id = String(p.name || "").replace(/^e/, "").replace(/\.\w+$/, ""); if (DLP[id] != null) { DLP[id] = p.total > 0 ? Math.min(99, Math.round(p.got / p.total * 100)) : -1; dlUi(id); } }); } catch (x) {} }
+        const r = await N.download({ url: e.u, name }); meta.path = r.path; meta.size = r.size || 0; meta.name = name;
+      } else {
+        const ac = new AbortController(); DLC[e.id] = ac;
+        const r = await fetch(e.u, { signal: ac.signal }); if (!r.ok) throw new Error("http");
+        const tot = +r.headers.get("content-length") || 0; if (tot > 250e6) throw new Error("big");
+        const rd = r.body.getReader(), parts = []; let got = 0;
+        for (;;) { const x = await rd.read(); if (x.done) break; parts.push(x.value); got += x.value.length; if (tot) { const p = Math.min(99, Math.round(got / tot * 100)); if (p !== DLP[e.id]) { DLP[e.id] = p; dlUi(e.id); } } }
+        const blob = new Blob(parts, { type: r.headers.get("content-type") || "audio/mpeg" });
+        await idbPut(e.id, blob); meta.size = blob.size;
+      }
+      OFF[e.id] = meta; offSave(); ok = true; toast("⤓ " + T3("İndirildi: ", "Downloaded: ", "دانلود شد: ") + e.t);
+    } catch (x) {
+      if (!/iptal|abort/i.test(String(x && (x.message || x)))) toast(nat() ? T3("İndirilemedi. İnternetini kontrol et.", "Download failed. Check your connection.", "دانلود نشد. اینترنت را بررسی کن.") : T3("Tarayıcı bu bölümü indirmeye izin vermiyor. Uygulamada (APK) çalışır.", "The browser blocks this download. It works in the app.", "مرورگر اجازه نمی‌دهد. در برنامه کار می‌کند."), 4500);
+    }
+    delete DLP[e.id]; delete DLC[e.id]; dlUi(e.id); if (ok) { try { libUpd(); } catch (x) {} }
+  }
+  function dlCancel(id) { try { if (nat()) { const o = EREG.get(id); plug("VxDl").cancel({ name: "e" + id + "." + extOf(o ? o.e.u : "") }); } else if (DLC[id]) DLC[id].abort(); } catch (e) {} }
+  async function dlDel(id) { const o = OFF[id]; if (!o) return; try { if (o.path && nat()) await plug("VxDl").remove({ name: o.name }); else await idbDel(id); } catch (e) {} delete OFF[id]; offSave(); dlUi(id); try { libUpd(); } catch (x) {} if (el && V.v === "home") home(); }
+  function dlSec() {
+    const ids = Object.keys(OFF).sort((a, b) => (OFF[b].at || 0) - (OFF[a].at || 0)); if (!ids.length) return "";
+    const tot = ids.reduce((n, i) => n + (OFF[i].size || 0), 0);
+    return '<div class="pd-sec"><b><span>' + T3("İndirilenler", "Downloads", "دانلودها") + " · " + ids.length + " · " + mbs(tot) + '</span><button type="button" class="pd-clr" data-dlall="1">' + T3("Tümünü sil", "Delete all", "حذف همه") + "</button></b>" + ids.map(i => { const o = OFF[i]; return epH(reg(o.s), { id: o.id, t: o.t, u: o.u, d: o.d, ms: o.ms, art: o.art }); }).join("") + "</div>";
+  }
+
   const REG = new Map(), EREG = new Map();
   const reg = s => { const o = Object.assign(REG.get(s.id) || {}, s); REG.set(s.id, o); return o; };
   const big = u => String(u || "").replace(/\/\d+x\d+bb\.(jpg|png)$/, "/400x400bb.jpg");
@@ -6145,25 +6202,26 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   // Oynatıcı bağlantısı: bölümler mevcut çalarda çalar, kaldığın yer kaydedilir
   const isPod = () => { try { return !!(current && current.pod); } catch (e) { return false; } };
   let podErrN = 0, podSeek = null, wT = null, lastSec = -1, lastSave = 0, drag = false;
-  function epObj(s, e) { return { id: "pod:" + e.id, name: e.t, stream: e.u, url: e.u, favicon: e.art || s.art, country: s.name, tags: "podcast", local: true, pod: true, show: { id: s.id, name: s.name, art: s.art, by: s.by, cc: s.cc || CC }, epd: e.d, ems: e.ms }; }
-  function playEp(s, e) { const o = epObj(s, e); try { activeQ = [o]; } catch (x) {} podErrN = 0; play(o); toast("🎙 " + e.t); setTimeout(epSync, 300); }
+  function epObj(s, e) { return { id: "pod:" + e.id, name: e.t, stream: e.u, url: e.u, favicon: e.art || s.art, country: s.name, tags: "podcast", local: true, pod: true, pkey: e.u, show: { id: s.id, name: s.name, art: s.art, by: s.by, cc: s.cc || CC }, epd: e.d, ems: e.ms }; }
+  async function playEp(s, e) { const o = epObj(s, e); const off = await offUrl(e); if (off) { o.stream = off; o.url = off; o.offline = true; } try { activeQ = [o]; } catch (x) {} podErrN = 0; play(o); toast((off ? "⤓ " : "🎙 ") + e.t); setTimeout(epSync, 300); }
   window.vxPodPlay = playEp;
-  onA("loadedmetadata", () => { if (!isPod()) return; const r = POS[current.stream]; const p = podSeek != null ? podSeek : (r && !r.done ? r.t : 0); podSeek = null; if (p > 5 && (!isFinite(audio.duration) || p < audio.duration - 8)) { try { audio.currentTime = p; } catch (e) {} } });
+  onA("loadedmetadata", () => { if (!isPod()) return; const r = POS[pk()]; const p = podSeek != null ? podSeek : (r && !r.done ? r.t : 0); podSeek = null; if (p > 5 && (!isFinite(audio.duration) || p < audio.duration - 8)) { try { audio.currentTime = p; } catch (e) {} } });
   onA("playing", () => { clearTimeout(wT); if (isPod()) { podErrN = 0; try { audio.playbackRate = RATE; } catch (e) {} const n = document.getElementById("nps"); if (n) n.textContent = "🎙 " + current.show.name; } else if (audio.playbackRate !== 1) { try { audio.playbackRate = 1; } catch (e) {} } nowUpd(); epSync(); });
   onA("timeupdate", () => {
     if (!isPod()) return; const t = audio.currentTime, d = audio.duration, sec = Math.floor(t); if (sec === lastSec) return; lastSec = sec;
     const n = document.getElementById("nps"); if (n && !audio.paused) n.textContent = "🎙 " + fmt(t) + (isFinite(d) && d > 0 ? " / " + fmt(d) : "") + " · " + current.show.name;
-    if (Date.now() - lastSave > 5000 && t > 3) { lastSave = Date.now(); POS[current.stream] = { t, d: isFinite(d) ? d : 0, at: Date.now(), s: current.show, e: { id: current.id.slice(4), t: current.name, u: current.stream, d: current.epd, ms: current.ems, art: current.favicon } }; posSave(); }
+    if (Date.now() - lastSave > 5000 && t > 3) { lastSave = Date.now(); POS[pk()] = { t, d: isFinite(d) ? d : 0, at: Date.now(), s: current.show, e: { id: current.id.slice(4), t: current.name, u: pk(), d: current.epd, ms: current.ems, art: current.favicon } }; posSave(); }
     nowUpd();
   });
-  onA("pause", () => { if (isPod() && audio.currentTime > 3 && POS[current.stream]) { POS[current.stream].t = audio.currentTime; posSave(); } nowUpd(); epSync(); });
-  onA("ended", () => { if (!isPod()) return; const r = POS[current.stream] || (POS[current.stream] = { s: current.show, e: { id: current.id.slice(4), t: current.name, u: current.stream, d: current.epd, ms: current.ems, art: current.favicon } }); r.done = true; r.t = 0; r.at = Date.now(); posSave(); nowUpd(); epSync(); });
+  onA("pause", () => { if (isPod() && audio.currentTime > 3 && POS[pk()]) { POS[pk()].t = audio.currentTime; posSave(); } nowUpd(); epSync(); });
+  onA("ended", () => { if (!isPod()) return; const r = POS[pk()] || (POS[pk()] = { s: current.show, e: { id: current.id.slice(4), t: current.name, u: pk(), d: current.epd, ms: current.ems, art: current.favicon } }); r.done = true; r.t = 0; r.at = Date.now(); posSave(); nowUpd(); epSync(); });
   onA("waiting", () => { if (!isPod()) return; clearTimeout(wT); wT = setTimeout(() => { if (isPod() && wantPlay && audio.readyState < 3) podErr(); }, 20000); });
   onA("error", () => { if (isPod() && wantPlay) podErr(); });
   function podErr() {
     podErrN++; const n = document.getElementById("nps");
     if (podErrN > 4) { if (n) n.textContent = T3("Bölüm açılamadı, internetini kontrol et", "Episode failed, check your connection", "قسمت باز نشد، اینترنت را بررسی کن"); return; }
-    const s = current, p = audio.currentTime > 3 ? audio.currentTime : (POS[s.stream] && POS[s.stream].t) || 0;
+    const s = current, p = audio.currentTime > 3 ? audio.currentTime : (POS[pk()] && POS[pk()].t) || 0;
+    if (s.offline) { s.offline = false; s.stream = s.pkey; s.url = s.pkey; try { const id = s.id.slice(4); if (OFF[id]) { dlDel(id); } } catch (x) {} }
     if (n) n.textContent = T3("Yeniden bağlanıyor", "Reconnecting", "اتصال دوباره") + " (" + podErrN + ")…";
     setTimeout(() => { if (current !== s || !wantPlay) return; try { if (audio !== aPlain) useEl(aPlain); } catch (e) {} podSeek = p; audio.src = s.stream; audio.play().catch(() => {}); }, 1200 * podErrN);
   }
@@ -6177,31 +6235,35 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   const loading = () => empty(T3("Yükleniyor…", "Loading…", "در حال بارگذاری…"));
   function cardH(s) { s = reg(s); return '<button type="button" class="pd-card" data-show="' + esc(s.id) + '">' + (s.art ? '<img loading="lazy" src="' + esc(s.art) + '" alt="">' : '<span class="pd-ph">🎙</span>') + (s.nw ? "<i></i>" : "") + "<b>" + esc(s.name) + "</b><small>" + esc(s.by || "") + "</small></button>"; }
   function epH(s, e) {
-    EREG.set(e.id, { s, e }); const r = POS[e.u], on = isPod() && current.stream === e.u;
+    EREG.set(e.id, { s, e }); const r = POS[e.u], on = isPod() && pk() === e.u;
     const pr = r && !r.done && r.d ? Math.min(100, r.t / r.d * 100) : 0;
     let dt = ""; try { if (e.d) { const D = new Date(e.d); dt = D.toLocaleDateString(loc(), D.getFullYear() === new Date().getFullYear() ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" }); } } catch (x) {}
-    const meta = [dt, e.ms ? Math.max(1, Math.round(e.ms / 60000)) + " " + T3("dk", "min", "دقیقه") : "", r && r.done ? "✓ " + T3("Dinlendi", "Played", "شنیده شد") : pr ? T3("Kaldığın yer ", "Resume at ", "ادامه از ") + fmt(r.t) : ""].filter(Boolean).join(" · ");
-    return '<button type="button" class="pd-ep' + (on ? " on" : "") + (r && r.done ? " done" : "") + '" data-ep="' + esc(e.id) + '"><img loading="lazy" src="' + esc(e.art || s.art || "") + '" alt=""><span><b>' + esc(e.t) + "</b><small>" + esc(meta) + "</small>" + (pr ? '<em><s style="width:' + pr.toFixed(1) + '%"></s></em>' : "") + '</span><span class="pd-pl">' + (on && !audio.paused ? "❚❚" : "▶") + "</span></button>";
+    const m0 = [dt, e.ms ? Math.max(1, Math.round(e.ms / 60000)) + " " + T3("dk", "min", "دقیقه") : "", r && r.done ? "✓ " + T3("Dinlendi", "Played", "شنیده شد") : pr ? T3("Kaldığın yer ", "Resume at ", "ادامه از ") + fmt(r.t) : ""].filter(Boolean).join(" · ");
+    const meta = m0 + (OFF[e.id] ? (m0 ? " · " : "") + "⤓ " + T3("Çevrim dışı", "Offline", "آفلاین") : "");
+    return '<button type="button" class="pd-ep' + (on ? " on" : "") + (r && r.done ? " done" : "") + '" data-ep="' + esc(e.id) + '"><img loading="lazy" src="' + esc(e.art || s.art || "") + '" alt=""><span><b>' + esc(e.t) + '</b><small data-m="' + esc(m0) + '">' + esc(meta) + "</small>" + (pr ? '<em><s style="width:' + pr.toFixed(1) + '%"></s></em>' : "") + '</span><span class="pd-dl' + (OFF[e.id] ? " ok" : DLP[e.id] != null ? " busy" : "") + '" role="button" tabindex="0" data-dl="' + esc(e.id) + '" aria-label="' + T3("Çevrim dışı indir", "Download for offline", "دانلود آفلاین") + '">' + dlIcon(e.id) + '</span><span class="pd-pl">' + (on && !audio.paused ? "❚❚" : "▶") + "</span></button>";
   }
-  function epSync() { if (!el) return; el.querySelectorAll(".pd-ep").forEach(b => { const x = EREG.get(b.dataset.ep), on = !!x && isPod() && current.stream === x.e.u; b.classList.toggle("on", on); const p = b.querySelector(".pd-pl"); if (p) p.textContent = on && !audio.paused ? "❚❚" : "▶"; }); }
+  function epSync() { if (!el) return; el.querySelectorAll(".pd-ep").forEach(b => { const x = EREG.get(b.dataset.ep), on = !!x && isPod() && pk() === x.e.u; b.classList.toggle("on", on); const p = b.querySelector(".pd-pl"); if (p) p.textContent = on && !audio.paused ? "❚❚" : "▶"; }); }
   function nowUpd() {
     const n = el && el.querySelector("#pdNow"); if (!n) return;
     if (!isPod()) { if (n.innerHTML) n.innerHTML = ""; return; }
-    const t = audio.currentTime || 0, d = isFinite(audio.duration) ? audio.duration : 0;
+    const t = audio.currentTime || 0, d = isFinite(audio.duration) ? audio.duration : 0, id = current.id.slice(4);
     if (!n.querySelector(".pd-now")) {
-      n.innerHTML = '<div class="pd-now"><b></b><small></small><input type="range" min="0" max="1000" value="0" aria-label="' + T3("Konum", "Position", "موقعیت") + '"><div class="pd-ctl"><button type="button" data-sk="-15" aria-label="15 sn geri">↺ 15</button><button type="button" class="pd-pp" data-pp="1"></button><button type="button" data-sk="30" aria-label="30 sn ileri">30 ↻</button><button type="button" data-rt="1" aria-label="' + T3("Hız", "Speed", "سرعت") + '"></button></div></div>';
+      n.innerHTML = '<div class="pd-now"><div class="pd-cov"><img alt=""></div><b></b><small></small><input type="range" min="0" max="1000" value="0" aria-label="' + T3("Konum", "Position", "موقعیت") + '"><div class="pd-tm"><span class="t1">0:00</span><span class="t2"></span></div><div class="pd-ctl"><button type="button" data-rt="1" aria-label="' + T3("Hız", "Speed", "سرعت") + '"></button><button type="button" data-sk="-15" aria-label="15 sn geri">↺ 15</button><button type="button" class="pd-pp" data-pp="1"></button><button type="button" data-sk="30" aria-label="30 sn ileri">30 ↻</button><button type="button" class="pd-dln" data-dl="" aria-label="' + T3("Çevrim dışı indir", "Download for offline", "دانلود آفلاین") + '"></button></div></div>';
       const rg = n.querySelector("input");
-      rg.addEventListener("input", () => { drag = true; const dd = audio.duration; if (isFinite(dd) && dd > 0) n.querySelector("small").textContent = current.show.name + " · " + fmt(rg.value / 1000 * dd) + " / " + fmt(dd); });
+      rg.addEventListener("input", () => { drag = true; const dd = audio.duration; if (isFinite(dd) && dd > 0) { n.querySelector(".t1").textContent = fmt(rg.value / 1000 * dd); n.querySelector(".t2").textContent = "-" + fmt(dd - rg.value / 1000 * dd); } });
       rg.addEventListener("change", () => { drag = false; const dd = audio.duration; if (isFinite(dd) && dd > 0) { try { audio.currentTime = rg.value / 1000 * dd; } catch (e) {} } });
     }
-    n.querySelector("b").textContent = current.name;
-    if (!drag) { n.querySelector("small").textContent = current.show.name + " · " + fmt(t) + (d ? " / " + fmt(d) : ""); if (d) n.querySelector("input").value = Math.round(t / d * 1000); }
+    const im = n.querySelector(".pd-cov img"), src = current.favicon || (current.show && current.show.art) || ""; if (im.getAttribute("src") !== src) { if (src) im.setAttribute("src", src); else im.removeAttribute("src"); }
+    n.querySelector(".pd-now b").textContent = current.name;
+    n.querySelector(".pd-now small").textContent = current.show.name + (current.offline ? " · ⤓ " + T3("Çevrim dışı", "Offline", "آفلاین") : "");
+    if (!drag) { n.querySelector(".t1").textContent = fmt(t); n.querySelector(".t2").textContent = d ? "-" + fmt(Math.max(0, d - t)) : ""; if (d) n.querySelector("input").value = Math.round(t / d * 1000); }
     n.querySelector("[data-pp]").textContent = audio.paused ? "▶" : "❚❚"; n.querySelector("[data-rt]").textContent = RATE + "×";
+    const db = n.querySelector(".pd-dln"); if (db && db.dataset.dl !== id) { db.dataset.dl = id; } if (db) { db.innerHTML = dlIcon(id); db.classList.toggle("ok", !!OFF[id]); db.classList.toggle("busy", DLP[id] != null); }
   }
   function body() { return el && el.querySelector("#pdBody"); }
   function home() {
     V.v = "home"; const b = body(); if (!b) return;
-    let h = '<div id="pdNow"></div>';
+    let h = '<div id="pdNow"></div>' + dlSec();
     const cont = Object.keys(POS).map(u => POS[u]).filter(r => r && !r.done && r.t > 20 && r.e && r.s).sort((a, b) => b.at - a.at).slice(0, 5);
     if (cont.length) h += '<div class="pd-sec"><b>' + T3("Kaldığın yerden devam", "Continue listening", "ادامه شنیدن") + "</b>" + cont.map(r => epH(reg(r.s), r.e)).join("") + "</div>";
     if (SUBS.length) h += '<div class="pd-sec"><b>' + T3("Aboneliklerim", "My subscriptions", "اشتراک‌های من") + '</b><div class="pd-row">' + SUBS.map(cardH).join("") + "</div></div>";
@@ -6213,7 +6275,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     try { const l = await top(V.g); if (my !== tok || !el) return; box.innerHTML = l.length ? l.map(cardH).join("") : empty(T3("Liste boş", "Empty list", "فهرست خالی است")); }
     catch (e) {
       try { const g = GEN.find(x => x[0] === V.g) || GEN[0]; const l = await search(V.g ? T3(g[1], g[2], g[3]) : "podcast"); if (my !== tok || !el) return; box.innerHTML = l.map(cardH).join("") || empty(T3("Liste boş", "Empty list", "فهرست خالی است")); }
-      catch (x) { if (my === tok && el) box.innerHTML = empty(T3("Liste alınamadı. İnternet bağlantını kontrol et.", "Could not load. Check your connection.", "فهرست دریافت نشد. اینترنت را بررسی کن.")); }
+      catch (x) { if (my === tok && el) box.innerHTML = empty(navigator.onLine ? T3("Liste alınamadı. İnternet bağlantını kontrol et.", "Could not load. Check your connection.", "فهرست دریافت نشد. اینترنت را بررسی کن.") : T3("Çevrim dışısın. İndirdiğin bölümleri yukarıdan dinleyebilirsin.", "You are offline. Play your downloads above.", "آفلاین هستی. دانلودها را از بالا پخش کن.")); }
     }
   }
   let resQ = "", resL = null;
@@ -6274,7 +6336,15 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     if (t === el || t.closest("[data-x]")) return close();
     if (t.closest("[data-back]")) { if (V.v === "show" && V.from === "res" && resQ) return doSearch(resQ); return home(); }
     const c = t.closest("[data-show]"); if (c) { const s = REG.get(c.dataset.show); if (s) { V.from = V.v; openShow(s); } return; }
-    const ep = t.closest("[data-ep]"); if (ep) { const x = EREG.get(ep.dataset.ep); if (!x) return; if (isPod() && current.stream === x.e.u) { const pp = document.getElementById("pp"); if (pp) pp.click(); } else playEp(x.s, x.e); return; }
+    const dlb = t.closest("[data-dlall]"); if (dlb) { if (dlArm !== "all") { dlArm = "all"; dlb.textContent = T3("Emin misin? Dokun", "Sure? Tap", "مطمئنی؟ بزن"); clearTimeout(dlTm); dlTm = setTimeout(() => { dlArm = ""; if (el && V.v === "home") home(); }, 3500); return; } dlArm = ""; Object.keys(OFF).forEach(i => dlDel(i)); return; }
+    const dl = t.closest("[data-dl]"); if (dl) {
+      e.stopPropagation(); const id = dl.dataset.dl; if (!id) return;
+      if (OFF[id]) { if (dlArm !== id) { dlArm = id; toast(T3("Silmek için tekrar dokun", "Tap again to delete", "برای حذف دوباره بزن")); clearTimeout(dlTm); dlTm = setTimeout(() => { dlArm = ""; }, 3000); return; } dlArm = ""; dlDel(id); return; }
+      if (DLP[id] != null) { dlCancel(id); return; }
+      let x = EREG.get(id); if (!x && isPod() && current.id === "pod:" + id) x = { s: reg(current.show), e: { id, t: current.name, u: current.pkey, d: current.epd, ms: current.ems, art: current.favicon } };
+      if (x) dlStart(x.s, x.e); return;
+    }
+    const ep = t.closest("[data-ep]"); if (ep) { const x = EREG.get(ep.dataset.ep); if (!x) return; if (isPod() && pk() === x.e.u) { const pp = document.getElementById("pp"); if (pp) pp.click(); } else playEp(x.s, x.e); return; }
     if (t.closest("[data-sub]")) { if (V.show) toggleSub(V.show); return; }
     const g = t.closest("[data-g]"); if (g) { V.g = g.dataset.g; el.querySelectorAll("[data-g]").forEach(b => b.classList.toggle("on", b === g)); loadTop(); return; }
     const cc = t.closest("[data-cc]"); if (cc) { CC = cc.dataset.cc; save(CCK, CC); resQ = ""; el.querySelectorAll("[data-cc]").forEach(b => b.classList.toggle("on", b === cc)); loadTop(); return; }
@@ -6417,6 +6487,111 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     Object.keys(T).forEach(k => { if (!I18N[k]) I18N[k] = T[k]; });
   } catch (e) {}
 })();
+
+// ---- Podcast: büyük kapaklı oynatıcı + indirme arayüzü, Ayarlar'da Canlı keşif kartı ----
+(function () {
+  const st = document.createElement("style"); st.id = "vxrCss";
+  st.textContent = [
+    "#vxMw .pd-now{margin-top:14px;padding:18px 16px 14px;text-align:center;border-radius:28px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:radial-gradient(120% 70% at 50% 0,color-mix(in srgb,var(--accent) 22%,transparent),transparent 72%),rgba(255,255,255,.045);box-shadow:0 0 34px color-mix(in srgb,var(--accent) 16%,transparent)}",
+    "#vxMw .pd-cov{width:min(66vw,270px);aspect-ratio:1;margin:0 auto 16px;border-radius:26px;overflow:hidden;background:rgba(255,255,255,.07);box-shadow:0 18px 44px rgba(0,0,0,.55),0 0 38px color-mix(in srgb,var(--accent) 32%,transparent);transition:transform .45s cubic-bezier(.2,.8,.2,1)}",
+    "body:not(.playing) #vxMw .pd-cov{transform:scale(.93)}",
+    "#vxMw .pd-cov img{display:block;width:100%;height:100%;object-fit:cover}#vxMw .pd-cov img:not([src]){visibility:hidden}",
+    "#vxMw .pd-now>b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;font-size:17.5px;line-height:1.25}",
+    "#vxMw .pd-now>small{display:block;margin-top:3px;font-size:13px}",
+    "#vxMw .pd-now input{margin:14px 0 4px}",
+    "#vxMw .pd-tm{display:flex;justify-content:space-between;font-size:11.5px;color:#9aa3b2;font-variant-numeric:tabular-nums;margin-bottom:10px}",
+    "#vxMw .pd-ctl{justify-content:center;gap:10px}#vxMw .pd-ctl .pd-pp{width:66px;height:66px;font-size:22px;box-shadow:0 0 26px color-mix(in srgb,var(--accent) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}",
+    "#vxMw .pd-ctl button:not(.pd-pp){min-width:46px;height:46px;padding:0 10px;border-radius:23px;font-size:13px}",
+    "#vxMw .pd-dl,#vxMw .pd-dln{flex:none;display:grid;place-items:center;min-width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.16);color:#c9d0dc;font-size:11.5px;font-weight:800;cursor:pointer;font-variant-numeric:tabular-nums}",
+    "#vxMw .pd-dl.ok,#vxMw .pd-dln.ok{color:#fff;border-color:transparent;background:color-mix(in srgb,var(--accent) 70%,#000);font-size:16px}",
+    "#vxMw .pd-dl.busy,#vxMw .pd-dln.busy{color:var(--accent);border-color:var(--accent)}",
+    "#vxMw .pd-clr{border:1px solid rgba(255,255,255,.18);background:none;color:#c9d0dc;border-radius:999px;padding:5px 12px;font:inherit;font-size:11.5px;letter-spacing:0;text-transform:none;cursor:pointer}",
+    "body.podplay .player:not(.open) .pl{width:52px!important;height:52px!important;border-radius:12px!important}",
+    /* Ayarlar: Canlı keşif kartı */
+    ".vxs-hub{margin:0 0 12px;padding:14px;border-radius:22px;border:1px solid var(--cline,var(--line));background:radial-gradient(120% 80% at 100% 0,color-mix(in srgb,var(--accent) 12%,transparent),transparent 60%),var(--card,var(--panel));color:var(--cink,var(--ink))}",
+    ".vxs-h{display:flex;align-items:center;gap:12px}.vxs-ic{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}.vxs-ic svg{width:24px;height:24px}",
+    ".vxs-t{flex:1;min-width:0}.vxs-t b{display:block;font-size:16px}.vxs-t small{color:var(--cmute,var(--mute));font-size:12px}",
+    ".vxs-live{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--accent);padding:4px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}",
+    ".vxs-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 12px}.vxs-st{padding:11px 6px;border-radius:15px;text-align:center;background:color-mix(in srgb,var(--cink,var(--ink)) 4%,transparent);border:1px solid var(--cline,var(--line))}.vxs-st b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.vxs-st span{font-size:11px;color:var(--cmute,var(--mute))}",
+    ".vxs-al{padding:12px;border-radius:17px;border:1px solid var(--cline,var(--line));background:color-mix(in srgb,var(--cink,var(--ink)) 3%,transparent)}",
+    ".vxs-al h4{margin:0 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--cmute,var(--mute))}",
+    ".vxs-time{display:block;width:100%;box-sizing:border-box;height:54px;border-radius:15px;border:1px solid var(--cline,var(--line));background:color-mix(in srgb,var(--cink,var(--ink)) 4%,transparent);color:var(--cink,var(--ink));font:inherit;font-size:26px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;color-scheme:dark}html[data-lt] .vxs-time{color-scheme:light}",
+    ".vxs-q{display:flex;gap:6px;margin-top:9px}.vxs-q button{flex:1;min-width:0;border:1px solid var(--cline,var(--line));background:transparent;color:var(--cink,var(--ink));border-radius:999px;padding:7px 0;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}.vxs-q button.on{border-color:var(--accent);color:var(--accent)}",
+    ".vxs-row{display:flex;gap:8px;margin-top:10px}.vxs-row button{height:48px;border-radius:15px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}#stAlSet{flex:1;border:0;background:var(--accent);color:var(--on,#fff)}#stAlCancel{padding:0 18px;border:1px solid var(--cline,var(--line));background:transparent;color:var(--cink,var(--ink))}",
+    ".vxs-note{margin-top:10px;font-size:12.5px;line-height:1.45;color:var(--cmute,var(--mute))}.vxs-note.ok{color:var(--cink,var(--ink))}",
+    ".vxs-go{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.vxs-go button{flex:1;min-width:120px;height:44px;border-radius:14px;border:1px solid var(--cline,var(--line));background:transparent;color:var(--cink,var(--ink));font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}"
+  ].join("");
+  document.head.appendChild(st);
+
+  // alt çubuk: podcast çalarken kapak biraz büyür
+  const pc = () => { try { document.body.classList.toggle("podplay", !!(current && current.pod)); } catch (e) {} };
+  onA("playing", pc); onA("pause", pc); onA("loadedmetadata", pc);
+
+  const L3 = (a, e, f) => (typeof LANG !== "undefined" && LANG === "en") ? e : (typeof LANG !== "undefined" && LANG === "fa") ? f : a;
+  const pad = n => String(n).padStart(2, "0");
+  const GLOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg>';
+  function days() { try { return new Set(drHistory.map(x => new Date(x.playedAt).toDateString())).size; } catch (e) { return 0; } }
+  function html() {
+    let mins = 0, cnt = 0; try { mins = Math.floor(drListenSeconds / 60); cnt = drHistory.length; } catch (e) {}
+    return '<div class="vxs-h"><span class="vxs-ic">' + GLOBE + '</span><span class="vxs-t"><b>' + L3("Canlı keşif", "Live discovery", "کشف زنده") + "</b><small>" + L3("Dinleme özetin ve radyo alarmın", "Your listening summary and radio alarm", "خلاصه شنیدن و زنگ رادیو") + '</small></span><span class="vxs-live">' + L3("CANLI", "LIVE", "زنده") + "</span></div>" +
+      '<div class="vxs-stats"><div class="vxs-st"><b id="stMin">' + mins + "</b><span>" + L3("Dinleme dakikası", "Minutes listened", "دقیقه شنیدن") + '</span></div><div class="vxs-st"><b id="stCnt">' + cnt + "</b><span>" + L3("Farklı radyo", "Different stations", "رادیوی مختلف") + '</span></div><div class="vxs-st"><b id="stDay">' + days() + "</b><span>" + L3("Dinleme günü", "Days listened", "روز شنیدن") + "</span></div></div>" +
+      '<div class="vxs-al"><h4>' + L3("Radyo alarmı", "Radio alarm", "زنگ رادیو") + '</h4><input type="time" id="stAlClock" class="vxs-time" value="' + load("dr-alclock", "07:30") + '" aria-label="' + L3("Alarm saati", "Alarm time", "ساعت زنگ") + '"><div class="vxs-q">' + ["06:30", "07:00", "07:30", "08:00", "09:00"].map(t => '<button type="button" data-sq="' + t + '">' + t + "</button>").join("") + '</div><div class="vxs-row"><button type="button" id="stAlSet">' + L3("Alarm kur", "Set alarm", "تنظیم زنگ") + '</button><button type="button" id="stAlCancel">' + L3("İptal", "Cancel", "لغو") + '</button></div><div class="vxs-note" id="stAlNote"></div></div>' +
+      '<div class="vxs-go"><button type="button" data-hubmw="1">' + L3("Müzik sihirbazı", "Music wizard", "جادوگر موسیقی") + '</button><button type="button" data-pod="1">Podcast</button></div>';
+  }
+  function sync() {
+    const g = id => document.getElementById(id); if (!g("stAlNote")) return;
+    try { g("stMin").textContent = Math.floor(drListenSeconds / 60); g("stCnt").textContent = drHistory.length; g("stDay").textContent = days(); } catch (e) {}
+    const nt = g("stAlNote"), a = load("dr-alarm", null);
+    if (a && a.when > Date.now()) {
+      const d = new Date(a.when), now = new Date(), tm = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const day = d.toDateString() === now.toDateString() ? L3("Bugün", "Today", "امروز") : d.toDateString() === tm.toDateString() ? L3("Yarın", "Tomorrow", "فردا") : d.toLocaleDateString(L3("tr-TR", "en-GB", "fa"), { day: "numeric", month: "long" });
+      nt.textContent = "⏰ " + day + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + " · " + a.station.name; nt.classList.add("ok");
+    } else {
+      nt.classList.remove("ok");
+      let c = null; try { c = current && !current.local ? current : null; } catch (e) {}
+      nt.textContent = c ? L3("Çalacak radyo: ", "Station: ", "رادیو: ") + c.name : L3("Önce bir radyo çal, alarm onunla kurulur.", "Play a station first; the alarm uses it.", "اول یک رادیو پخش کن؛ زنگ با آن تنظیم می‌شود.");
+    }
+    const cl = g("stAlClock"); document.querySelectorAll("[data-sq]").forEach(b => b.classList.toggle("on", !!cl && b.dataset.sq === cl.value));
+  }
+  function setAl() {
+    const c = document.getElementById("stAlClock"), nt = document.getElementById("stAlNote"); if (!c || !c.value) return;
+    let cur = null; try { cur = current && !current.local ? current : null; } catch (e) {}
+    if (!cur) { nt.classList.remove("ok"); nt.textContent = L3("Önce bir radyo çal, alarm onunla kurulur.", "Play a station first; the alarm uses it.", "اول یک رادیو پخش کن؛ زنگ با آن تنظیم می‌شود."); return; }
+    const p = c.value.split(":").map(Number), d = new Date(); d.setHours(p[0], p[1], 0, 0); if (d.getTime() <= Date.now() + 30000) d.setDate(d.getDate() + 1);
+    save("dr-alclock", c.value);
+    const hc = document.getElementById("fhAlarmClock"); if (hc) hc.value = c.value;
+    const tmp = document.createElement("div"); tmp.hidden = true;
+    let t = document.getElementById("fhAlarmTime"), s = document.getElementById("fhAlarmStatus");
+    if (!t) { t = document.createElement("input"); t.id = "fhAlarmTime"; tmp.appendChild(t); }
+    if (!s) { s = document.createElement("div"); s.id = "fhAlarmStatus"; tmp.appendChild(s); }
+    document.body.appendChild(tmp);
+    t.value = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(p[0]) + ":" + pad(p[1]);
+    try { drSetAlarm(); } catch (e) {}
+    tmp.remove(); sync(); try { toast("⏰ " + L3("Alarm kuruldu", "Alarm set", "زنگ تنظیم شد")); } catch (e) {}
+  }
+  function addHub() {
+    const body = document.getElementById("ayarBody"); if (!body) return;
+    const old = body.querySelector(".vxs-hub"); if (old) { sync(); return; }
+    const anchor = body.querySelector(".qc[data-pod]") || body.querySelector(".qc"); if (!anchor) return;
+    const c = document.createElement("section"); c.className = "vxs-hub"; c.innerHTML = html(); anchor.parentNode.insertBefore(c, anchor.nextSibling); sync();
+    try { if (typeof LANG !== "undefined" && LANG !== "tr") trWalk(c); } catch (e) {}
+  }
+  document.addEventListener("click", e => {
+    const q = e.target.closest("[data-sq]"); if (q) { const c = document.getElementById("stAlClock"); if (c) { c.value = q.dataset.sq; save("dr-alclock", c.value); sync(); } return; }
+    if (e.target.closest("#stAlSet")) { setAl(); return; }
+    if (e.target.closest("#stAlCancel")) { clearTimeout(drAlarmTimer); save("dr-alarm", null); const nt = document.getElementById("stAlNote"); if (nt) { nt.classList.remove("ok"); nt.textContent = L3("Alarm iptal edildi.", "Alarm cancelled.", "زنگ لغو شد."); } return; }
+  });
+  document.addEventListener("change", e => { if (e.target && e.target.id === "stAlClock") { save("dr-alclock", e.target.value); sync(); } });
+  try { const rs = renderSettings; renderSettings = function () { rs.apply(this, arguments); addHub(); }; } catch (e) {}
+  addHub(); setTimeout(addHub, 1800);
+  onA("playing", sync);
+  setInterval(() => { if (document.getElementById("stAlNote")) sync(); }, 15000);
+  try {
+    const T = { "Radyo alarmı": ["Radio alarm", "زنگ رادیو"], "Çevrim dışı": ["Offline", "آفلاین"] };
+    Object.keys(T).forEach(k => { if (!I18N[k]) I18N[k] = T[k]; });
+  } catch (e) {}
+})();
+
 </script>
 </body>
 </html>
