@@ -6129,7 +6129,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   }
   const DLSVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>';
   function dlIcon(id) { return OFF[id] ? "✓" : DLP[id] != null ? (DLP[id] >= 0 ? DLP[id] + "%" : "…") : DLSVG; }
-  function dlUi(id) { if (!el) return; el.querySelectorAll('[data-dl="' + id + '"]').forEach(b => { b.innerHTML = b.classList.contains("pd-dln") ? dlPill(id) : dlIcon(id); b.classList.toggle("ok", !!OFF[id]); b.classList.toggle("busy", DLP[id] != null); }); el.querySelectorAll('.pd-ep[data-ep="' + id + '"] small').forEach(x => { const h = x.dataset.m; if (h != null) x.textContent = h + (OFF[id] ? (h ? " · " : "") + "⤓ " + T3("Çevrim dışı", "Offline", "آفلاین") : ""); }); }
+  function dlUi(id) { if (el) el.querySelectorAll('[data-dl="' + id + '"]').forEach(b => { if (b.classList.contains("pd-dln")) return; b.innerHTML = b.classList.contains("pd-dx") ? dxTxt(id) : dlIcon(id); b.classList.toggle("ok", !!OFF[id]); b.classList.toggle("busy", DLP[id] != null); }); try { nowUpd(); mUpd(); tabsUpd(); } catch (x) {} }
   async function dlStart(s, e) {
     if (OFF[e.id] || DLP[e.id] != null) return;
     if (!navigator.onLine) { toast(T3("İnternet yok, indirilemez", "No connection, can't download", "اینترنت نیست")); return; }
@@ -6157,7 +6157,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     delete DLP[e.id]; delete DLC[e.id]; dlUi(e.id); if (ok) { try { libUpd(); } catch (x) {} }
   }
   function dlCancel(id) { try { if (nat()) { const o = EREG.get(id); plug("VxDl").cancel({ name: "e" + id + "." + extOf(o ? o.e.u : "") }); } else if (DLC[id]) DLC[id].abort(); } catch (e) {} }
-  async function dlDel(id) { const o = OFF[id]; if (!o) return; try { if (o.path && nat()) await plug("VxDl").remove({ name: o.name }); else await idbDel(id); } catch (e) {} delete OFF[id]; offSave(); dlUi(id); try { libUpd(); } catch (x) {} if (el && V.v === "home") home(); }
+  async function dlDel(id) { const o = OFF[id]; if (!o) return; try { if (o.path && nat()) await plug("VxDl").remove({ name: o.name }); else await idbDel(id); } catch (e) {} delete OFF[id]; offSave(); dlUi(id); try { libUpd(); } catch (x) {} if (el && V.v === "home") home(); else if (el && V.v === "tab") tabOpen(V.tab); }
   function dlSec() {
     const ids = Object.keys(OFF).sort((a, b) => (OFF[b].at || 0) - (OFF[a].at || 0)); if (!ids.length) return "";
     const tot = ids.reduce((n, i) => n + (OFF[i].size || 0), 0);
@@ -6179,6 +6179,69 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   }
   const dlPill = id => "<i>" + dlIcon(id) + "</i><span>" + (OFF[id] ? T3("İndirildi", "Saved", "ذخیره شد") : DLP[id] != null ? T3("İniyor", "Saving", "در حال دانلود") : T3("İndir", "Download", "دانلود")) + "</span>";
   function hdr() { if (el) { el.classList.toggle("sub", V.v !== "home"); const b = body(); if (b) setTimeout(miniUpd, 0); } }
+  // ---- Kenar sekmeleri (Devam · İndirilen · Beğeni) ve ana çalar düğmeleri ----
+  const SV = (p, f) => '<svg viewBox="0 0 24 24" width="22" height="22" fill="' + (f ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>";
+  const HEART = f => SV('<path d="M12 20.5s-7.4-4.5-9.4-9C1.1 8.1 3 4.5 6.6 4.5c2.1 0 3.6 1.1 5.4 3 1.8-1.9 3.3-3 5.4-3 3.6 0 5.5 3.6 4 7-2 4.5-9.4 9-9.4 9z"/>', f);
+  const BK = SV('<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4v4h4"/><text x="12.3" y="15.4" font-size="7.6" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none">15</text>');
+  const FW = SV('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4h-4"/><text x="11.7" y="15.4" font-size="7.6" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none">30</text>');
+  const TIC = { cont: SV('<circle cx="12" cy="12" r="8.5"/><path d="M10 8.8v6.4l5-3.2z" fill="currentColor"/>'), dl: SV('<path d="M12 4v10m0 0-4-4m4 4 4-4M5 19.5h14"/>'), like: HEART(false) };
+  const TABL = () => ({ cont: T3("Devam", "Resume", "ادامه"), dl: T3("İndirilen", "Saved", "دانلود"), like: T3("Beğeni", "Liked", "پسند") });
+  const contList = () => Object.keys(POS).map(u => POS[u]).filter(r => r && !r.done && r.t > 20 && r.e && r.s).sort((a, b) => b.at - a.at).slice(0, 30);
+  const tabN = k => k === "cont" ? contList().length : k === "dl" ? Object.keys(OFF).length : LIKES.length;
+  let tabsDrag = false;
+  function tabsMk() {
+    if (!el || el.querySelector("#pdTabs")) return;
+    const w = document.createElement("div"); w.id = "pdTabs"; const L = TABL();
+    w.innerHTML = ["cont", "dl", "like"].map(k => '<button type="button" class="pt-t" data-ptab="' + k + '" aria-label="' + L[k] + '"><span class="pt-i">' + TIC[k] + '</span><span class="pt-l">' + L[k] + '</span><em class="pt-n"></em></button>').join("");
+    el.appendChild(w); tabsPos(); tabsUpd();
+    let sy = 0, sx = 0, oy = 0, mv = false, id = null;
+    w.addEventListener("pointerdown", e => { id = e.pointerId; sy = e.clientY; sx = e.clientX; oy = w.getBoundingClientRect().top; mv = false; });
+    w.addEventListener("pointermove", e => { if (id !== e.pointerId) return; if (!mv && Math.abs(e.clientY - sy) + Math.abs(e.clientX - sx) > 10) { mv = true; try { w.setPointerCapture(id); } catch (x) {} w.classList.add("drag"); } if (mv) { const y = Math.max(70, Math.min(innerHeight - w.offsetHeight - 70, oy + e.clientY - sy)); w.style.top = y + "px"; } });
+    const up = e => { if (id !== e.pointerId) return; id = null; if (mv) { w.classList.remove("drag"); const p = { side: e.clientX < innerWidth / 2 ? "l" : "r", y: Math.max(0.1, Math.min(0.85, (w.getBoundingClientRect().top) / innerHeight)) }; save("dr-podtabs", p); tabsPos(); tabsDrag = true; setTimeout(() => { tabsDrag = false; }, 350); } };
+    w.addEventListener("pointerup", up); w.addEventListener("pointercancel", up);
+  }
+  function tabsPos() { const w = el && el.querySelector("#pdTabs"); if (!w) return; const p = load("dr-podtabs", { side: "r", y: 0.46 }); w.dataset.side = p.side; w.style.top = Math.round(p.y * innerHeight) + "px"; }
+  function tabsUpd() { const w = el && el.querySelector("#pdTabs"); if (!w) return; w.querySelectorAll("[data-ptab]").forEach(b => { const n = tabN(b.dataset.ptab); const em = b.querySelector(".pt-n"); em.textContent = n > 99 ? "99+" : n || ""; em.hidden = !n; b.classList.toggle("on", V.v === "tab" && V.tab === b.dataset.ptab); }); }
+  function tabOpen(k) {
+    V.v = "tab"; V.tab = k; hdr(); const b = body(); if (!b) return; const L = TABL();
+    let h = '<div id="pdNow"></div>';
+    if (k === "cont") { const l = contList(); h += '<div class="pd-sec"><b>' + T3("Kaldığın yerden devam et", "Continue listening", "ادامه شنیدن") + "</b>" + (l.length ? l.map(r => epH(reg(r.s), r.e)).join("") : empty(T3("Yarım bıraktığın bölüm yok. Bir bölümü dinlemeye başla, buradan devam edersin.", "Nothing in progress yet.", "قسمت نیمه‌کاره‌ای نیست."))) + "</div>"; }
+    else if (k === "dl") h += dlSec() || '<div class="pd-sec"><b>' + L.dl + "</b>" + empty(T3("Henüz indirdiğin bölüm yok. Çalarken ⤓ düğmesine ya da bölümün altındaki “İndir”e dokun.", "No downloads yet.", "هنوز دانلودی نیست.")) + "</div>";
+    else h += likeSec() || '<div class="pd-sec"><b>' + T3("Beğendiklerim", "Liked episodes", "پسندیده‌ها") + "</b>" + empty(T3("Beğendiğin bölüm yok. Çalarken ♡ düğmesine dokun.", "No liked episodes yet.", "هنوز چیزی نپسندیده‌ای.")) + "</div>";
+    b.innerHTML = h; b.scrollTop = 0; nowUpd(); tabsUpd();
+  }
+  function goBack() { if (V.v === "show" && V.from === "res" && resQ) return doSearch(resQ); if (V.v === "show" && V.from === "tab" && V.tab) return tabOpen(V.tab); return home(); }
+  const curEp = () => ({ s: reg(current.show), e: { id: current.id.slice(4), t: current.name, u: current.pkey, d: current.epd, ms: current.ems, art: current.favicon } });
+  function likeCur() { if (!isPod()) return; const x = curEp(); likeToggle(x.s, x.e); nowUpd(); mUpd(); tabsUpd(); if (el && V.v === "tab" && V.tab === "like") tabOpen("like"); }
+  function dlCur() {
+    if (!isPod()) return; const x = curEp(), id = x.e.id;
+    if (OFF[id]) { if (dlArm !== id) { dlArm = id; toast(T3("İndirilen dosyayı silmek için tekrar dokun", "Tap again to delete the download", "برای حذف دوباره بزن")); clearTimeout(dlTm); dlTm = setTimeout(() => { dlArm = ""; }, 3000); return; } dlArm = ""; dlDel(id); return; }
+    if (DLP[id] != null) { dlCancel(id); return; }
+    dlStart(x.s, x.e);
+  }
+  const dxTxt = id => OFF[id] ? "✓ " + T3("İndirildi", "Saved", "ذخیره شد") : DLP[id] != null ? "⤓ " + (DLP[id] >= 0 ? DLP[id] + "%" : "…") : "⤓ " + T3("İndir", "Download", "دانلود");
+  // ana uygulama çalarında podcast düğmeleri
+  function mInit() {
+    const pp = document.getElementById("pp"); if (!pp || document.getElementById("pdmLk")) return;
+    const mk = (id, h, lb) => { const b = document.createElement("button"); b.type = "button"; b.className = "sk2 pdm"; b.id = id; b.innerHTML = h; b.setAttribute("aria-label", lb); return b; };
+    const lk = mk("pdmLk", HEART(false), T3("Beğen", "Like", "پسندیدن")), bk = mk("pdmBk", BK, "15 sn geri"), fw = mk("pdmFw", FW, "30 sn ileri"), dl = mk("pdmDl", DLSVG, T3("İndir", "Download", "دانلود"));
+    pp.parentNode.insertBefore(lk, pp); pp.parentNode.insertBefore(bk, pp); pp.after(fw); fw.after(dl);
+    const np = document.querySelector(".player .np"); if (np && !np.querySelector(".pdm-pr")) { const s = document.createElement("span"); s.className = "pdm-pr"; s.innerHTML = "<s></s>"; np.appendChild(s); }
+  }
+  let mSec = -1;
+  function mUpd() {
+    if (!isPod()) return; mInit(); const id = current.id.slice(4);
+    const lk = document.getElementById("pdmLk"), dl = document.getElementById("pdmDl"); if (!lk) return;
+    const on = isLiked(id); if (lk.dataset.on !== String(on)) { lk.dataset.on = on; lk.innerHTML = HEART(on); lk.classList.toggle("ok", on); }
+    const dh = DLP[id] != null ? '<small>' + (DLP[id] >= 0 ? DLP[id] + "%" : "…") + "</small>" : OFF[id] ? "✓" : DLSVG; if (dl.dataset.h !== dh) { dl.dataset.h = dh; dl.innerHTML = dh; } dl.classList.toggle("ok", !!OFF[id]); dl.classList.toggle("busy", DLP[id] != null);
+    const d = isFinite(audio.duration) ? audio.duration : 0, s = document.querySelector(".pdm-pr s"); if (s) s.style.width = d ? Math.min(100, audio.currentTime / d * 100).toFixed(1) + "%" : "0";
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("#pdmLk,#pdmBk,#pdmFw,#pdmDl"); if (!b || !isPod()) return;
+    if (b.id === "pdmLk") likeCur(); else if (b.id === "pdmDl") dlCur(); else { try { audio.currentTime = Math.max(0, audio.currentTime + (b.id === "pdmBk" ? -15 : 30)); } catch (x) {} }
+  });
+  onA("playing", () => { mInit(); mUpd(); }); onA("pause", mUpd); onA("timeupdate", () => { const s = Math.floor(audio.currentTime || 0); if (s !== mSec) { mSec = s; mUpd(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => checkNew(false), 1500); });
   const REG = new Map(), EREG = new Map();
   const reg = s => { const o = Object.assign(REG.get(s.id) || {}, s); REG.set(s.id, o); return o; };
   const big = u => String(u || "").replace(/\/\d+x\d+bb\.(jpg|png)$/, "/400x400bb.jpg");
@@ -6253,9 +6316,8 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     EREG.set(e.id, { s, e }); const r = POS[e.u], on = isPod() && pk() === e.u;
     const pr = r && !r.done && r.d ? Math.min(100, r.t / r.d * 100) : 0;
     let dt = ""; try { if (e.d) { const D = new Date(e.d); dt = D.toLocaleDateString(loc(), D.getFullYear() === new Date().getFullYear() ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" }); } } catch (x) {}
-    const m0 = [dt, e.ms ? Math.max(1, Math.round(e.ms / 60000)) + " " + T3("dk", "min", "دقیقه") : "", r && r.done ? "✓ " + T3("Dinlendi", "Played", "شنیده شد") : pr ? T3("Kaldığın yer ", "Resume at ", "ادامه از ") + fmt(r.t) : ""].filter(Boolean).join(" · ");
-    const meta = m0 + (OFF[e.id] ? (m0 ? " · " : "") + "⤓ " + T3("Çevrim dışı", "Offline", "آفلاین") : "");
-    return '<button type="button" class="pd-ep' + (on ? " on" : "") + (r && r.done ? " done" : "") + '" data-ep="' + esc(e.id) + '"><img loading="lazy" src="' + esc(e.art || s.art || "") + '" alt=""><span><b>' + esc(e.t) + '</b><small data-m="' + esc(m0) + '">' + esc(meta) + "</small>" + (pr ? '<em><s style="width:' + pr.toFixed(1) + '%"></s></em>' : "") + '</span><span class="pd-dl' + (OFF[e.id] ? " ok" : DLP[e.id] != null ? " busy" : "") + '" role="button" tabindex="0" data-dl="' + esc(e.id) + '" aria-label="' + T3("Çevrim dışı indir", "Download for offline", "دانلود آفلاین") + '">' + dlIcon(e.id) + '</span><span class="pd-pl">' + (on && !audio.paused ? "❚❚" : "▶") + "</span></button>";
+    const meta = [isLiked(e.id) ? "♥" : "", dt, e.ms ? Math.max(1, Math.round(e.ms / 60000)) + " " + T3("dk", "min", "دقیقه") : "", r && r.done ? "✓ " + T3("Dinlendi", "Played", "شنیده شد") : pr ? T3("Kaldığın yer ", "Resume at ", "ادامه از ") + fmt(r.t) : ""].filter(Boolean).join(" · ");
+    return '<button type="button" class="pd-ep' + (on ? " on" : "") + (r && r.done ? " done" : "") + '" data-ep="' + esc(e.id) + '"><img loading="lazy" src="' + esc(e.art || s.art || "") + '" alt=""><span><b>' + esc(e.t) + "</b><small>" + esc(meta) + "</small>" + (pr ? '<em><s style="width:' + pr.toFixed(1) + '%"></s></em>' : "") + '<span class="pd-dx' + (OFF[e.id] ? " ok" : DLP[e.id] != null ? " busy" : "") + '" role="button" tabindex="0" data-dl="' + esc(e.id) + '">' + dxTxt(e.id) + '</span></span><span class="pd-pl">' + (on && !audio.paused ? "❚❚" : "▶") + "</span></button>";
   }
   function epSync() { if (!el) return; el.querySelectorAll(".pd-ep").forEach(b => { const x = EREG.get(b.dataset.ep), on = !!x && isPod() && pk() === x.e.u; b.classList.toggle("on", on); const p = b.querySelector(".pd-pl"); if (p) p.textContent = on && !audio.paused ? "❚❚" : "▶"; }); }
   function nowUpd() {
@@ -6264,21 +6326,22 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     if (!isPod()) { if (n.innerHTML) n.innerHTML = ""; return; }
     const t = audio.currentTime || 0, d = isFinite(audio.duration) ? audio.duration : 0, id = current.id.slice(4);
     if (!n.querySelector(".pd-now")) {
-      n.innerHTML = '<div class="pd-now"><div class="pd-cov"><img alt=""></div><b></b><small></small><input type="range" min="0" max="1000" value="0" aria-label="' + T3("Konum", "Position", "موقعیت") + '"><div class="pd-tm"><span class="t1">0:00</span><span class="t2"></span></div>' +
-        '<div class="pd-ctl"><button type="button" data-sk="-15" aria-label="15 sn geri">↺ 15</button><button type="button" class="pd-pp" data-pp="1"></button><button type="button" data-sk="30" aria-label="30 sn ileri">30 ↻</button></div>' +
-        '<div class="pd-ac"><button type="button" class="pd-lk" data-lk="1"></button><button type="button" class="pd-rt" data-rt="1"></button><button type="button" class="pd-dln" data-dl=""></button></div></div>';
+      n.innerHTML = '<div class="pd-now"><div class="pn-top"><div class="pd-cov"><img alt=""></div><div class="pn-t"><b></b><small></small><span class="pn-st"></span></div><button type="button" class="pn-rt" data-rt="1" aria-label="' + T3("Hız", "Speed", "سرعت") + '"></button></div>' +
+        '<input type="range" min="0" max="1000" value="0" aria-label="' + T3("Konum", "Position", "موقعیت") + '"><div class="pd-tm"><span class="t1">0:00</span><span class="t2"></span></div>' +
+        '<div class="pn-ctl"><button type="button" class="pn-b pn-lk" data-lk="1" aria-label="' + T3("Beğen", "Like", "پسندیدن") + '"></button><button type="button" class="pn-b" data-sk="-15" aria-label="15 sn geri">' + BK + '</button><button type="button" class="pn-pp" data-pp="1"></button><button type="button" class="pn-b" data-sk="30" aria-label="30 sn ileri">' + FW + '</button><button type="button" class="pn-b pd-dln" data-dl="" aria-label="' + T3("İndir", "Download", "دانلود") + '"></button></div></div>';
       const rg = n.querySelector("input");
       rg.addEventListener("input", () => { drag = true; const dd = audio.duration; if (isFinite(dd) && dd > 0) { n.querySelector(".t1").textContent = fmt(rg.value / 1000 * dd); n.querySelector(".t2").textContent = "-" + fmt(dd - rg.value / 1000 * dd); } });
       rg.addEventListener("change", () => { drag = false; const dd = audio.duration; if (isFinite(dd) && dd > 0) { try { audio.currentTime = rg.value / 1000 * dd; } catch (e) {} } });
     }
     const im = n.querySelector(".pd-cov img"), src = current.favicon || (current.show && current.show.art) || ""; if (im.getAttribute("src") !== src) { if (src) im.setAttribute("src", src); else im.removeAttribute("src"); }
-    n.querySelector(".pd-now b").textContent = current.name;
-    n.querySelector(".pd-now small").textContent = current.show.name + (current.offline ? " · ⤓ " + T3("Çevrim dışı", "Offline", "آفلاین") : "");
+    n.querySelector(".pn-t b").textContent = current.name;
+    n.querySelector(".pn-t small").textContent = current.show.name;
+    n.querySelector(".pn-st").textContent = current.offline ? "⤓ " + T3("Çevrim dışı çalıyor", "Playing offline", "پخش آفلاین") : "";
     if (!drag) { n.querySelector(".t1").textContent = fmt(t); n.querySelector(".t2").textContent = d ? "-" + fmt(Math.max(0, d - t)) : ""; if (d) n.querySelector("input").value = Math.round(t / d * 1000); }
     n.querySelector("[data-pp]").textContent = audio.paused ? "▶" : "❚❚";
-    n.querySelector("[data-rt]").innerHTML = '<i>' + RATE + "×</i><span>" + T3("Hız", "Speed", "سرعت") + "</span>";
-    const lk = n.querySelector("[data-lk]"), on = isLiked(id); lk.classList.toggle("ok", on); lk.innerHTML = "<i>" + (on ? "♥" : "♡") + "</i><span>" + (on ? T3("Beğendin", "Liked", "پسندیدی") : T3("Beğen", "Like", "پسندیدن")) + "</span>";
-    const db = n.querySelector(".pd-dln"); if (db) { db.dataset.dl = id; db.innerHTML = dlPill(id); db.classList.toggle("ok", !!OFF[id]); db.classList.toggle("busy", DLP[id] != null); }
+    n.querySelector("[data-rt]").textContent = RATE + "×";
+    const lk = n.querySelector("[data-lk]"), on = isLiked(id); if (lk.dataset.on !== String(on)) { lk.dataset.on = on; lk.innerHTML = HEART(on); } lk.classList.toggle("ok", on);
+    const db = n.querySelector(".pd-dln"); if (db) { db.dataset.dl = id; const h = DLP[id] != null ? "<small>" + (DLP[id] >= 0 ? DLP[id] + "%" : "…") + "</small>" : OFF[id] ? "✓" : DLSVG; if (db.dataset.h !== h) { db.dataset.h = h; db.innerHTML = h; } db.classList.toggle("ok", !!OFF[id]); db.classList.toggle("busy", DLP[id] != null); }
   }
   function miniUpd() {
     const m = el && el.querySelector("#pdMini"), b = body(); if (!m || !b) return;
@@ -6294,12 +6357,10 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   function body() { return el && el.querySelector("#pdBody"); }
   function home() {
     V.v = "home"; hdr(); const b = body(); if (!b) return;
-    let h = '<div id="pdNow"></div>' + dlSec() + likeSec();
-    const cont = Object.keys(POS).map(u => POS[u]).filter(r => r && !r.done && r.t > 20 && r.e && r.s).sort((a, b) => b.at - a.at).slice(0, 5);
-    if (cont.length) h += '<div class="pd-sec"><b>' + T3("Kaldığın yerden devam", "Continue listening", "ادامه شنیدن") + "</b>" + cont.map(r => epH(reg(r.s), r.e)).join("") + "</div>";
-    if (SUBS.length) h += '<div class="pd-sec"><b>' + T3("Aboneliklerim", "My subscriptions", "اشتراک‌های من") + '</b><div class="pd-row">' + SUBS.map(cardH).join("") + "</div></div>";
+    let h = '<div id="pdNow"></div>';
     h += '<div class="pd-sec"><b><span>' + T3("Keşfet", "Discover", "کشف") + '</span><span class="pd-cc">' + CCS.map(c => '<button type="button" data-cc="' + c[0] + '" class="' + (c[0] === CC ? "on" : "") + '">' + c[1] + "</button>").join("") + '</span></b><div class="mw-ch">' + GEN.map(g => '<button type="button" data-g="' + g[0] + '" class="' + (g[0] === V.g ? "on" : "") + '"><span>' + T3(g[1], g[2], g[3]) + "</span></button>").join("") + '</div><div class="pd-grid" id="pdTop" style="margin-top:14px">' + loading() + "</div></div>";
-    b.innerHTML = h; nowUpd(); loadTop();
+    if (SUBS.length) { const l = SUBS.slice().sort((a, c) => (c.nw ? 1 : 0) - (a.nw ? 1 : 0)); h += '<div class="pd-sec pd-subs"><b><span>' + T3("Aboneliklerim", "My subscriptions", "اشتراک‌های من") + " · " + SUBS.length + '</span><button type="button" class="pd-clr" data-chk="1">↻ ' + T3("Yeni bölüm var mı?", "Check for new", "بررسی قسمت جدید") + '</button></b><div class="pd-row">' + l.map(cardH).join("") + "</div></div>"; }
+    b.innerHTML = h; nowUpd(); loadTop(); tabsUpd();
   }
   async function loadTop() {
     const box = el && el.querySelector("#pdTop"); if (!box) return; box.innerHTML = loading(); const my = ++tok;
@@ -6344,7 +6405,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   async function checkNew(force) {
     if (chk || !SUBS.length) return; if (!force && Date.now() - (+load("dr-podchk", 0) || 0) < 3 * 3600e3) return;
     chk = true; save("dr-podchk", Date.now()); let n = 0;
-    for (const s of SUBS.slice(0, 20)) {
+    for (const s of SUBS.slice(0, 40)) {
       try { const j = await itj("https://itunes.apple.com/lookup?media=podcast&entity=podcastEpisode&limit=1&country=" + (s.cc || CC) + "&id=" + s.id); const e = (j.results || []).find(x => x.wrapperType === "podcastEpisode"); if (e) { if (s.seen && e.releaseDate > s.seen && !s.nw) { s.nw = true; n++; } if (!s.seen) s.seen = e.releaseDate; } } catch (e) {}
     }
     chk = false; save(SUBK, SUBS); libUpd();
@@ -6359,6 +6420,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     el.querySelector("#pdQ").addEventListener("keydown", e => { if (e.key === "Enter") { const q = e.target.value.trim(); if (q) { e.target.blur(); doSearch(q); } } });
     el.addEventListener("click", onClick);
     el.querySelector("#pdBody").addEventListener("scroll", miniUpd, { passive: true });
+    tabsMk();
     if (isPod() && current.show) { openShow(reg(current.show)); V.from = "home"; } else home();
     checkNew(false);
   }
@@ -6387,7 +6449,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     let sec = document.getElementById("sec-pod"); const inner = phHtml();
     if (!sec) {
       sec = document.createElement("div"); sec.className = "sec"; sec.id = "sec-pod";
-      const after = document.getElementById("sec-recent") || document.getElementById("sec-fav") || hub; after.parentNode.insertBefore(sec, after.nextSibling);
+      const after = hub; after.parentNode.insertBefore(sec, after.nextSibling);
     }
     sec.innerHTML = '<div class="sh"><div><h2>' + T3("Podcast", "Podcasts", "پادکست") + "</h2><p>" + T3("Senin için öneriler ve yeni bölümler", "Picks and new episodes for you", "پیشنهادها و قسمت‌های جدید") + '</p></div><button class="more" type="button" data-pod="1">' + T3("Tümü →", "All →", "همه ←") + '</button></div><div class="ph-row">' + (inner || '<div class="ph-empty">' + T3("Öneriler yükleniyor…", "Loading picks…", "در حال بارگذاری…") + "</div>") + "</div>";
     phTop();
@@ -6405,7 +6467,9 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   function onClick(e) {
     const t = e.target;
     if (t === el || t.closest("[data-x]")) return close();
-    if (t.closest("[data-back]")) { if (V.v === "show" && V.from === "res" && resQ) return doSearch(resQ); return home(); }
+    if (t.closest("[data-back]")) return goBack();
+    const tb = t.closest("[data-ptab]"); if (tb) { if (!tabsDrag) tabOpen(tb.dataset.ptab); return; }
+    if (t.closest("[data-chk]")) { toast(T3("Abonelikler kontrol ediliyor…", "Checking subscriptions…", "در حال بررسی…")); save("dr-podchk", 0); checkNew(true).then(() => { if (el && V.v === "home") home(); }); return; }
     const c = t.closest("[data-show]"); if (c) { const s = REG.get(c.dataset.show); if (s) { V.from = V.v; openShow(s); } return; }
     const dlb = t.closest("[data-dlall]"); if (dlb) { if (dlArm !== "all") { dlArm = "all"; dlb.textContent = T3("Emin misin? Dokun", "Sure? Tap", "مطمئنی؟ بزن"); clearTimeout(dlTm); dlTm = setTimeout(() => { dlArm = ""; if (el && V.v === "home") home(); }, 3500); return; } dlArm = ""; Object.keys(OFF).forEach(i => dlDel(i)); return; }
     const dl = t.closest("[data-dl]"); if (dl) {
@@ -6420,12 +6484,12 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     const g = t.closest("[data-g]"); if (g) { V.g = g.dataset.g; el.querySelectorAll("[data-g]").forEach(b => b.classList.toggle("on", b === g)); loadTop(); return; }
     const cc = t.closest("[data-cc]"); if (cc) { CC = cc.dataset.cc; save(CCK, CC); resQ = ""; el.querySelectorAll("[data-cc]").forEach(b => b.classList.toggle("on", b === cc)); loadTop(); return; }
     if (t.closest("[data-top]")) { const b = body(); if (b) b.scrollTo({ top: 0, behavior: "smooth" }); return; }
-    if (t.closest("[data-lk]")) { if (isPod()) { likeToggle(reg(current.show), { id: current.id.slice(4), t: current.name, u: current.pkey, d: current.epd, ms: current.ems, art: current.favicon }); nowUpd(); } return; }
+    if (t.closest("[data-lk]")) { likeCur(); return; }
     if (t.closest("[data-pp]")) { const pp = document.getElementById("pp"); if (pp) pp.click(); return; }
     const sk = t.closest("[data-sk]"); if (sk && isPod()) { try { audio.currentTime = Math.max(0, audio.currentTime + (+sk.dataset.sk)); } catch (x) {} nowUpd(); return; }
     if (t.closest("[data-rt]")) { const R = [1, 1.25, 1.5, 1.75, 2, 0.8]; RATE = R[(R.indexOf(RATE) + 1) % R.length]; save("dr-podrate", RATE); try { if (isPod()) audio.playbackRate = RATE; } catch (x) {} nowUpd(); return; }
   }
-  window.vxPodBack = () => { if (!el) return false; if (V.v !== "home") { if (V.v === "show" && V.from === "res" && resQ) doSearch(resQ); else home(); } else close(); return true; };
+  window.vxPodBack = () => { if (!el) return false; if (V.v !== "home") goBack(); else close(); return true; };
 
   // Giriş noktaları: üst çubuk, Kitaplık kartı, Ayarlar kartı
   document.addEventListener("click", e => { const b = e.target.closest("[data-pod]"); if (b && !e.target.closest("#vxMw")) podOpen(); });
@@ -6700,6 +6764,81 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     "#sec-pod .ph-empty{color:var(--cmute,var(--mute));font-size:13px;padding:14px 2px}"
   ].join("");
   document.head.appendChild(st);
+})();
+
+
+// ---- Podcast: radyo çalar düzeni, kenar sekmeleri; ana sayfa kısayolu; logo boyutu ayarı ----
+(function () {
+  const GR = "linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#7a2cff))";
+  const st = document.createElement("style"); st.id = "vxpCss3";
+  st.textContent = [
+    /* panel çalar kartı: radyo çaları düzeni */
+    "#vxMw .pd-now{text-align:left;padding:14px 14px 12px;border-radius:22px;margin-top:14px;background:rgba(255,255,255,.05);border:1px solid color-mix(in srgb,var(--accent) 38%,rgba(255,255,255,.1));box-shadow:0 0 26px color-mix(in srgb,var(--accent) 14%,transparent)}",
+    "#vxMw .pn-top{display:flex;align-items:center;gap:13px}",
+    "#vxMw .pn-top .pd-cov{width:86px;height:86px;aspect-ratio:auto;margin:0;flex:none;border-radius:16px;box-shadow:0 8px 22px rgba(0,0,0,.45);transform:none!important}",
+    "#vxMw .pn-t{flex:1;min-width:0}#vxMw .pn-t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;font-size:16px;line-height:1.25}",
+    "#vxMw .pn-t small{display:block;margin-top:3px;color:#9aa3b2;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vxMw .pn-st{display:block;font-size:11.5px;color:var(--accent);margin-top:2px}#vxMw .pn-st:empty{display:none}",
+    "#vxMw .pn-rt{flex:none;align-self:flex-start;min-width:44px;height:30px;padding:0 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);background:none;color:var(--accent);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}",
+    "#vxMw .pd-now input{margin:14px 0 3px}",
+    "#vxMw .pn-ctl{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 0}",
+    "#vxMw .pn-b{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#e9ecf1;cursor:pointer;transition:transform .15s,background .2s}#vxMw .pn-b:active,#vxMw .pn-pp:active{transform:scale(.92)}",
+    "#vxMw .pn-b small{font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}",
+    "#vxMw .pn-b.ok{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 60%,transparent);background:color-mix(in srgb,var(--accent) 14%,transparent)}#vxMw .pn-b.busy{color:var(--accent);border-color:var(--accent)}",
+    "#vxMw .pd-dln.ok{font-size:17px;font-weight:800}",
+    "#vxMw .pn-pp{width:62px;height:62px;border-radius:50%;border:0;color:#fff;font-size:21px;cursor:pointer;background:" + GR + ";box-shadow:0 0 24px color-mix(in srgb,var(--accent) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}",
+    /* bölüm satırı: daire yerine küçük yazı düğmesi */
+    "#vxMw .pd-dx{display:inline-flex;align-items:center;gap:4px;margin-top:7px;padding:3px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);font-size:11.5px;font-weight:700;color:#c9d0dc;font-variant-numeric:tabular-nums}",
+    "#vxMw .pd-dx.ok{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}#vxMw .pd-dx.busy{color:var(--accent);border-color:var(--accent)}",
+    "#vxMw .pd-ep em{margin-top:6px}",
+    /* kenar sekmeleri */
+    "#vxMw #pdTabs{position:fixed;z-index:5;display:flex;flex-direction:column;gap:6px;touch-action:none;transition:top .2s}#vxMw #pdTabs.drag{transition:none}",
+    "#vxMw #pdTabs[data-side=r]{right:0}#vxMw #pdTabs[data-side=l]{left:0}",
+    "#vxMw .pt-t{position:relative;width:54px;height:58px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid rgba(255,255,255,.14);background:rgba(18,22,32,.9);backdrop-filter:blur(8px);color:#cfd5df;font:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4);transition:transform .2s,background .2s,width .2s}",
+    "#vxMw #pdTabs[data-side=r] .pt-t{border-right:0;border-radius:15px 0 0 15px;transform:translateX(6px)}#vxMw #pdTabs[data-side=l] .pt-t{border-left:0;border-radius:0 15px 15px 0;transform:translateX(-6px)}",
+    "#vxMw #pdTabs .pt-t.on{transform:none;width:60px;color:#fff;border-color:transparent;background:" + GR + ";box-shadow:0 0 18px color-mix(in srgb,var(--accent) 50%,transparent)}",
+    "#vxMw .pt-i svg{width:20px;height:20px}#vxMw .pt-l{font-size:9.5px;font-weight:800;letter-spacing:.01em;line-height:1;max-width:50px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    "#vxMw .pt-n{position:absolute;top:4px;font-style:normal;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:999px;font-size:9.5px;font-weight:800;line-height:16px;text-align:center;background:var(--accent);color:var(--on,#fff)}#vxMw #pdTabs[data-side=r] .pt-n{left:4px}#vxMw #pdTabs[data-side=l] .pt-n{right:4px}#vxMw .pt-t.on .pt-n{background:#fff;color:#111}",
+    "#vxMw .pt-n[hidden]{display:none}",
+    "#vxMw .pd-subs{margin-top:28px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08)}",
+    /* ana çalar: podcast düğmeleri */
+    ".player .tr>.pdm{display:none}",
+    "body.podplay .player.open .tr>.pdm{display:grid!important;place-items:center}",
+    "body.podplay .player .tr>#padd,body.podplay .player .tr>#prev,body.podplay .player .tr>#rec,body.podplay .player .tr>#next,body.podplay .player .tr>#pcatch,body.podplay .player .tr>#djSim{display:none!important}",
+    "body.podplay .player:not(.open) .tr>#pdmFw{display:grid!important;place-items:center;width:38px;height:38px}",
+    ".pdm svg{width:20px;height:20px}.pdm small{font-size:10px;font-weight:800}.pdm.ok{color:var(--accent)!important;border-color:var(--accent)!important}.pdm.busy{color:var(--accent)!important}",
+    ".pdm-pr{display:none}body.podplay .pdm-pr{display:block;height:3px;border-radius:3px;background:color-mix(in srgb,var(--cink,var(--ink)) 12%,transparent);margin-top:6px;overflow:hidden}.pdm-pr s{display:block;height:100%;width:0;background:var(--accent)}",
+    "body.podplay .player.open .prow{grid-template-columns:64px minmax(0,1fr)!important}body.podplay .player.open .pl{width:64px!important;height:64px!important;border-radius:14px!important}",
+    /* ana sayfa çip */
+    "#chips .pdchip{display:inline-flex;align-items:center;gap:6px}",
+    /* logo boyutu */
+    ".r .lg{width:var(--lgs,48px)!important;height:var(--lgs,48px)!important;font-size:calc(var(--lgs,48px) * .3)!important}"
+  ].join("");
+  document.head.appendChild(st);
+
+  // Ana sayfa: "Popüler"in önüne Podcast çipi
+  try {
+    const rc = renderChips;
+    renderChips = function () {
+      rc.apply(this, arguments);
+      const c = document.getElementById("chips"); if (!c || c.querySelector(".pdchip")) return;
+      const b = document.createElement("button"); b.type = "button"; b.className = "pdchip"; b.dataset.pod = "1"; b.textContent = "🎙 Podcast";
+      const t = c.querySelector('[data-v="top"]'); if (t) c.insertBefore(b, t); else c.appendChild(b);
+    };
+    renderChips();
+  } catch (e) {}
+
+  // Ayarlar → Görünüm: radyo logosu boyutu
+  try {
+    const g = SETS.find(x => x.id === "look");
+    if (g && !g.items.some(x => x.k === "lgs")) {
+      const i = g.items.findIndex(x => x.k === "vvanim");
+      g.items.splice(i >= 0 ? i + 1 : g.items.length, 0, { type: "choice", k: "lgs", t: "Radyo logosu boyutu", def: 48, opts: [[40, "Küçük"], [48, "Orta"], [58, "Büyük"], [68, "Çok büyük"]] });
+    }
+    const ap = () => { const v = +vxs("lgs", 48) || 48; document.documentElement.style.setProperty("--lgs", v + "px"); };
+    const va = vxApply; vxApply = function () { va.apply(this, arguments); ap(); }; ap();
+    const T = { "Radyo logosu boyutu": ["Station logo size", "اندازه لوگوی رادیو"], "Küçük": ["Small", "کوچک"], "Orta": ["Medium", "متوسط"], "Büyük": ["Large", "بزرگ"], "Çok büyük": ["Extra large", "خیلی بزرگ"] };
+    Object.keys(T).forEach(k => { if (!I18N[k]) I18N[k] = T[k]; });
+  } catch (e) {}
 })();
 
 </script>
