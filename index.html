@@ -1715,6 +1715,7 @@ function showDrawerHelp(key=activeHelpKey){
 }
 function openDrawer(){ $("#drawerScrim").hidden=false; requestAnimationFrame(()=>$("#drawerScrim").classList.add("show")); $("#settingsDrawer").classList.add("open"); $("#settingsDrawer").setAttribute("aria-hidden","false"); $("#menuOpen").setAttribute("aria-expanded","true"); }
 function closeTop(){
+  const mw=document.getElementById("vxMw"); if(mw){ if(mw.classList.contains("pod")&&window.vxPodBack&&window.vxPodBack()) return true; const x=mw.querySelector("[data-x]"); if(x) x.click(); else mw.remove(); return true; }
   const sh=document.querySelectorAll(".sheet:not([hidden])"); if(sh.length){ sh.forEach(x=>{x.hidden=true;}); return true; }
   if($("#vxAsk")&&!$("#vxAsk").hidden){ vxAnswer(false); return true; }
   if($("#exitAsk")&&!$("#exitAsk").hidden){ $("#exitAsk").hidden=true; return true; }
@@ -2032,7 +2033,7 @@ function armStall(ms) { clearTimeout(stallTimer); stallTimer = setTimeout(recove
 // Yayın koparsa kendiliğinden 3 kez yeniden bağlanır; ikinci denemede alternatif adresi dener
 function recover() {
   if (!current || !wantPlay || current.local || recTimer) return;
-  retry++; if (retry === 4) djRescue();
+  retry++; if (retry === 1) { try { window.vxDiag && vxDiag("Radyo koptu: " + (current.name || "")); } catch (e) {} } if (retry === 4) djRescue();
   if (retry >= 4) dnShow(); if (retry === 7 && vxs("autonext", false)) { dnHide(); toast("Yayın kesildi, sıradaki radyoya geçiliyor"); setTimeout(() => step(1), 600); return; }
   const wait = retry === 1 ? 0 : Math.min(1000 * Math.pow(1.6, retry - 1), 15000);
   $("#nps").textContent = retry > 8 ? "Yayına ulaşılamıyor, denemeye devam ediyor…" : "Yeniden bağlanıyor (" + retry + ")…";
@@ -2068,7 +2069,7 @@ const toggle = () => {
   } else userPause();
 };
 let activeQ = null, objUrl = null;
-function playAny(s) { if (s.local) playLocal(s); else play(s); }
+function playAny(s) { if (s.local && !s.pod) playLocal(s); else play(s); }
 function step(d) {
   const q = activeQ && activeQ.length ? activeQ : tunerList;
   if (!q.length) return;
@@ -3650,7 +3651,7 @@ function shMode(m, fresh) { SHM = m || "tr"; save("dr-shm", SHM); SHN++; const b
 function shBuild() {
   const box = $("#shelves"); if (!box || box.dataset.b) return; box.dataset.b = "1";
   box.innerHTML = `<div id="shPers"></div>` + SHV.map(v => `<section class="shf" id="sh-${v[0]}" data-sh="${v[0]}"><div class="shh"><h3>${v[1]}</h3></div><div class="shr" id="shr-${v[0]}">${'<div class="tile sk"></div>'.repeat(4)}</div></section>`).join("");
-  $("#shChips").innerHTML = `<button type="button" class="qkb" data-qk="1">🎵 Kategoriler</button><button type="button" class="glb" data-shglobal="1" aria-pressed="${SHM === "global"}">🌐 Global</button><button type="button" class="glb" data-shnear="1">📍 Yakınımda</button>` + SHV.map(v => `<button type="button" data-shgo="${v[0]}">${v[3] || v[1]}</button>`).join(""); shTitle();
+  $("#shChips").innerHTML = `<button type="button" class="qkb" data-qk="1">🎵 Kategoriler</button><button type="button" class="glb" data-shglobal="1" aria-pressed="${SHM === "global"}">🌐 Global</button><button type="button" class="glb" data-shnear="1">📍 Yakınımda</button><button type="button" class="glb" data-pod="1">🎙 Podcast</button>` + SHV.map(v => `<button type="button" data-shgo="${v[0]}">${v[3] || v[1]}</button>`).join(""); shTitle();
   const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); shLoad(e.target.dataset.sh); } }), { rootMargin: "400px" }) : null;
   box.querySelectorAll(".shf").forEach(el => io ? io.observe(el) : shLoad(el.dataset.sh));
   try { shOrd(); } catch (e) {}
@@ -4856,7 +4857,7 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
   function fltReset(m){ const key=m.t+(m.v||""); if(flt.key!==key) flt={cc:"",cat:"",key}; }
   const isFav=c=>favs.some(f=>f.url===c.url);
   function toggleFav(c){ const k=favs.findIndex(f=>f.url===c.url); if(k>=0) favs.splice(k,1); else favs.push(c); save("dr-tvfav",favs); const cc=shown[cur]; if(cc) $("#tvFav").textContent=isFav(cc)?"★":"☆"; try{ $("#tvFavN").textContent=favs.length+" favori kanal"; }catch(e){} toast(k>=0?"Favorilerden çıkarıldı":"Favorilere eklendi ⭐"); if(mode.t==="f"){ list=favs.slice(); renderList(); } else vlDraw(true); const fb=document.querySelector('#tvChips [data-v="f"]'); if(fb) fb.textContent="⭐ Favoriler"+(favs.length?" "+favs.length:""); }
-  function rowHtml(i){ const c=shown[i]; return `<button class="tv-ch${bad.has(c.url)?" bad":""}${i===cur?" on":""}" data-i="${i}" style="top:${Math.floor(i/COLS)*RH+(COLS>1?4:0)}px${COLS>1?";left:calc("+(i%COLS)*100/COLS+"% + 4px);width:calc("+100/COLS+"% - 8px)":""}">${c.logo?`<img loading="lazy" src="${esc(c.logo)}" alt="" onerror="this.outerHTML='<span class=tv-ph>TV</span>'">`:'<span class="tv-ph">TV</span>'}<span><b>${esc(c.name)}</b><small>${c.geo?"Bölge kısıtlı olabilir":esc(c.grp||"")}${bad.has(c.url)?" · açılmadı":""}</small></span><em class="tv-st${isFav(c)?" on":""}" data-st="1" role="button" aria-label="Favori">${isFav(c)?"★":"☆"}</em></button>`; }
+  function rowHtml(i){ const c=shown[i]; return `<button class="tv-ch${bad.has(c.url)?" bad":""}${hGood(c)?" hok":""}${i===cur?" on":""}" data-i="${i}" style="top:${Math.floor(i/COLS)*RH+(COLS>1?4:0)}px${COLS>1?";left:calc("+(i%COLS)*100/COLS+"% + 4px);width:calc("+100/COLS+"% - 8px)":""}">${c.logo?`<img loading="lazy" src="${esc(c.logo)}" alt="" onerror="this.outerHTML='<span class=tv-ph>TV</span>'">`:'<span class="tv-ph">TV</span>'}<span><b>${esc(c.name)}</b><small>${c.geo?"Bölge kısıtlı olabilir":esc(c.grp||"")}${bad.has(c.url)?" · açılmadı":""}</small></span><em class="tv-st${isFav(c)?" on":""}" data-st="1" role="button" aria-label="Favori">${isFav(c)?"★":"☆"}</em></button>`; }
   function vlDraw(force){ const el=$("#tvList"); if(!vl.box||vl.box.parentNode!==el) return; const h=el.clientHeight||600, st=el.scrollTop, vs=Math.floor(st/RH), ve=Math.ceil((st+h)/RH), tot=Math.ceil(shown.length/COLS);
     if(!force&&vl.a>=0&&(vs>=vl.a+3||vl.a===0)&&(ve<=vl.b-3||vl.b>=tot)) return;
     const a=Math.max(0,vs-6), b=Math.min(tot,ve+6); vl.a=a; vl.b=b; let t=""; for(let i=a*COLS;i<Math.min(shown.length,b*COLS);i++) t+=rowHtml(i); vl.box.innerHTML=t; }
@@ -4874,6 +4875,7 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
     filtUpdate();
     if(flt.cat&&!list.some(c=>(c.cat||"other")===flt.cat)) flt.cat=""; if(flt.cc&&!list.some(c=>(c.cc||"ZZ")===flt.cc)) flt.cc="";
     shown=list.filter(c=>(!q||(c.q||String(c.name).toLocaleLowerCase("tr")).includes(q))&&(!flt.cc||(c.cc||"ZZ")===flt.cc)&&(!flt.cat||(c.cat||"other")===flt.cat)&&!(hideBad&&bad.has(c.url))&&!(hideGeo&&c.geo));
+    if(smartOn()) shown=smartSort(shown);
     cur=-1; $("#tvCount").textContent=shown.length+(serOpen?" bölüm":vodOn()?(mode.k==="film"?" film":" dizi"):" kanal");
     const el=$("#tvList"); vl.box=null; layout(); try{ stripDraw(); }catch(e){}
     if(!shown.length){el.innerHTML='<div class="tv-empty">'+(mode.t==="f"?"Henüz favori yok. Kanal açıkken ☆ düğmesine bas.":"Kanal bulunamadı.")+'</div>';return;}
@@ -4915,7 +4917,7 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
   $("#tvPickQ").addEventListener("input",pkRender);
   $("#tvPickL").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; if(pk==="acc"){ if(b.dataset.act==="rf"){ const L=myLists.find(x=>x.id===mode.v); PK.hidden=true; if(L){ toast("Liste yenileniyor…"); bgRefresh(L,mode); } } return; } if(pk==="cc") flt.cc=b.dataset.v; else flt.cat=b.dataset.v; PK.hidden=true; renderList(); });
   function loadHls(){ if(window.Hls) return Promise.resolve(); if(hlsP) return hlsP;
-    return hlsP=new Promise((ok,no)=>{const s=document.createElement("script"); s.src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"; s.onload=ok; s.onerror=()=>{hlsP=null;no();}; document.head.appendChild(s);}); }
+    return hlsP=new Promise((ok,no)=>{ const add=(src,next)=>{ const s=document.createElement("script"); s.src=src; s.onload=()=>{ window.Hls?ok():next(); }; s.onerror=next; document.head.appendChild(s); }; add("hls.min.js",()=>add("https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js",()=>{hlsP=null;no();})); }); }
   function stopPlay(){ clearTimeout(tmo); try{ stopWd(); }catch(x){} const e=v(); if(hls||e.getAttribute("src")) lastRel=Date.now(); if(hls){try{hls.stopLoad();}catch(x){} try{hls.detachMedia();}catch(x){} try{hls.destroy();}catch(x){} hls=null;} try{e.pause();e.removeAttribute("src");e.load();}catch(x){} }
   function markBad(c){ bad.add(c.url); save("dr-tvbad",[...bad].slice(-300)); const b=$("#tvList").querySelector(`[data-i="${shown.indexOf(c)}"]`); if(b) b.classList.add("bad"); }
   const isUserCh=c=>!!c&&(c.xt||mode.t==="l"||mode.t==="u");
@@ -4923,17 +4925,48 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
     if(isUserCh(c)){ const i=cur, rt=curRt;
       if(rt<2){ stopPlay(); msg("Bağlantı kurulamadı, yeniden deneniyor ("+(rt+1)+"/2)…"); tmo=setTimeout(()=>{ if(my===token) play(i,rt+1); },1500*(rt+1)); return; }
       stopPlay(); msg((t||"Kanal şu an açılmıyor.")+"\nHesabında bağlantı hakkı dolu olabilir. Birkaç saniye bekleyip tekrar dene ya da 👤 Hesap düğmesine bak."); return; }
-    if(c) markBad(c); msg(t||"Bu kanal şu an açılmıyor. Sonrakini dene ⏭"); }
+    if(navigator.onLine===false){ stopPlay(); msg("İnternet bağlantısı yok. Gelince kaldığın yerden devam edecek."); return; }
+    if(c){ const a=nextAlt(c); if(a){ stopPlay(); msg("Yedek kaynak deneniyor…"); const ii=cur; tmo=setTimeout(()=>{ if(my===token) play(ii,0,a); },400); return; } hBad(c); markBad(c); try{ window.vxDiag&&vxDiag("TV açılmadı: "+c.name); }catch(x){} } msg(t||"Bu kanal şu an açılmıyor. Sonrakini dene ⏭"); }
+  const HK="dr-tvh"; let H=load(HK,{}), hT=0, t0=0, curAlt=null, altTried=new Set();
+  const hSave=()=>{ clearTimeout(hT); hT=setTimeout(()=>{ try{ const ks=Object.keys(H); if(ks.length>1500) ks.sort((a,b)=>(H[a].t||0)-(H[b].t||0)).slice(0,ks.length-1200).forEach(k=>delete H[k]); save(HK,H); }catch(e){} },1500); };
+  const hRec=u=>H[u]||(H[u]={o:0,f:0,s:0,t:0,ms:0});
+  function hOk(c,pu){ const r=hRec(c.url); r.o++; r.t=Date.now(); const ms=Date.now()-t0; r.ms=r.ms?Math.round(r.ms*0.6+ms*0.4):ms; if(pu&&pu!==c.url) r.p=pu; else delete r.p; hSave(); }
+  function hBad(c){ const r=hRec(c.url); r.f++; r.t=Date.now(); delete r.p; hSave(); }
+  function hStall(c){ if(!c) return; const r=hRec(c.url); r.s++; hSave(); }
+  const hScore=c=>{ const r=H[c.url]; if(!r) return 0; return r.o*2-r.f*3-r.s*0.5+(r.ms&&r.ms<4000?1:0); };
+  const hGood=c=>{ const r=H[c.url]; return !!r&&r.o>0&&hScore(c)>0; };
+  const hPref=c=>{ const r=H[c.url]; return r&&r.p&&!bad.has(r.p)?r.p:null; };
+  const smartOn=()=>vxs("tvsmart",true)&&(mode.t==="c"||mode.t==="k");
+  function smartSort(a){ const g=[],m=[],p=[]; for(const c of a){ const s=hScore(c); (s>=1?g:s<=-2?p:m).push(c); } return g.concat(m,p); }
+  const nrm=s=>fold(s).replace(/\[[^\]]*\]|\([^)]*\)/g," ").replace(/\b(hd|fhd|uhd|sd|4k|\d{3,4}p|live|canli)\b/g," ").replace(/[^a-z0-9]+/g,"");
+  function nextAlt(c){ if(!c||altTried.size>=4) return null; const n=nrm(c.name), g=[c.url]; for(const x of list){ if(x===c||x.url===c.url) continue; if((c.id&&x.id===c.id)||(n.length>2&&nrm(x.name)===n)) g.push(x.url); if(g.length>6) break; } return g.find(u=>!altTried.has(u)&&!bad.has(u))||null; }
+  let netT=0;
+  function netKick(){ if(!open||cur<0) return; clearTimeout(netT); netT=setTimeout(()=>{ if(!open||cur<0) return; try{ if(hls) hls.startLoad(); }catch(x){} setTimeout(()=>{ if(!open||cur<0) return; const e=v(); if(!e.paused&&e.readyState<3) play(cur,0,curAlt||undefined); else if(e.readyState>=3) msg(""); },4000); },800); }
+  window.addEventListener("online",()=>{ if(open&&cur>=0){ msg("İnternet geri geldi, yayın toparlanıyor…"); netKick(); } });
+  window.addEventListener("offline",()=>{ if(open&&cur>=0) msg("İnternet bağlantısı yok. Gelince kaldığın yerden devam edecek."); });
+  let epT=null;
+  async function epg(c,my){ clearTimeout(epT); if(!c||!c.xt||my!==token) return;
+    const L=myLists.find(x=>x.type==="xt"&&x.id===mode.v)||myLists.find(x=>x.type==="xt"&&x.server&&c.url.indexOf(x.server)===0); if(!L) return;
+    const m=c.url.match(/\/(\d+)(?:\.\w+)?(?:\?.*)?$/); if(!m) return;
+    try{ const r=await hget(L.server+"/player_api.php?username="+encodeURIComponent(L.user)+"&password="+encodeURIComponent(L.pass)+"&action=get_short_epg&stream_id="+m[1]+"&limit=4"); const j=JSON.parse(await r.text()); const a=(j&&j.epg_listings)||[];
+      const dec=s=>{ try{ return decodeURIComponent(escape(atob(s||""))); }catch(e){ return s||""; } };
+      const now=Date.now()/1000, it=a.map(x=>({t:dec(x.title).trim(),s:+x.start_timestamp||Date.parse(String(x.start).replace(" ","T"))/1000,e:+x.stop_timestamp||Date.parse(String(x.end||x.stop).replace(" ","T"))/1000})).filter(x=>x.t&&x.e>now).sort((p,q)=>p.s-q.s);
+      if(my!==token||!it.length) return;
+      const hm=t=>{ try{ return new Date(t*1000).toLocaleTimeString(LANG==="en"?"en-GB":LANG==="fa"?"fa":"tr",{hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } };
+      const n=it[0], nx=it[1], sb=$("#tvSub"); sb.textContent="Şu an: "+n.t+" ("+hm(n.s)+"–"+hm(n.e)+")"+(nx?" · Sonra: "+nx.t:""); sb.title=sb.textContent;
+      epT=setTimeout(()=>epg(c,my),Math.max(30,Math.min(900,n.e-now+5))*1000);
+    }catch(e){} }
+  try{ const cn=navigator.connection; if(cn&&cn.addEventListener){ let lt=cn.type+cn.effectiveType; cn.addEventListener("change",()=>{ const n=cn.type+cn.effectiveType; if(n!==lt){ lt=n; netKick(); } }); } }catch(e){}
   let wdT=null,wdN=0,wdAuto=false;
   function stopWd(){ clearInterval(wdT); wdT=null; }
   function startWd(my,i){ stopWd(); let last=-1,still=0;
-    wdT=setInterval(()=>{ if(my!==token){ stopWd(); return; } const e=v(); if(e.paused||e.ended||document.hidden){ still=0; return; }
+    wdT=setInterval(()=>{ if(my!==token){ stopWd(); return; } const e=v(); if(e.paused||e.ended||document.hidden||navigator.onLine===false){ still=0; return; }
       const t=e.currentTime; if(Math.abs(t-last)<0.05) still++; else { still=0; last=t; }
-      if(still===3){ msg("Yayın takıldı, toparlanıyor…"); try{ if(hls){ hls.startLoad(); if(hls.liveSyncPosition) e.currentTime=hls.liveSyncPosition; } else e.currentTime=e.currentTime+0.1; }catch(x){} }
-      else if(still>=6){ stopWd(); wdN++; if(wdN>3){ fail("Yayın kesildi. Sonrakini dene ⏭",my); return; } msg("Yeniden bağlanıyor ("+wdN+"/3)…"); wdAuto=true; play(i,0); } },3000); }
-  async function play(i,rt){
+      if(still===3){ msg("Yayın takıldı, toparlanıyor…"); try{ hStall(shown[i]); }catch(x){} try{ if(hls){ hls.startLoad(); if(hls.liveSyncPosition) e.currentTime=hls.liveSyncPosition; } else e.currentTime=e.currentTime+0.1; }catch(x){} }
+      else if(still>=6){ stopWd(); wdN++; if(wdN>3){ fail("Yayın kesildi. Sonrakini dene ⏭",my); return; } msg("Yeniden bağlanıyor ("+wdN+"/3)…"); wdAuto=true; play(i,0,curAlt||undefined); } },3000); }
+  async function play(i,rt,alt){
     const c=shown[i]; if(!c) return;
-    if(!wdAuto) wdN=0; wdAuto=false;
+    if(!wdAuto) wdN=0; wdAuto=false; if(!alt){ altTried=new Set(); const pf=hPref(c); if(pf) alt=pf; } curAlt=alt||null; t0=Date.now();
     try{ const cn=navigator.connection; if(vxs("tvwifi",false) && cn && cn.type==="cellular" && !window.__tvCell){ if(!(await vxAsk("Mobil veri kullanıyorsun","TV videosu çok veri harcar. Yine de izlemek istiyor musun?","İzle"))) return; window.__tvCell=true; setTimeout(()=>{window.__tvCell=false;},600000); } }catch(e){}
     cur=i; curRt=rt||0; const my=++token;
     setOn(i);
@@ -4941,9 +4974,9 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
     recStop(); stopPlay(); msg(curRt?"Yeniden deneniyor ("+curRt+"/2)…":"Bağlanıyor…");
     try{ userPause(); }catch(e){}
     if(isUserCh(c)){ const w=1300-(Date.now()-lastRel); if(w>0){ await new Promise(r=>setTimeout(r,w)); if(my!==token) return; } }
-    const e=v(); let pu=c.url; if(c.xt&&c.kind==="canli"&&/\/\d+(\.ts)?(\?.*)?$/i.test(pu)) pu=pu.replace(/\.ts(\?.*)?$/i,"")+".m3u8"; const isHls=/\.m3u8?(\?|$)/i.test(pu);
+    const e=v(); let pu=alt||c.url; altTried.add(pu); if(c.xt&&c.kind==="canli"&&/\/\d+(\.ts)?(\?.*)?$/i.test(pu)) pu=pu.replace(/\.ts(\?.*)?$/i,"")+".m3u8"; const isHls=/\.m3u8?(\?|$)/i.test(pu);
     tmo=setTimeout(()=>fail("Kanal yanıt vermiyor. Sonrakini dene ⏭",my),20000);
-    e.onplaying=()=>{ if(my===token){clearTimeout(tmo);msg("");bad.delete(c.url);tvSession(c,"playing");startWd(my,i);} };
+    e.onplaying=()=>{ if(my===token){clearTimeout(tmo);msg("");bad.delete(c.url);tvSession(c,"playing");try{ if(!isUserCh(c)) hOk(c,pu); }catch(x){} try{ epg(c,my); }catch(x){} startWd(my,i);} };
     e.onerror=()=>fail(null,my);
     const nativeOk=!!e.canPlayType("application/vnd.apple.mpegurl");
     const useNative=()=>{ if(my!==token) return; if(hls){try{hls.destroy();}catch(x){} hls=null;} e.src=(c.xt&&pu!==c.url)?c.url:pu; e.play().catch(()=>{}); };
@@ -4955,7 +4988,7 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
         hls=new Hls({maxBufferLength:30,maxMaxBufferLength:60,backBufferLength:30,lowLatencyMode:false,capLevelToPlayerSize:true,abrEwmaDefaultEstimate:1500000,manifestLoadingMaxRetry:3,manifestLoadingRetryDelay:800,levelLoadingMaxRetry:3,levelLoadingRetryDelay:800,fragLoadingMaxRetry:5,fragLoadingRetryDelay:600,nudgeMaxRetry:6,liveSyncDurationCount:3});
         let nr=0,mr=0;
         hls.on(Hls.Events.ERROR,(ev,d)=>{ if(my!==token||!d||!d.fatal) return;
-          if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&nr<3){ nr++; msg("Bağlantı zayıf, yeniden deneniyor…"); setTimeout(()=>{ if(my===token&&hls){ try{ hls.startLoad(); }catch(x){} } },800*nr); return; }
+          const hc=d.response&&d.response.code; if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&nr<3&&navigator.onLine!==false&&!(!started&&hc>=400&&hc<500)){ nr++; msg("Bağlantı zayıf, yeniden deneniyor…"); setTimeout(()=>{ if(my===token&&hls){ try{ hls.startLoad(); }catch(x){} } },800*nr); return; }
           if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&mr<3){ mr++; try{ if(mr===2) hls.swapAudioCodec(); hls.recoverMediaError(); }catch(x){} return; }
           if(!started&&(nativeOk||pu!==c.url)) useNative(); else fail(null,my); });
         hls.loadSource(pu); hls.attachMedia(e); e.play().catch(()=>{}); return;
@@ -4974,7 +5007,7 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
     if(cur>=0||v().getAttribute("src")){ token++; try{ recStop(); }catch(e){} stopPlay(); cur=-1; try{ setOn(-1); }catch(e){} $("#tvNow").textContent="Kanal seçilmedi"; $("#tvSub").textContent=""; msg("Bir kanal seç ↓"); try{ tvSession(null,"paused"); }catch(e){} rp(); return; }
     closeTv(fromPop);
   }
-  function openTv(){ if(open) return; miniBack(); open=true; window.__tvo=true; try{ document.body.classList.remove("lvr"); }catch(e){} $("#tv").hidden=false; try{history.pushState({tv:1},"");}catch(e){} try{closeDrawer();}catch(e){} if(!list.length){ const lid=load("dr-tvlast",null); if(lid&&myLists.some(x=>x.id===lid)) mode={t:"l",v:lid,k:mode.k}; setMode(mode); } else renderTop(); document.querySelectorAll('.modesw button').forEach(b=>{});}
+  function openTv(){ if(open) return; miniBack(); open=true; try{ loadHls().catch(()=>{}); }catch(e){} window.__tvo=true; try{ document.body.classList.remove("lvr"); }catch(e){} $("#tv").hidden=false; try{history.pushState({tv:1},"");}catch(e){} try{closeDrawer();}catch(e){} if(!list.length){ const lid=load("dr-tvlast",null); if(lid&&myLists.some(x=>x.id===lid)) mode={t:"l",v:lid,k:mode.k}; setMode(mode); } else renderTop(); document.querySelectorAll('.modesw button').forEach(b=>{});}
   let miniEl=null, miniOpen=false;
   function miniOn(){
     if(miniOpen) return; miniOpen=true;
@@ -5987,6 +6020,297 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   document.head.appendChild(st);
   ["gesturestart", "gesturechange", "gestureend"].forEach(n => document.addEventListener(n, ev => ev.preventDefault()));
   document.addEventListener("dblclick", ev => { if (!ev.target.closest("input,textarea")) ev.preventDefault(); }, { passive: false });
+})();
+
+// ---- Sağlamlık: tanılama kaydı, ağ değişimi, yeni ayarlar ----
+(function () {
+  const DG = "dr-diag";
+  window.vxDiag = function (t) { try { const a = JSON.parse(localStorage.getItem(DG) || "[]"); a.push(new Date().toISOString().slice(5, 19).replace("T", " ") + " " + String(t).slice(0, 240)); localStorage.setItem(DG, JSON.stringify(a.slice(-80))); } catch (e) {} };
+  window.addEventListener("error", e => vxDiag("Hata: " + (e.message || "") + (e.lineno ? " @" + e.lineno : "")));
+  window.addEventListener("unhandledrejection", e => { const r = e.reason; const m = String((r && r.message) || r || ""); if (!/abort|interrupted|play\(\)|pause\(\)/i.test(m)) vxDiag("Söz hatası: " + m.slice(0, 200)); });
+  window.addEventListener("offline", () => vxDiag("İnternet kesildi"));
+  window.addEventListener("online", () => vxDiag("İnternet geri geldi"));
+  // ağ türü değişince (Wi‑Fi ↔ mobil) radyo toparlansın
+  try { const cn = navigator.connection; if (cn && cn.addEventListener) { let lt = cn.type + cn.effectiveType; cn.addEventListener("change", () => { const n = cn.type + cn.effectiveType; if (n === lt) return; lt = n; vxDiag("Ağ değişti: " + (cn.type || "") + " " + (cn.effectiveType || "")); setTimeout(() => { try { if (wantPlay && current && !current.local && !recTimer && (audio.paused || audio.readyState < 3)) { retry = 0; recover(); } } catch (e) {} }, 2500); }); } } catch (e) {}
+  function diagText() {
+    let a = []; try { a = JSON.parse(localStorage.getItem(DG) || "[]"); } catch (e) {}
+    const cn = navigator.connection || {};
+    return ["Voxora tanılama", "Sürüm: " + (typeof VX_VER !== "undefined" ? VX_VER : "?"), "Cihaz: " + navigator.userAgent, "Dil: " + (typeof LANG !== "undefined" ? LANG : ""), "Ağ: " + (navigator.onLine ? "çevrimiçi" : "çevrimdışı") + " " + (cn.type || "") + " " + (cn.effectiveType || ""), "Uygulama: " + (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? "APK" : "Tarayıcı"), "", "Son olaylar:"].concat(a.length ? a.slice().reverse() : ["(kayıt yok)"]).join("\n");
+  }
+  async function diagCopy() {
+    const t = diagText(); let ok = false;
+    try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {}
+    if (!ok) { try { const ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch (e) {} }
+    toast(ok ? "Tanılama kaydı kopyalandı. Sohbete yapıştırıp gönderebilirsin." : "Kopyalanamadı", 4500);
+  }
+  try { SACT.diag = diagCopy; SACT.diagclr = () => { try { localStorage.removeItem(DG); } catch (e) {} toast("Tanılama kaydı temizlendi"); }; } catch (e) {}
+  try {
+    const g = SETS.find(x => x.id === "data");
+    if (g && !g.items.some(i => i.a === "diag")) g.items.splice(Math.max(0, g.items.length - 2), 0, { type: "act", a: "diag", t: "Tanılama kaydını kopyala", d: "Sorun olursa kopyala, bana gönder: kopmalar ve hatalar yazılı" }, { type: "act", a: "diagclr", t: "Tanılama kaydını temizle", d: "Eski kayıtları siler" });
+    const tv = SETS.find(x => x.id === "tv");
+    if (tv && !tv.items.some(i => i.k === "tvsmart")) tv.items.unshift({ type: "switch", k: "tvsmart", t: "Çalışan kanallar öne gelsin", d: "Daha önce açılan kanallar üstte, sorunlular altta. Yeşil nokta: bu kanal daha önce çalıştı", def: true });
+  } catch (e) {}
+  const st = document.createElement("style"); st.textContent = ".tv-ch.hok b::after{content:\"\";display:inline-block;width:7px;height:7px;border-radius:50%;background:#3ddc84;box-shadow:0 0 6px #3ddc84;margin-left:6px;vertical-align:middle}";
+  document.head.appendChild(st);
+  // hız: sık kullanılan sunuculara önceden bağlan
+  ["https://iptv-org.github.io", "https://de1.api.radio-browser.info", "https://cdn.jsdelivr.net"].forEach(u => { try { const l = document.createElement("link"); l.rel = "preconnect"; l.href = u; l.crossOrigin = ""; document.head.appendChild(l); } catch (e) {} });
+  try {
+    const T = { "Tanılama kaydını kopyala": ["Copy diagnostic log", "کپی گزارش عیب‌یابی"], "Sorun olursa kopyala, bana gönder: kopmalar ve hatalar yazılı": ["If something goes wrong, copy and send it: drops and errors are listed", "اگر مشکلی پیش آمد کپی کن و بفرست: قطعی‌ها و خطاها ثبت شده‌اند"], "Tanılama kaydını temizle": ["Clear diagnostic log", "پاک کردن گزارش عیب‌یابی"], "Eski kayıtları siler": ["Deletes old entries", "رکوردهای قدیمی را پاک می‌کند"], "Çalışan kanallar öne gelsin": ["Working channels first", "کانال‌های سالم اول بیایند"], "Daha önce açılan kanallar üstte, sorunlular altta. Yeşil nokta: bu kanal daha önce çalıştı": ["Channels that opened before go on top, problem ones at the bottom. Green dot: this channel worked before", "کانال‌هایی که قبلاً باز شدند بالا، مشکل‌دارها پایین. نقطه سبز: قبلاً کار کرده"], "Yedek kaynak deneniyor…": ["Trying a backup source…", "در حال امتحان منبع پشتیبان…"], "Yayın takıldı, toparlanıyor…": ["Stream stuck, recovering…", "پخش گیر کرد، در حال بازیابی…"], "Bağlantı zayıf, yeniden deneniyor…": ["Weak connection, retrying…", "اتصال ضعیف، تلاش دوباره…"], "İnternet geri geldi, yayın toparlanıyor…": ["Internet is back, recovering stream…", "اینترنت برگشت، پخش در حال بازیابی…"], "İnternet bağlantısı yok. Gelince kaldığın yerden devam edecek.": ["No internet. It will continue when you're back online.", "اینترنت نیست. وقتی برگشت ادامه می‌دهد."], "Yayın kesildi. Sonrakini dene ⏭": ["Stream lost. Try the next one ⏭", "پخش قطع شد. بعدی را امتحان کن ⏭"] };
+    Object.keys(T).forEach(k => { if (!I18N[k]) I18N[k] = T[k]; });
+    I18N_RX.unshift([/^Yeniden bağlanıyor \((\d)\/3\)…$/, "Reconnecting ($1/3)…", "اتصال دوباره ($1/3)…"]);
+  } catch (e) {}
+})();
+
+// ---- Podcast: ara, abone ol, kaldığın yerden devam ----
+(function () {
+  const T3 = (a, b, c) => (typeof LANG !== "undefined" && LANG === "en") ? b : (typeof LANG !== "undefined" && LANG === "fa") ? c : a;
+  const GR = "linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 52%,#ff3d77))";
+  const st = document.createElement("style"); st.id = "pdCss";
+  st.textContent = [
+    "#vxMw.pod .mw-r{margin-top:16px;flex:none}",
+    "#vxMw .pd-sec{margin-top:20px}#vxMw .pd-sec>b{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:#9aa3b2;margin-bottom:10px;font-weight:700}",
+    "#vxMw .pd-row{display:flex;gap:12px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}#vxMw .pd-row::-webkit-scrollbar{display:none}",
+    "#vxMw .pd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:14px 12px}",
+    "#vxMw .pd-card{flex:none;width:112px;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer;position:relative}#vxMw .pd-grid .pd-card{width:auto}#vxMw .pd-card:active{transform:scale(.97)}",
+    "#vxMw .pd-card img,#vxMw .pd-ph{display:block;width:100%;aspect-ratio:1;border-radius:16px;object-fit:cover;background:rgba(255,255,255,.07);box-shadow:0 6px 18px rgba(0,0,0,.35)}",
+    "#vxMw .pd-ph{display:grid;place-items:center;font-size:30px}",
+    "#vxMw .pd-card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.25;margin-top:7px}",
+    "#vxMw .pd-card small{display:block;font-size:11.5px;color:#8d96a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}",
+    "#vxMw .pd-card i{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);border:2px solid #080b12}",
+    "#vxMw .pd-ep{display:flex;gap:12px;align-items:center;width:100%;border:0;border-bottom:1px solid rgba(255,255,255,.07);background:none;color:inherit;font:inherit;text-align:left;padding:12px 0;cursor:pointer}",
+    "#vxMw .pd-ep img{width:52px;height:52px;border-radius:12px;object-fit:cover;flex:none;background:rgba(255,255,255,.07)}",
+    "#vxMw .pd-ep>span:not(.pd-pl){flex:1;min-width:0}#vxMw .pd-ep b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;line-height:1.3}",
+    "#vxMw .pd-ep small{display:block;font-size:12px;color:#8d96a6;margin-top:3px}",
+    "#vxMw .pd-ep em{display:block;height:3px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:7px;overflow:hidden}#vxMw .pd-ep em s{display:block;height:100%;background:var(--accent)}",
+    "#vxMw .pd-pl{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);color:var(--accent);font-size:14px}",
+    "#vxMw .pd-ep.on .pd-pl{background:" + GR + ";color:#fff;border-color:transparent;box-shadow:0 0 14px color-mix(in srgb,var(--accent) 50%,transparent)}",
+    "#vxMw .pd-ep.done b{opacity:.55}",
+    "#vxMw .pd-show{display:flex;gap:14px;align-items:flex-end;margin-top:14px}#vxMw .pd-show img{width:112px;height:112px;border-radius:20px;object-fit:cover;flex:none;box-shadow:0 10px 30px rgba(0,0,0,.45);background:rgba(255,255,255,.07)}",
+    "#vxMw .pd-show h3{margin:0;font-size:20px;line-height:1.2}#vxMw .pd-show p{margin:4px 0 10px;color:#9aa3b2;font-size:13px}",
+    "#vxMw .pd-sub{border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;font-size:14px;color:#fff;background:" + GR + ";box-shadow:0 0 18px color-mix(in srgb,var(--accent) 40%,transparent);cursor:pointer}#vxMw .pd-sub.on{background:rgba(255,255,255,.08);color:#e9ecf1;box-shadow:none;border:1px solid rgba(255,255,255,.18)}",
+    "#vxMw .pd-back{border:0;background:none;color:var(--accent);font:inherit;font-weight:700;font-size:14px;padding:12px 0 0;cursor:pointer}",
+    "#vxMw .pd-now{margin-top:14px;padding:12px 14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:rgba(255,255,255,.05);box-shadow:0 0 22px color-mix(in srgb,var(--accent) 14%,transparent)}",
+    "#vxMw .pd-now b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vxMw .pd-now small{color:#9aa3b2;font-size:12px}",
+    "#vxMw .pd-now input{width:100%;accent-color:var(--accent);margin:8px 0 6px}",
+    "#vxMw .pd-ctl{display:flex;align-items:center;justify-content:space-between;gap:8px}#vxMw .pd-ctl button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e9ecf1;border-radius:999px;min-width:50px;height:40px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}",
+    "#vxMw .pd-ctl .pd-pp{width:54px;height:54px;background:" + GR + ";border:0;color:#fff;font-size:17px}",
+    "#vxMw .pd-cc{display:flex;gap:6px;text-transform:none;letter-spacing:0}#vxMw .pd-cc button{border:1px solid rgba(255,255,255,.14);background:none;color:#9aa3b2;border-radius:999px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}#vxMw .pd-cc button.on{color:#fff;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,transparent)}",
+    "#vxMw.pod .mw-ch{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#vxMw.pod .mw-ch::-webkit-scrollbar{display:none}#vxMw.pod .mw-ch button{flex:none;padding:9px 14px;font-size:14px}",
+    "#vxMw .pd-empty{color:#8d96a6;font-size:14px;padding:18px 0;text-align:center;grid-column:1/-1}",
+    "#podLib{margin:10px 16px 4px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;border:1px solid var(--cline,var(--line));background:var(--card,var(--panel));color:var(--cink,var(--ink));font:inherit;width:calc(100% - 32px);text-align:left;cursor:pointer}",
+    "#podLib .pl-i{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:" + GR + ";color:#fff;flex:none}#podLib .pl-t{flex:1;min-width:0}#podLib b{display:block;font-size:15.5px}#podLib small{opacity:.7;font-size:12.5px}#podLib .pl-n{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--accent);color:var(--on,#fff)}"
+  ].join("");
+  document.head.appendChild(st);
+
+  const MIC = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>';
+  const SRCH = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>';
+  const SUBK = "dr-pods", POSK = "dr-podpos", CCK = "dr-podcc";
+  let SUBS = load(SUBK, []), POS = load(POSK, {}), CC = load(CCK, (typeof LANG !== "undefined" && LANG === "en") ? "us" : "tr"), RATE = +load("dr-podrate", 1) || 1;
+  const posSave = () => { try { const ks = Object.keys(POS); if (ks.length > 400) ks.sort((a, b) => (POS[a].at || 0) - (POS[b].at || 0)).slice(0, ks.length - 300).forEach(k => delete POS[k]); save(POSK, POS); } catch (e) {} };
+  const REG = new Map(), EREG = new Map();
+  const reg = s => { const o = Object.assign(REG.get(s.id) || {}, s); REG.set(s.id, o); return o; };
+  const big = u => String(u || "").replace(/\/\d+x\d+bb\.(jpg|png)$/, "/400x400bb.jpg");
+  const showOf = p => ({ id: String(p.collectionId), name: p.collectionName || "", by: p.artistName || "", art: big(p.artworkUrl600 || p.artworkUrl100 || ""), g: p.primaryGenreName || "" });
+  const loc = () => (typeof LANG !== "undefined" && LANG === "en") ? "en-GB" : (typeof LANG !== "undefined" && LANG === "fa") ? "fa" : "tr";
+  const fmt = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0"); };
+
+  // Apple podcast dizini: CORS ile, olmazsa JSONP ile
+  function jp(u) {
+    return new Promise((ok, no) => {
+      const cb = "__vxp" + Math.random().toString(36).slice(2), s = document.createElement("script");
+      const cl = () => { clearTimeout(t); window[cb] = function () {}; s.remove(); };
+      const t = setTimeout(() => { cl(); no(new Error("timeout")); }, 12000);
+      window[cb] = d => { cl(); ok(d); }; s.onerror = () => { cl(); no(new Error("net")); };
+      s.src = u + "&callback=" + cb; document.head.appendChild(s);
+    });
+  }
+  async function itj(u) { try { const r = await fetch(u, { signal: AbortSignal.timeout(10000) }); if (r.ok) return await r.json(); } catch (e) {} return jp(u); }
+  async function search(q) { const j = await itj("https://itunes.apple.com/search?media=podcast&limit=36&country=" + CC + "&term=" + encodeURIComponent(q)); return (j.results || []).filter(p => p.collectionId).map(p => Object.assign(showOf(p), { cc: CC })); }
+  async function top(g) {
+    const r = await fetch("https://itunes.apple.com/" + CC + "/rss/toppodcasts/limit=36" + (g ? "/genre=" + g : "") + "/json", { signal: AbortSignal.timeout(10000) });
+    const j = await r.json(), e = (j.feed && j.feed.entry) || [];
+    return (Array.isArray(e) ? e : [e]).map(x => ({ id: x.id.attributes["im:id"], name: (x["im:name"] || {}).label || "", by: (x["im:artist"] || {}).label || "", art: big(((x["im:image"] || []).slice(-1)[0] || {}).label), cc: CC }));
+  }
+  const EPC = {};
+  async function episodes(s, n) {
+    const cc = s.cc || CC, k = s.id + cc + (n || 100); if (EPC[k] && Date.now() - EPC[k].t < 600000) return EPC[k].l;
+    const j = await itj("https://itunes.apple.com/lookup?media=podcast&entity=podcastEpisode&limit=" + (n || 100) + "&country=" + cc + "&id=" + s.id);
+    const r = j.results || [], p = r.find(x => x.wrapperType !== "podcastEpisode");
+    if (p) { const o = showOf(p); if (!s.art) s.art = o.art; if (!s.by) s.by = o.by; if (!s.name) s.name = o.name; }
+    const l = r.filter(x => x.wrapperType === "podcastEpisode" && x.episodeUrl).map(x => ({ id: String(x.trackId), t: x.trackName || "", u: x.episodeUrl, d: x.releaseDate || "", ms: x.trackTimeMillis || 0, art: big(x.artworkUrl600 || x.artworkUrl160 || "") || s.art }))
+      .sort((a, b) => (b.d > a.d ? 1 : b.d < a.d ? -1 : 0));
+    EPC[k] = { t: Date.now(), l }; return l;
+  }
+
+  // Oynatıcı bağlantısı: bölümler mevcut çalarda çalar, kaldığın yer kaydedilir
+  const isPod = () => { try { return !!(current && current.pod); } catch (e) { return false; } };
+  let podErrN = 0, podSeek = null, wT = null, lastSec = -1, lastSave = 0, drag = false;
+  function epObj(s, e) { return { id: "pod:" + e.id, name: e.t, stream: e.u, url: e.u, favicon: e.art || s.art, country: s.name, tags: "podcast", local: true, pod: true, show: { id: s.id, name: s.name, art: s.art, by: s.by, cc: s.cc || CC }, epd: e.d, ems: e.ms }; }
+  function playEp(s, e) { const o = epObj(s, e); try { activeQ = [o]; } catch (x) {} podErrN = 0; play(o); toast("🎙 " + e.t); setTimeout(epSync, 300); }
+  window.vxPodPlay = playEp;
+  onA("loadedmetadata", () => { if (!isPod()) return; const r = POS[current.stream]; const p = podSeek != null ? podSeek : (r && !r.done ? r.t : 0); podSeek = null; if (p > 5 && (!isFinite(audio.duration) || p < audio.duration - 8)) { try { audio.currentTime = p; } catch (e) {} } });
+  onA("playing", () => { clearTimeout(wT); if (isPod()) { podErrN = 0; try { audio.playbackRate = RATE; } catch (e) {} const n = document.getElementById("nps"); if (n) n.textContent = "🎙 " + current.show.name; } else if (audio.playbackRate !== 1) { try { audio.playbackRate = 1; } catch (e) {} } nowUpd(); epSync(); });
+  onA("timeupdate", () => {
+    if (!isPod()) return; const t = audio.currentTime, d = audio.duration, sec = Math.floor(t); if (sec === lastSec) return; lastSec = sec;
+    const n = document.getElementById("nps"); if (n && !audio.paused) n.textContent = "🎙 " + fmt(t) + (isFinite(d) && d > 0 ? " / " + fmt(d) : "") + " · " + current.show.name;
+    if (Date.now() - lastSave > 5000 && t > 3) { lastSave = Date.now(); POS[current.stream] = { t, d: isFinite(d) ? d : 0, at: Date.now(), s: current.show, e: { id: current.id.slice(4), t: current.name, u: current.stream, d: current.epd, ms: current.ems, art: current.favicon } }; posSave(); }
+    nowUpd();
+  });
+  onA("pause", () => { if (isPod() && audio.currentTime > 3 && POS[current.stream]) { POS[current.stream].t = audio.currentTime; posSave(); } nowUpd(); epSync(); });
+  onA("ended", () => { if (!isPod()) return; const r = POS[current.stream] || (POS[current.stream] = { s: current.show, e: { id: current.id.slice(4), t: current.name, u: current.stream, d: current.epd, ms: current.ems, art: current.favicon } }); r.done = true; r.t = 0; r.at = Date.now(); posSave(); nowUpd(); epSync(); });
+  onA("waiting", () => { if (!isPod()) return; clearTimeout(wT); wT = setTimeout(() => { if (isPod() && wantPlay && audio.readyState < 3) podErr(); }, 20000); });
+  onA("error", () => { if (isPod() && wantPlay) podErr(); });
+  function podErr() {
+    podErrN++; const n = document.getElementById("nps");
+    if (podErrN > 4) { if (n) n.textContent = T3("Bölüm açılamadı, internetini kontrol et", "Episode failed, check your connection", "قسمت باز نشد، اینترنت را بررسی کن"); return; }
+    const s = current, p = audio.currentTime > 3 ? audio.currentTime : (POS[s.stream] && POS[s.stream].t) || 0;
+    if (n) n.textContent = T3("Yeniden bağlanıyor", "Reconnecting", "اتصال دوباره") + " (" + podErrN + ")…";
+    setTimeout(() => { if (current !== s || !wantPlay) return; try { if (audio !== aPlain) useEl(aPlain); } catch (e) {} podSeek = p; audio.src = s.stream; audio.play().catch(() => {}); }, 1200 * podErrN);
+  }
+  window.addEventListener("online", () => { if (isPod() && wantPlay && (audio.paused || audio.readyState < 3)) { podErrN = 0; podErr(); } });
+
+  // Panel
+  const GEN = [["", "Popüler", "Top", "پرطرفدار"], ["1489", "Haber", "News", "اخبار"], ["1487", "Tarih", "History", "تاریخ"], ["1533", "Bilim", "Science", "علم"], ["1303", "Komedi", "Comedy", "کمدی"], ["1324", "Toplum", "Society", "جامعه"], ["1321", "İş dünyası", "Business", "کسب‌وکار"], ["1318", "Teknoloji", "Technology", "فناوری"], ["1545", "Spor", "Sports", "ورزش"], ["1304", "Eğitim", "Education", "آموزش"], ["1512", "Sağlık", "Health", "سلامت"], ["1488", "Suç", "True crime", "جنایی"], ["1483", "Kurgu", "Fiction", "داستان"], ["1305", "Çocuk", "Kids", "کودک"]];
+  const CCS = [["tr", "TR"], ["us", "US"], ["gb", "UK"], ["de", "DE"]];
+  let el = null, tok = 0, V = { v: "home", g: "" };
+  const empty = t => '<div class="pd-empty">' + t + "</div>";
+  const loading = () => empty(T3("Yükleniyor…", "Loading…", "در حال بارگذاری…"));
+  function cardH(s) { s = reg(s); return '<button type="button" class="pd-card" data-show="' + esc(s.id) + '">' + (s.art ? '<img loading="lazy" src="' + esc(s.art) + '" alt="">' : '<span class="pd-ph">🎙</span>') + (s.nw ? "<i></i>" : "") + "<b>" + esc(s.name) + "</b><small>" + esc(s.by || "") + "</small></button>"; }
+  function epH(s, e) {
+    EREG.set(e.id, { s, e }); const r = POS[e.u], on = isPod() && current.stream === e.u;
+    const pr = r && !r.done && r.d ? Math.min(100, r.t / r.d * 100) : 0;
+    let dt = ""; try { if (e.d) { const D = new Date(e.d); dt = D.toLocaleDateString(loc(), D.getFullYear() === new Date().getFullYear() ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" }); } } catch (x) {}
+    const meta = [dt, e.ms ? Math.max(1, Math.round(e.ms / 60000)) + " " + T3("dk", "min", "دقیقه") : "", r && r.done ? "✓ " + T3("Dinlendi", "Played", "شنیده شد") : pr ? T3("Kaldığın yer ", "Resume at ", "ادامه از ") + fmt(r.t) : ""].filter(Boolean).join(" · ");
+    return '<button type="button" class="pd-ep' + (on ? " on" : "") + (r && r.done ? " done" : "") + '" data-ep="' + esc(e.id) + '"><img loading="lazy" src="' + esc(e.art || s.art || "") + '" alt=""><span><b>' + esc(e.t) + "</b><small>" + esc(meta) + "</small>" + (pr ? '<em><s style="width:' + pr.toFixed(1) + '%"></s></em>' : "") + '</span><span class="pd-pl">' + (on && !audio.paused ? "❚❚" : "▶") + "</span></button>";
+  }
+  function epSync() { if (!el) return; el.querySelectorAll(".pd-ep").forEach(b => { const x = EREG.get(b.dataset.ep), on = !!x && isPod() && current.stream === x.e.u; b.classList.toggle("on", on); const p = b.querySelector(".pd-pl"); if (p) p.textContent = on && !audio.paused ? "❚❚" : "▶"; }); }
+  function nowUpd() {
+    const n = el && el.querySelector("#pdNow"); if (!n) return;
+    if (!isPod()) { if (n.innerHTML) n.innerHTML = ""; return; }
+    const t = audio.currentTime || 0, d = isFinite(audio.duration) ? audio.duration : 0;
+    if (!n.querySelector(".pd-now")) {
+      n.innerHTML = '<div class="pd-now"><b></b><small></small><input type="range" min="0" max="1000" value="0" aria-label="' + T3("Konum", "Position", "موقعیت") + '"><div class="pd-ctl"><button type="button" data-sk="-15" aria-label="15 sn geri">↺ 15</button><button type="button" class="pd-pp" data-pp="1"></button><button type="button" data-sk="30" aria-label="30 sn ileri">30 ↻</button><button type="button" data-rt="1" aria-label="' + T3("Hız", "Speed", "سرعت") + '"></button></div></div>';
+      const rg = n.querySelector("input");
+      rg.addEventListener("input", () => { drag = true; const dd = audio.duration; if (isFinite(dd) && dd > 0) n.querySelector("small").textContent = current.show.name + " · " + fmt(rg.value / 1000 * dd) + " / " + fmt(dd); });
+      rg.addEventListener("change", () => { drag = false; const dd = audio.duration; if (isFinite(dd) && dd > 0) { try { audio.currentTime = rg.value / 1000 * dd; } catch (e) {} } });
+    }
+    n.querySelector("b").textContent = current.name;
+    if (!drag) { n.querySelector("small").textContent = current.show.name + " · " + fmt(t) + (d ? " / " + fmt(d) : ""); if (d) n.querySelector("input").value = Math.round(t / d * 1000); }
+    n.querySelector("[data-pp]").textContent = audio.paused ? "▶" : "❚❚"; n.querySelector("[data-rt]").textContent = RATE + "×";
+  }
+  function body() { return el && el.querySelector("#pdBody"); }
+  function home() {
+    V.v = "home"; const b = body(); if (!b) return;
+    let h = '<div id="pdNow"></div>';
+    const cont = Object.keys(POS).map(u => POS[u]).filter(r => r && !r.done && r.t > 20 && r.e && r.s).sort((a, b) => b.at - a.at).slice(0, 5);
+    if (cont.length) h += '<div class="pd-sec"><b>' + T3("Kaldığın yerden devam", "Continue listening", "ادامه شنیدن") + "</b>" + cont.map(r => epH(reg(r.s), r.e)).join("") + "</div>";
+    if (SUBS.length) h += '<div class="pd-sec"><b>' + T3("Aboneliklerim", "My subscriptions", "اشتراک‌های من") + '</b><div class="pd-row">' + SUBS.map(cardH).join("") + "</div></div>";
+    h += '<div class="pd-sec"><b><span>' + T3("Keşfet", "Discover", "کشف") + '</span><span class="pd-cc">' + CCS.map(c => '<button type="button" data-cc="' + c[0] + '" class="' + (c[0] === CC ? "on" : "") + '">' + c[1] + "</button>").join("") + '</span></b><div class="mw-ch">' + GEN.map(g => '<button type="button" data-g="' + g[0] + '" class="' + (g[0] === V.g ? "on" : "") + '"><span>' + T3(g[1], g[2], g[3]) + "</span></button>").join("") + '</div><div class="pd-grid" id="pdTop" style="margin-top:14px">' + loading() + "</div></div>";
+    b.innerHTML = h; nowUpd(); loadTop();
+  }
+  async function loadTop() {
+    const box = el && el.querySelector("#pdTop"); if (!box) return; box.innerHTML = loading(); const my = ++tok;
+    try { const l = await top(V.g); if (my !== tok || !el) return; box.innerHTML = l.length ? l.map(cardH).join("") : empty(T3("Liste boş", "Empty list", "فهرست خالی است")); }
+    catch (e) {
+      try { const g = GEN.find(x => x[0] === V.g) || GEN[0]; const l = await search(V.g ? T3(g[1], g[2], g[3]) : "podcast"); if (my !== tok || !el) return; box.innerHTML = l.map(cardH).join("") || empty(T3("Liste boş", "Empty list", "فهرست خالی است")); }
+      catch (x) { if (my === tok && el) box.innerHTML = empty(T3("Liste alınamadı. İnternet bağlantını kontrol et.", "Could not load. Check your connection.", "فهرست دریافت نشد. اینترنت را بررسی کن.")); }
+    }
+  }
+  let resQ = "", resL = null;
+  async function doSearch(q) {
+    V.v = "res"; const b = body(); if (!b) return;
+    b.innerHTML = '<div id="pdNow"></div><button type="button" class="pd-back" data-back="1">‹ ' + T3("Geri", "Back", "بازگشت") + '</button><div class="pd-sec"><b>“' + esc(q) + '”</b><div class="pd-grid" id="pdRes">' + loading() + "</div></div>";
+    b.scrollTop = 0; nowUpd();
+    const box = el.querySelector("#pdRes"); if (q === resQ && resL) { box.innerHTML = resL.map(cardH).join("") || empty(T3("Sonuç yok", "No results", "نتیجه‌ای نیست")); return; }
+    const my = ++tok;
+    try { const l = await search(q); if (my !== tok || !el) return; resQ = q; resL = l; box.innerHTML = l.length ? l.map(cardH).join("") : empty(T3("Sonuç yok. Başka bir kelime dene.", "No results. Try another word.", "نتیجه‌ای نیست. کلمه دیگری امتحان کن.")); }
+    catch (e) { if (my === tok && el) box.innerHTML = empty(T3("Arama yapılamadı. İnternet bağlantını kontrol et.", "Search failed. Check your connection.", "جستجو انجام نشد. اینترنت را بررسی کن.")); }
+  }
+  const isSub = s => SUBS.some(x => x.id === s.id);
+  const subLbl = on => on ? "✓ " + T3("Abonesin", "Subscribed", "مشترک هستی") : "+ " + T3("Abone ol", "Subscribe", "اشتراک");
+  async function openShow(s) {
+    V.v = "show"; V.show = s; const b = body(); if (!b) return;
+    b.innerHTML = '<div id="pdNow"></div><button type="button" class="pd-back" data-back="1">‹ ' + T3("Geri", "Back", "بازگشت") + '</button><div class="pd-show">' + (s.art ? '<img src="' + esc(s.art) + '" alt="">' : "") + "<div><h3>" + esc(s.name) + "</h3><p>" + esc(s.by || "") + '</p><button type="button" class="pd-sub' + (isSub(s) ? " on" : "") + '" data-sub="1">' + subLbl(isSub(s)) + '</button></div></div><div class="pd-sec"><b>' + T3("Bölümler", "Episodes", "قسمت‌ها") + '</b><div id="pdEps">' + loading() + "</div></div>";
+    b.scrollTop = 0; nowUpd();
+    const my = ++tok;
+    try {
+      const l = await episodes(s); if (my !== tok || !el) return;
+      const si = SUBS.find(x => x.id === s.id); if (si && l[0]) { si.seen = l[0].d; si.nw = false; if (!si.art) si.art = s.art; save(SUBK, SUBS); libUpd(); }
+      const box = el.querySelector("#pdEps"); box.innerHTML = l.length ? l.map(e => epH(s, e)).join("") : empty(T3("Bu podcast için bölüm bulunamadı.", "No episodes found.", "قسمتی پیدا نشد."));
+      if (s.art) { const im = el.querySelector(".pd-show img"); if (!im) { const sh = el.querySelector(".pd-show"); if (sh) sh.insertAdjacentHTML("afterbegin", '<img src="' + esc(s.art) + '" alt="">'); } }
+    } catch (e) { if (my === tok && el) el.querySelector("#pdEps").innerHTML = empty(T3("Bölümler alınamadı. İnternet bağlantını kontrol et.", "Could not load episodes. Check your connection.", "قسمت‌ها دریافت نشد. اینترنت را بررسی کن.")); }
+  }
+  async function toggleSub(s) {
+    const i = SUBS.findIndex(x => x.id === s.id);
+    if (i >= 0) SUBS.splice(i, 1);
+    else { let seen = ""; try { const l = await episodes(s); seen = l[0] ? l[0].d : ""; } catch (e) {} SUBS.unshift({ id: s.id, name: s.name, by: s.by || "", art: s.art || "", cc: s.cc || CC, seen, nw: false }); toast("🎙 " + T3("Abone olundu: ", "Subscribed: ", "مشترک شدی: ") + s.name); }
+    save(SUBK, SUBS); libUpd();
+    const bt = el && el.querySelector("[data-sub]"); if (bt) { const on = isSub(s); bt.classList.toggle("on", on); bt.textContent = subLbl(on); }
+  }
+  let chk = false;
+  async function checkNew(force) {
+    if (chk || !SUBS.length) return; if (!force && Date.now() - (+load("dr-podchk", 0) || 0) < 3 * 3600e3) return;
+    chk = true; save("dr-podchk", Date.now()); let n = 0;
+    for (const s of SUBS.slice(0, 20)) {
+      try { const j = await itj("https://itunes.apple.com/lookup?media=podcast&entity=podcastEpisode&limit=1&country=" + (s.cc || CC) + "&id=" + s.id); const e = (j.results || []).find(x => x.wrapperType === "podcastEpisode"); if (e) { if (s.seen && e.releaseDate > s.seen && !s.nw) { s.nw = true; n++; } if (!s.seen) s.seen = e.releaseDate; } } catch (e) {}
+    }
+    chk = false; save(SUBK, SUBS); libUpd();
+    if (n) { toast("🎙 " + T3(n + " aboneliğinde yeni bölüm var", "New episodes in " + n + " subscriptions", "قسمت جدید در " + n + " اشتراک"), 4500); if (el && V.v === "home") home(); }
+  }
+  function close() { if (!el) return; const e = el; el = null; e.classList.remove("on"); setTimeout(() => e.remove(), 230); }
+  function podOpen() {
+    const old = document.getElementById("vxMw"); if (old) old.remove();
+    el = document.createElement("div"); el.id = "vxMw"; el.className = "pod";
+    el.innerHTML = '<div class="mw-c" role="dialog" aria-label="Podcast"><div class="mw-h"><span class="mw-logo">' + MIC + '</span><b>Podcast</b><button class="mw-x" type="button" data-x="1" aria-label="' + T3("Kapat", "Close", "بستن") + '">✕</button></div><div class="mw-r"><span>' + SRCH + '</span><input id="pdQ" type="search" placeholder="' + T3("Podcast, konu ya da kişi ara…", "Search podcasts, topics or people…", "جستجوی پادکست، موضوع یا شخص…") + '" autocomplete="off" enterkeyhint="search"></div><div class="mw-bdy" id="pdBody"></div></div>';
+    document.body.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el && el.classList.add("on")));
+    el.querySelector("#pdQ").addEventListener("keydown", e => { if (e.key === "Enter") { const q = e.target.value.trim(); if (q) { e.target.blur(); doSearch(q); } } });
+    el.addEventListener("click", onClick);
+    if (isPod() && current.show) { openShow(reg(current.show)); V.from = "home"; } else home();
+    checkNew(false);
+  }
+  window.vxPodOpen = podOpen;
+  function onClick(e) {
+    const t = e.target;
+    if (t === el || t.closest("[data-x]")) return close();
+    if (t.closest("[data-back]")) { if (V.v === "show" && V.from === "res" && resQ) return doSearch(resQ); return home(); }
+    const c = t.closest("[data-show]"); if (c) { const s = REG.get(c.dataset.show); if (s) { V.from = V.v; openShow(s); } return; }
+    const ep = t.closest("[data-ep]"); if (ep) { const x = EREG.get(ep.dataset.ep); if (!x) return; if (isPod() && current.stream === x.e.u) { const pp = document.getElementById("pp"); if (pp) pp.click(); } else playEp(x.s, x.e); return; }
+    if (t.closest("[data-sub]")) { if (V.show) toggleSub(V.show); return; }
+    const g = t.closest("[data-g]"); if (g) { V.g = g.dataset.g; el.querySelectorAll("[data-g]").forEach(b => b.classList.toggle("on", b === g)); loadTop(); return; }
+    const cc = t.closest("[data-cc]"); if (cc) { CC = cc.dataset.cc; save(CCK, CC); resQ = ""; el.querySelectorAll("[data-cc]").forEach(b => b.classList.toggle("on", b === cc)); loadTop(); return; }
+    if (t.closest("[data-pp]")) { const pp = document.getElementById("pp"); if (pp) pp.click(); return; }
+    const sk = t.closest("[data-sk]"); if (sk && isPod()) { try { audio.currentTime = Math.max(0, audio.currentTime + (+sk.dataset.sk)); } catch (x) {} nowUpd(); return; }
+    if (t.closest("[data-rt]")) { const R = [1, 1.25, 1.5, 1.75, 2, 0.8]; RATE = R[(R.indexOf(RATE) + 1) % R.length]; save("dr-podrate", RATE); try { if (isPod()) audio.playbackRate = RATE; } catch (x) {} nowUpd(); return; }
+  }
+  window.vxPodBack = () => { if (!el) return false; if (V.v !== "home") { if (V.v === "show" && V.from === "res" && resQ) doSearch(resQ); else home(); } else close(); return true; };
+
+  // Giriş noktaları: üst çubuk, Kitaplık kartı, Ayarlar kartı
+  document.addEventListener("click", e => { const b = e.target.closest("[data-pod]"); if (b && !e.target.closest("#vxMw")) podOpen(); });
+  function libUpd() {
+    const k = document.getElementById("kitap"); if (!k) return; let b = document.getElementById("podLib");
+    if (!b) { const f = document.getElementById("lib-fav"); if (!f) return; b = document.createElement("button"); b.type = "button"; b.id = "podLib"; b.dataset.pod = "1"; f.parentNode.insertBefore(b, f); }
+    const nw = SUBS.filter(s => s.nw).length, cont = Object.keys(POS).filter(u => POS[u] && !POS[u].done && POS[u].t > 20).length;
+    b.innerHTML = '<span class="pl-i">' + MIC + '</span><span class="pl-t"><b>' + T3("Podcastlerim", "My podcasts", "پادکست‌های من") + "</b><small>" + (SUBS.length || cont ? [SUBS.length ? SUBS.length + " " + T3("abonelik", "subscriptions", "اشتراک") : "", cont ? cont + " " + T3("yarım kalan bölüm", "in progress", "نیمه‌کاره") : ""].filter(Boolean).join(" · ") : T3("Ara, abone ol, kaldığın yerden dinle", "Search, subscribe, resume where you left off", "جستجو، اشتراک، ادامه از جایی که ماندی")) + "</small></span>" + (nw ? '<span class="pl-n">' + nw + " " + T3("yeni", "new", "جدید") + "</span>" : "") + "<span aria-hidden=\"true\">›</span>";
+  }
+  libUpd(); setTimeout(libUpd, 1500);
+  function addQc() {
+    const body = document.getElementById("ayarBody"); if (!body || body.querySelector(".qc[data-pod]")) return;
+    const first = body.querySelector(".qc"); if (!first) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "qc"; b.dataset.pod = "1";
+    b.innerHTML = '<span class="neo-w"><span class="neo"></span></span><span class="xa-t"><b>' + T3("Podcastler", "Podcasts", "پادکست‌ها") + "</b><small>" + T3("Ara, abone ol, kaldığın yerden dinle", "Search, subscribe, resume", "جستجو، اشتراک، ادامه") + '</small></span><span class="qp">' + T3("Aç ›", "Open ›", "باز کردن ›") + "</span>";
+    try { const A = window.__vxAR; if (A && A.disc) b.style.setProperty("--art", "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64"><g stroke="#000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none">' + A.disc + "</g></svg>") + "\")"); } catch (e) {}
+    first.parentNode.insertBefore(b, first.nextSibling);
+  }
+  try { const rs = renderSettings; renderSettings = function () { rs.apply(this, arguments); addQc(); }; } catch (e) {}
+  addQc(); setTimeout(addQc, 1700);
+  setTimeout(() => checkNew(false), 9000);
+  try {
+    I18N["🎙 Podcast"] = ["🎙 Podcast", "🎙 پادکست"];
+    const T = { "Yedek kaynak deneniyor…": ["Trying a backup source…", "در حال امتحان منبع پشتیبان…"], "İnternet bağlantısı yok. Gelince kaldığın yerden devam edecek.": ["No internet connection. It will resume when it's back.", "اینترنت قطع است. با وصل شدن ادامه می‌دهد."], "İnternet geri geldi, yayın toparlanıyor…": ["Internet is back, recovering the stream…", "اینترنت برگشت، پخش در حال بازیابی…"], "Yayın takıldı, toparlanıyor…": ["Stream stalled, recovering…", "پخش گیر کرد، در حال بازیابی…"], "Bağlantı zayıf, yeniden deneniyor…": ["Weak connection, retrying…", "اتصال ضعیف، تلاش دوباره…"], "Yayın kesildi. Sonrakini dene ⏭": ["Stream dropped. Try the next one ⏭", "پخش قطع شد. بعدی را امتحان کن ⏭"], "Kanal yanıt vermiyor. Sonrakini dene ⏭": ["Channel not responding. Try the next one ⏭", "کانال پاسخ نمی‌دهد. بعدی را امتحان کن ⏭"] };
+    Object.keys(T).forEach(k => { if (!I18N[k]) I18N[k] = T[k]; });
+    I18N_RX.unshift([/^Şu an: (.+)$/, "Now: $1", "اکنون: $1"]);
+    I18N_RX.unshift([/^Şu an: (.+) · Sonra: (.+)$/, "Now: $1 · Next: $2", "اکنون: $1 · بعدی: $2"]);
+  } catch (e) {}
 })();
 </script>
 </body>

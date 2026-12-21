@@ -33,9 +33,27 @@ def note_icon(size, k=0.5, bg=True, circle=False):
         out = Image.new("RGBA", (size, size), (0, 0, 0, 0)); out.paste(img, (0, 0), m); img = out
     return img
 
+def hls_get():
+    # TV oynatıcı kütüphanesini uygulamanın içine koy (internetten yüklemeye gerek kalmasın)
+    import urllib.request, tarfile, io
+    for url in ("https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js", "https://unpkg.com/hls.js@1.7.5/dist/hls.min.js"):
+        try:
+            d = urllib.request.urlopen(url, timeout=60).read()
+            if len(d) > 100000 and b"Hls" in d[:400000]:
+                open("www/hls.min.js", "wb").write(d); print("hls.js eklendi", len(d)); return
+        except Exception as e:
+            print("hls.js indirilemedi", url, e)
+    try:
+        d = urllib.request.urlopen("https://registry.npmjs.org/hls.js/-/hls.js-1.7.5.tgz", timeout=60).read()
+        t = tarfile.open(fileobj=io.BytesIO(d)); f = t.extractfile("package/dist/hls.min.js").read()
+        open("www/hls.min.js", "wb").write(f); print("hls.js npm'den eklendi", len(f))
+    except Exception as e:
+        print("hls.js eklenemedi, uygulama internetten yükleyecek", e)
+
 def web():
     os.makedirs("www", exist_ok=True)
     shutil.copy("index.html", "www/index.html")
+    hls_get()
     note_icon(192, 0.52).save("www/icon-192.png")
     note_icon(512, 0.52).save("www/icon-512.png")
     json.dump({
