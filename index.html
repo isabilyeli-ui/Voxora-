@@ -6886,6 +6886,114 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   } catch (e) {}
 })();
 
+
+// ---- Akıcılık: logo önbelleği (telefona kaydet, önceden yükle, küçült) + kaydırırken hafif mod ----
+(function () {
+  const st = document.createElement("style"); st.id = "vxPerf";
+  st.textContent = [
+    "img.li[data-ls]{visibility:hidden}img.li{animation:vxLi .22s ease-out}@keyframes vxLi{from{opacity:0}to{opacity:1}}",
+    ".sec,.shf{content-visibility:auto;contain-intrinsic-size:auto 260px}",
+    "html.vxscr .top,html.vxscr .player,html.vxscr .bnav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:color-mix(in srgb,var(--bg,#0b0f17) 94%,transparent)!important}"
+  ].join("");
+  document.head.appendChild(st);
+
+  // kaydırırken pahalı bulanıklık ve animasyonlar dursun
+  let sc = false, sT = null; const R = document.documentElement;
+  document.addEventListener("scroll", () => { if (!sc) { sc = true; R.classList.add("vxscr"); } clearTimeout(sT); sT = setTimeout(() => { sc = false; R.classList.remove("vxscr"); }, 180); }, { passive: true, capture: true });
+
+  // logo yükleyici
+  const MEM = new Map(), BADK = "dr-logobad"; let BAD = load(BADK, {}); const DAY = 864e5;
+  const nat = () => { try { return isNative() && !!plug("CapacitorHttp"); } catch (e) { return false; } };
+  let dbP = null;
+  const db = () => dbP || (dbP = new Promise((ok, no) => { const q = indexedDB.open("vxlogo", 1); q.onupgradeneeded = () => q.result.createObjectStore("l"); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }));
+  const dGet = async k => { const d = await db(); return new Promise(ok => { const q = d.transaction("l").objectStore("l").get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); };
+  const dPut = async (k, v) => { try { const d = await db(); d.transaction("l", "readwrite").objectStore("l").put(v, k); } catch (e) {} };
+  const dDel = async k => { try { const d = await db(); d.transaction("l", "readwrite").objectStore("l").delete(k); } catch (e) {} };
+  const badSave = () => { const ks = Object.keys(BAD); if (ks.length > 3000) ks.sort((a, b) => BAD[a] - BAD[b]).slice(0, 1000).forEach(k => delete BAD[k]); save(BADK, BAD); };
+  const isBad = u => BAD[u] && Date.now() - BAD[u] < 3 * DAY;
+  function b64Blob(s, t) { const bin = atob(s), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: t || "image/png" }); }
+  async function dl(u) { // Blob | null (ulaşılamadı) | undefined (tarayıcı izin vermedi, bilinmiyor)
+    if (nat()) {
+      try { const o = await plug("CapacitorHttp").get({ url: u, responseType: "blob", headers: { "User-Agent": "Mozilla/5.0 Voxora", Accept: "image/*,*/*" }, connectTimeout: 8000, readTimeout: 10000 });
+        if (o.status < 200 || o.status >= 300 || !o.data) return null;
+        const h = o.headers || {}, ct = h["Content-Type"] || h["content-type"] || "";
+        if (/text\/html|json/i.test(ct)) return null;
+        return typeof o.data === "string" ? b64Blob(o.data, ct.split(";")[0]) : null;
+      } catch (e) { return null; }
+    }
+    try { const r = await fetch(u, { mode: "cors", signal: AbortSignal.timeout(9000) }); if (!r.ok) return null; const b = await r.blob(); return /^image\//.test(b.type) ? b : null; } catch (e) { return undefined; }
+  }
+  async function shrink(b) {
+    try {
+      const bm = await createImageBitmap(b); const m = Math.max(bm.width, bm.height); if (!m) return null;
+      if (m <= 160 && b.size < 40000) { bm.close && bm.close(); return b; }
+      const k = Math.min(1, 160 / m), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(bm.width * k)); c.height = Math.max(1, Math.round(bm.height * k));
+      c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height); bm.close && bm.close();
+      return await new Promise(ok => c.toBlob(x => ok(x || b), "image/webp", 0.9));
+    } catch (e) { return b.size < 200000 ? b : null; }
+  }
+  const probe = u => new Promise(ok => { const im = new Image(); const t = setTimeout(() => { im.src = ""; ok(""); }, 9000); im.onload = () => { clearTimeout(t); ok(u); }; im.onerror = () => { clearTimeout(t); ok(""); }; im.referrerPolicy = "no-referrer"; im.src = u; });
+  const PEND = new Map();
+  async function fresh(u) {
+    const b = await dl(u);
+    if (b) { const s = await shrink(b); if (s) { dPut(u, { t: Date.now(), b: s }); return URL.createObjectURL(s); } BAD[u] = Date.now(); badSave(); return ""; }
+    if (b === null) { BAD[u] = Date.now(); badSave(); return ""; }
+    const p = await probe(u); if (!p) { BAD[u] = Date.now(); badSave(); } return p; // tarayıcı: doğrudan adres (önbelleği tarayıcı tutar)
+  }
+  function resolve(u) {
+    if (MEM.has(u)) return Promise.resolve(MEM.get(u));
+    if (PEND.has(u)) return PEND.get(u);
+    const p = (async () => {
+      let rec = null; try { rec = await dGet(u); } catch (e) {}
+      let src = "";
+      if (rec && rec.b) { src = URL.createObjectURL(rec.b); if (Date.now() - rec.t > 14 * DAY) setTimeout(() => { dl(u).then(async b => { if (b) { const s = await shrink(b); if (s) dPut(u, { t: Date.now(), b: s }); } }); }, 4000); }
+      else src = await fresh(u);
+      MEM.set(u, src); PEND.delete(u); return src;
+    })();
+    PEND.set(u, p); return p;
+  }
+  // kuyruk: aynı anda en fazla 6 indirme, görünenler önce
+  const Q = []; let run = 0;
+  function pump() {
+    while (run < 6 && Q.length) {
+      const img = Q.shift(); if (!img.isConnected || !img.dataset.ls) continue; run++;
+      (async () => {
+        const c = [img.dataset.ls, img.dataset.lf].filter(Boolean); let ok = "";
+        for (const u of c) { if (isBad(u)) continue; ok = await resolve(u); if (ok) { img.dataset.lu = u; break; } }
+        if (ok) { img.src = ok; img.removeAttribute("data-ls"); } else img.remove();
+      })().finally(() => { run--; pump(); });
+    }
+  }
+  function want(img) { if (img.dataset.lq) return; img.dataset.lq = "1"; const u = img.dataset.ls; if (MEM.has(u) && MEM.get(u)) { img.src = MEM.get(u); img.dataset.lu = u; img.removeAttribute("data-ls"); return; } Q.push(img); pump(); }
+  const IO = "IntersectionObserver" in window ? new IntersectionObserver(es => {
+    es.forEach(e => { if (!e.isIntersecting) return; IO.unobserve(e.target); if (e.target.tagName === "IMG") want(e.target); else e.target.querySelectorAll("img.li[data-ls]").forEach((im, i) => { if (i < 24) want(im); }); });
+  }, { rootMargin: "900px 300px" }) : null;
+  function scan(root) {
+    (root || document).querySelectorAll("img.li[data-ls]:not([data-lw])").forEach(img => {
+      img.dataset.lw = "1"; if (!IO) { want(img); return; }
+      const row = img.closest(".shr,.ph-row,.fh-recent"); if (row) { if (!row.dataset.lw) { row.dataset.lw = "1"; IO.observe(row); } else IO.observe(img); } else IO.observe(img);
+    });
+  }
+  let scT = 0; const later = () => { if (scT) return; scT = requestAnimationFrame(() => { scT = 0; scan(); }); };
+  try { new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  // eski "logoImg" yerine: adres hemen yüklenmez, sıraya girer
+  try {
+    logoImg = function (s) {
+      const u = [];
+      if (s.logo) u.push(location.protocol === "https:" ? s.logo.replace(/^http:/, "https:") : s.logo);
+      if (s.home) u.push("https://www.google.com/s2/favicons?sz=128&domain=" + encodeURIComponent(s.home));
+      const v = u.filter(x => !isBad(x)); if (!v.length) return "";
+      const m = MEM.get(v[0]);
+      if (m) return '<img class="li" src="' + esc(m) + '" data-lu="' + esc(v[0]) + '" alt="" decoding="async">';
+      return '<img class="li" data-ls="' + esc(v[0]) + '"' + (v[1] ? ' data-lf="' + esc(v[1]) + '"' : "") + ' alt="" decoding="async">';
+    };
+  } catch (e) {}
+  // bozuk önbellek kaydı: sil ve bir daha deneme
+  document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && t.dataset && t.dataset.lu) { const u = t.dataset.lu; MEM.delete(u); dDel(u); BAD[u] = Date.now(); badSave(); } }, true);
+  scan();
+  window.vxLogoStats = () => ({ mem: MEM.size, bad: Object.keys(BAD).length, queue: Q.length, run });
+})();
+
 </script>
 </body>
 </html>
