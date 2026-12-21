@@ -6129,7 +6129,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   }
   const DLSVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>';
   function dlIcon(id) { return OFF[id] ? "✓" : DLP[id] != null ? (DLP[id] >= 0 ? DLP[id] + "%" : "…") : DLSVG; }
-  function dlUi(id) { if (!el) return; el.querySelectorAll('[data-dl="' + id + '"]').forEach(b => { b.innerHTML = dlIcon(id); b.classList.toggle("ok", !!OFF[id]); b.classList.toggle("busy", DLP[id] != null); }); el.querySelectorAll('.pd-ep[data-ep="' + id + '"] small').forEach(x => { const h = x.dataset.m; if (h != null) x.textContent = h + (OFF[id] ? (h ? " · " : "") + "⤓ " + T3("Çevrim dışı", "Offline", "آفلاین") : ""); }); }
+  function dlUi(id) { if (!el) return; el.querySelectorAll('[data-dl="' + id + '"]').forEach(b => { b.innerHTML = b.classList.contains("pd-dln") ? dlPill(id) : dlIcon(id); b.classList.toggle("ok", !!OFF[id]); b.classList.toggle("busy", DLP[id] != null); }); el.querySelectorAll('.pd-ep[data-ep="' + id + '"] small').forEach(x => { const h = x.dataset.m; if (h != null) x.textContent = h + (OFF[id] ? (h ? " · " : "") + "⤓ " + T3("Çevrim dışı", "Offline", "آفلاین") : ""); }); }
   async function dlStart(s, e) {
     if (OFF[e.id] || DLP[e.id] != null) return;
     if (!navigator.onLine) { toast(T3("İnternet yok, indirilemez", "No connection, can't download", "اینترنت نیست")); return; }
@@ -6164,6 +6164,21 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     return '<div class="pd-sec"><b><span>' + T3("İndirilenler", "Downloads", "دانلودها") + " · " + ids.length + " · " + mbs(tot) + '</span><button type="button" class="pd-clr" data-dlall="1">' + T3("Tümünü sil", "Delete all", "حذف همه") + "</button></b>" + ids.map(i => { const o = OFF[i]; return epH(reg(o.s), { id: o.id, t: o.t, u: o.u, d: o.d, ms: o.ms, art: o.art }); }).join("") + "</div>";
   }
 
+  // ---- Beğenilen bölümler ----
+  const LIKEK = "dr-podlike"; let LIKES = load(LIKEK, []);
+  const isLiked = id => LIKES.some(x => x.id === id);
+  function likeToggle(s, e) {
+    const i = LIKES.findIndex(x => x.id === e.id);
+    if (i >= 0) { LIKES.splice(i, 1); toast(T3("Beğenilerden çıkarıldı", "Removed from likes", "از پسندیده‌ها حذف شد")); }
+    else { LIKES.unshift({ id: e.id, t: e.t, u: e.u, d: e.d, ms: e.ms, art: e.art || s.art, s: { id: s.id, name: s.name, art: s.art, by: s.by, cc: s.cc || CC }, at: Date.now() }); if (LIKES.length > 200) LIKES.length = 200; toast("♥ " + T3("Beğendiklerine eklendi", "Added to likes", "به پسندیده‌ها اضافه شد")); }
+    save(LIKEK, LIKES); try { libUpd(); } catch (x) {}
+  }
+  function likeSec() {
+    if (!LIKES.length) return "";
+    return '<div class="pd-sec"><b><span>♥ ' + T3("Beğendiklerim", "Liked episodes", "پسندیده‌ها") + " · " + LIKES.length + "</span></b>" + LIKES.slice(0, 30).map(o => epH(reg(o.s), { id: o.id, t: o.t, u: o.u, d: o.d, ms: o.ms, art: o.art })).join("") + "</div>";
+  }
+  const dlPill = id => "<i>" + dlIcon(id) + "</i><span>" + (OFF[id] ? T3("İndirildi", "Saved", "ذخیره شد") : DLP[id] != null ? T3("İniyor", "Saving", "در حال دانلود") : T3("İndir", "Download", "دانلود")) + "</span>";
+  function hdr() { if (el) { el.classList.toggle("sub", V.v !== "home"); const b = body(); if (b) setTimeout(miniUpd, 0); } }
   const REG = new Map(), EREG = new Map();
   const reg = s => { const o = Object.assign(REG.get(s.id) || {}, s); REG.set(s.id, o); return o; };
   const big = u => String(u || "").replace(/\/\d+x\d+bb\.(jpg|png)$/, "/400x400bb.jpg");
@@ -6202,7 +6217,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   // Oynatıcı bağlantısı: bölümler mevcut çalarda çalar, kaldığın yer kaydedilir
   const isPod = () => { try { return !!(current && current.pod); } catch (e) { return false; } };
   let podErrN = 0, podSeek = null, wT = null, lastSec = -1, lastSave = 0, drag = false;
-  function epObj(s, e) { return { id: "pod:" + e.id, name: e.t, stream: e.u, url: e.u, favicon: e.art || s.art, country: s.name, tags: "podcast", local: true, pod: true, pkey: e.u, show: { id: s.id, name: s.name, art: s.art, by: s.by, cc: s.cc || CC }, epd: e.d, ems: e.ms }; }
+  function epObj(s, e) { return { id: "pod:" + e.id, name: e.t, stream: e.u, url: e.u, favicon: e.art || s.art, country: s.name, tags: "podcast", local: true, pod: true, pkey: e.u, logo: e.art || s.art, show: { id: s.id, name: s.name, art: s.art, by: s.by, cc: s.cc || CC }, epd: e.d, ems: e.ms }; }
   async function playEp(s, e) { const o = epObj(s, e); const off = await offUrl(e); if (off) { o.stream = off; o.url = off; o.offline = true; } try { activeQ = [o]; } catch (x) {} podErrN = 0; play(o); toast((off ? "⤓ " : "🎙 ") + e.t); setTimeout(epSync, 300); }
   window.vxPodPlay = playEp;
   onA("loadedmetadata", () => { if (!isPod()) return; const r = POS[pk()]; const p = podSeek != null ? podSeek : (r && !r.done ? r.t : 0); podSeek = null; if (p > 5 && (!isFinite(audio.duration) || p < audio.duration - 8)) { try { audio.currentTime = p; } catch (e) {} } });
@@ -6244,11 +6259,14 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   }
   function epSync() { if (!el) return; el.querySelectorAll(".pd-ep").forEach(b => { const x = EREG.get(b.dataset.ep), on = !!x && isPod() && pk() === x.e.u; b.classList.toggle("on", on); const p = b.querySelector(".pd-pl"); if (p) p.textContent = on && !audio.paused ? "❚❚" : "▶"; }); }
   function nowUpd() {
+    miniUpd();
     const n = el && el.querySelector("#pdNow"); if (!n) return;
     if (!isPod()) { if (n.innerHTML) n.innerHTML = ""; return; }
     const t = audio.currentTime || 0, d = isFinite(audio.duration) ? audio.duration : 0, id = current.id.slice(4);
     if (!n.querySelector(".pd-now")) {
-      n.innerHTML = '<div class="pd-now"><div class="pd-cov"><img alt=""></div><b></b><small></small><input type="range" min="0" max="1000" value="0" aria-label="' + T3("Konum", "Position", "موقعیت") + '"><div class="pd-tm"><span class="t1">0:00</span><span class="t2"></span></div><div class="pd-ctl"><button type="button" data-rt="1" aria-label="' + T3("Hız", "Speed", "سرعت") + '"></button><button type="button" data-sk="-15" aria-label="15 sn geri">↺ 15</button><button type="button" class="pd-pp" data-pp="1"></button><button type="button" data-sk="30" aria-label="30 sn ileri">30 ↻</button><button type="button" class="pd-dln" data-dl="" aria-label="' + T3("Çevrim dışı indir", "Download for offline", "دانلود آفلاین") + '"></button></div></div>';
+      n.innerHTML = '<div class="pd-now"><div class="pd-cov"><img alt=""></div><b></b><small></small><input type="range" min="0" max="1000" value="0" aria-label="' + T3("Konum", "Position", "موقعیت") + '"><div class="pd-tm"><span class="t1">0:00</span><span class="t2"></span></div>' +
+        '<div class="pd-ctl"><button type="button" data-sk="-15" aria-label="15 sn geri">↺ 15</button><button type="button" class="pd-pp" data-pp="1"></button><button type="button" data-sk="30" aria-label="30 sn ileri">30 ↻</button></div>' +
+        '<div class="pd-ac"><button type="button" class="pd-lk" data-lk="1"></button><button type="button" class="pd-rt" data-rt="1"></button><button type="button" class="pd-dln" data-dl=""></button></div></div>';
       const rg = n.querySelector("input");
       rg.addEventListener("input", () => { drag = true; const dd = audio.duration; if (isFinite(dd) && dd > 0) { n.querySelector(".t1").textContent = fmt(rg.value / 1000 * dd); n.querySelector(".t2").textContent = "-" + fmt(dd - rg.value / 1000 * dd); } });
       rg.addEventListener("change", () => { drag = false; const dd = audio.duration; if (isFinite(dd) && dd > 0) { try { audio.currentTime = rg.value / 1000 * dd; } catch (e) {} } });
@@ -6257,13 +6275,26 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     n.querySelector(".pd-now b").textContent = current.name;
     n.querySelector(".pd-now small").textContent = current.show.name + (current.offline ? " · ⤓ " + T3("Çevrim dışı", "Offline", "آفلاین") : "");
     if (!drag) { n.querySelector(".t1").textContent = fmt(t); n.querySelector(".t2").textContent = d ? "-" + fmt(Math.max(0, d - t)) : ""; if (d) n.querySelector("input").value = Math.round(t / d * 1000); }
-    n.querySelector("[data-pp]").textContent = audio.paused ? "▶" : "❚❚"; n.querySelector("[data-rt]").textContent = RATE + "×";
-    const db = n.querySelector(".pd-dln"); if (db && db.dataset.dl !== id) { db.dataset.dl = id; } if (db) { db.innerHTML = dlIcon(id); db.classList.toggle("ok", !!OFF[id]); db.classList.toggle("busy", DLP[id] != null); }
+    n.querySelector("[data-pp]").textContent = audio.paused ? "▶" : "❚❚";
+    n.querySelector("[data-rt]").innerHTML = '<i>' + RATE + "×</i><span>" + T3("Hız", "Speed", "سرعت") + "</span>";
+    const lk = n.querySelector("[data-lk]"), on = isLiked(id); lk.classList.toggle("ok", on); lk.innerHTML = "<i>" + (on ? "♥" : "♡") + "</i><span>" + (on ? T3("Beğendin", "Liked", "پسندیدی") : T3("Beğen", "Like", "پسندیدن")) + "</span>";
+    const db = n.querySelector(".pd-dln"); if (db) { db.dataset.dl = id; db.innerHTML = dlPill(id); db.classList.toggle("ok", !!OFF[id]); db.classList.toggle("busy", DLP[id] != null); }
+  }
+  function miniUpd() {
+    const m = el && el.querySelector("#pdMini"), b = body(); if (!m || !b) return;
+    let show = false;
+    if (isPod()) { const c = el.querySelector(".pd-now"); show = !c || c.getBoundingClientRect().bottom < b.getBoundingClientRect().top + 30; }
+    m.hidden = !show; if (!show) return;
+    const im = m.querySelector("img"), src = current.favicon || (current.show && current.show.art) || ""; if (im.getAttribute("src") !== src && src) im.setAttribute("src", src);
+    m.querySelector("b").textContent = current.name;
+    const d = isFinite(audio.duration) ? audio.duration : 0; m.querySelector("small").textContent = current.show.name + " · " + fmt(audio.currentTime || 0) + (d ? " / " + fmt(d) : "");
+    m.querySelector("[data-pp]").textContent = audio.paused ? "▶" : "❚❚";
+    m.querySelector("em s").style.width = d ? Math.min(100, (audio.currentTime || 0) / d * 100).toFixed(1) + "%" : "0";
   }
   function body() { return el && el.querySelector("#pdBody"); }
   function home() {
-    V.v = "home"; const b = body(); if (!b) return;
-    let h = '<div id="pdNow"></div>' + dlSec();
+    V.v = "home"; hdr(); const b = body(); if (!b) return;
+    let h = '<div id="pdNow"></div>' + dlSec() + likeSec();
     const cont = Object.keys(POS).map(u => POS[u]).filter(r => r && !r.done && r.t > 20 && r.e && r.s).sort((a, b) => b.at - a.at).slice(0, 5);
     if (cont.length) h += '<div class="pd-sec"><b>' + T3("Kaldığın yerden devam", "Continue listening", "ادامه شنیدن") + "</b>" + cont.map(r => epH(reg(r.s), r.e)).join("") + "</div>";
     if (SUBS.length) h += '<div class="pd-sec"><b>' + T3("Aboneliklerim", "My subscriptions", "اشتراک‌های من") + '</b><div class="pd-row">' + SUBS.map(cardH).join("") + "</div></div>";
@@ -6280,7 +6311,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   }
   let resQ = "", resL = null;
   async function doSearch(q) {
-    V.v = "res"; const b = body(); if (!b) return;
+    V.v = "res"; hdr(); const b = body(); if (!b) return;
     b.innerHTML = '<div id="pdNow"></div><button type="button" class="pd-back" data-back="1">‹ ' + T3("Geri", "Back", "بازگشت") + '</button><div class="pd-sec"><b>“' + esc(q) + '”</b><div class="pd-grid" id="pdRes">' + loading() + "</div></div>";
     b.scrollTop = 0; nowUpd();
     const box = el.querySelector("#pdRes"); if (q === resQ && resL) { box.innerHTML = resL.map(cardH).join("") || empty(T3("Sonuç yok", "No results", "نتیجه‌ای نیست")); return; }
@@ -6291,7 +6322,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   const isSub = s => SUBS.some(x => x.id === s.id);
   const subLbl = on => on ? "✓ " + T3("Abonesin", "Subscribed", "مشترک هستی") : "+ " + T3("Abone ol", "Subscribe", "اشتراک");
   async function openShow(s) {
-    V.v = "show"; V.show = s; const b = body(); if (!b) return;
+    V.v = "show"; V.show = s; hdr(); const b = body(); if (!b) return;
     b.innerHTML = '<div id="pdNow"></div><button type="button" class="pd-back" data-back="1">‹ ' + T3("Geri", "Back", "بازگشت") + '</button><div class="pd-show">' + (s.art ? '<img src="' + esc(s.art) + '" alt="">' : "") + "<div><h3>" + esc(s.name) + "</h3><p>" + esc(s.by || "") + '</p><button type="button" class="pd-sub' + (isSub(s) ? " on" : "") + '" data-sub="1">' + subLbl(isSub(s)) + '</button></div></div><div class="pd-sec"><b>' + T3("Bölümler", "Episodes", "قسمت‌ها") + '</b><div id="pdEps">' + loading() + "</div></div>";
     b.scrollTop = 0; nowUpd();
     const my = ++tok;
@@ -6323,14 +6354,54 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   function podOpen() {
     const old = document.getElementById("vxMw"); if (old) old.remove();
     el = document.createElement("div"); el.id = "vxMw"; el.className = "pod";
-    el.innerHTML = '<div class="mw-c" role="dialog" aria-label="Podcast"><div class="mw-h"><span class="mw-logo">' + MIC + '</span><b>Podcast</b><button class="mw-x" type="button" data-x="1" aria-label="' + T3("Kapat", "Close", "بستن") + '">✕</button></div><div class="mw-r"><span>' + SRCH + '</span><input id="pdQ" type="search" placeholder="' + T3("Podcast, konu ya da kişi ara…", "Search podcasts, topics or people…", "جستجوی پادکست، موضوع یا شخص…") + '" autocomplete="off" enterkeyhint="search"></div><div class="mw-bdy" id="pdBody"></div></div>';
+    el.innerHTML = '<div class="mw-c" role="dialog" aria-label="Podcast"><div class="mw-h"><button type="button" class="pd-hb" data-back="1" aria-label="' + T3("Geri", "Back", "بازگشت") + '"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mw-logo">' + MIC + '</span><b>Podcast</b><button class="mw-x" type="button" data-x="1" aria-label="' + T3("Kapat", "Close", "بستن") + '">✕</button></div><div class="mw-r"><span>' + SRCH + '</span><input id="pdQ" type="search" placeholder="' + T3("Podcast, konu ya da kişi ara…", "Search podcasts, topics or people…", "جستجوی پادکست، موضوع یا شخص…") + '" autocomplete="off" enterkeyhint="search"></div><div class="mw-bdy" id="pdBody"></div><div class="pd-mini" id="pdMini" hidden><img alt=""><span data-top="1"><b></b><small></small></span><button type="button" class="pd-mpp" data-pp="1"></button><em><s></s></em></div></div>';
     document.body.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el && el.classList.add("on")));
     el.querySelector("#pdQ").addEventListener("keydown", e => { if (e.key === "Enter") { const q = e.target.value.trim(); if (q) { e.target.blur(); doSearch(q); } } });
     el.addEventListener("click", onClick);
+    el.querySelector("#pdBody").addEventListener("scroll", miniUpd, { passive: true });
     if (isPod() && current.show) { openShow(reg(current.show)); V.from = "home"; } else home();
     checkNew(false);
   }
   window.vxPodOpen = podOpen;
+  // ---- Ana sayfa: podcast önerileri ----
+  const PHE = new Map(); let phBusy = false;
+  function phCard(s, opt) {
+    s = reg(s); const art = (opt && opt.art) || s.art;
+    return '<button type="button" class="ph-c" ' + (opt && opt.ep ? 'data-phe="' + esc(opt.ep) + '"' : 'data-phs="' + esc(s.id) + '"') + '><span class="ph-im">' + (art ? '<img loading="lazy" src="' + esc(art) + '" alt="">' : "<i>🎙</i>") + (opt && opt.tag ? '<em class="ph-tag">' + opt.tag + "</em>" : "") + (opt && opt.pl ? '<span class="ph-pl">▶</span>' : "") + (opt && opt.pr ? '<span class="ph-pr"><s style="width:' + opt.pr + '%"></s></span>' : "") + "</span><b>" + esc((opt && opt.t) || s.name) + "</b><small>" + esc((opt && opt.sub) || s.by || "") + "</small></button>";
+  }
+  function phHtml() {
+    let h = "", seen = new Set();
+    Object.keys(POS).map(u => POS[u]).filter(r => r && !r.done && r.t > 20 && r.e && r.s).sort((a, b) => b.at - a.at).slice(0, 4).forEach(r => { PHE.set(r.e.id, { s: r.s, e: r.e }); h += phCard(r.s, { ep: r.e.id, art: r.e.art, t: r.e.t, sub: r.s.name, tag: T3("Devam et", "Resume", "ادامه"), pl: 1, pr: r.d ? Math.min(100, r.t / r.d * 100).toFixed(0) : 0 }); });
+    SUBS.filter(s => s.nw).slice(0, 6).forEach(s => { seen.add(s.id); h += phCard(s, { tag: T3("Yeni bölüm", "New episode", "قسمت جدید") }); });
+    SUBS.filter(s => !s.nw).slice(0, 4).forEach(s => { seen.add(s.id); h += phCard(s, { tag: T3("Aboneliğin", "Subscribed", "اشتراک") }); });
+    const tc = load("dr-podtop", null);
+    if (tc && tc.l) tc.l.filter(s => !seen.has(s.id)).slice(0, 12).forEach((s, i) => { h += phCard(s, i < 3 ? { tag: "#" + (i + 1) } : null); });
+    return h;
+  }
+  async function phTop() {
+    const tc = load("dr-podtop", null); if (phBusy || (tc && tc.cc === CC && Date.now() - tc.t < 6 * 3600e3)) return;
+    phBusy = true; try { const l = await top(""); if (l.length) { save("dr-podtop", { t: Date.now(), cc: CC, l: l.slice(0, 20) }); phRender(); } } catch (e) {} phBusy = false;
+  }
+  function phRender() {
+    const c = document.getElementById("content"), hub = document.getElementById("featureHub"); if (!c || !hub) return;
+    let sec = document.getElementById("sec-pod"); const inner = phHtml();
+    if (!sec) {
+      sec = document.createElement("div"); sec.className = "sec"; sec.id = "sec-pod";
+      const after = document.getElementById("sec-recent") || document.getElementById("sec-fav") || hub; after.parentNode.insertBefore(sec, after.nextSibling);
+    }
+    sec.innerHTML = '<div class="sh"><div><h2>' + T3("Podcast", "Podcasts", "پادکست") + "</h2><p>" + T3("Senin için öneriler ve yeni bölümler", "Picks and new episodes for you", "پیشنهادها و قسمت‌های جدید") + '</p></div><button class="more" type="button" data-pod="1">' + T3("Tümü →", "All →", "همه ←") + '</button></div><div class="ph-row">' + (inner || '<div class="ph-empty">' + T3("Öneriler yükleniyor…", "Loading picks…", "در حال بارگذاری…") + "</div>") + "</div>";
+    phTop();
+  }
+  try { new MutationObserver(() => { if (document.getElementById("featureHub") && !document.getElementById("sec-pod")) phRender(); }).observe(document.getElementById("content") || document.body, { childList: true }); } catch (e) {}
+  setTimeout(() => { if (!document.getElementById("sec-pod")) phRender(); }, 1200);
+  document.addEventListener("click", e => {
+    const s = e.target.closest("[data-phs]"); if (s) { const o = REG.get(s.dataset.phs); if (o) window.vxPodShow(o); return; }
+    const p = e.target.closest("[data-phe]"); if (p) { const x = PHE.get(p.dataset.phe); if (x) { playEp(reg(x.s), x.e); } }
+  });
+  window.vxPodShow = s => { podOpen(); V.from = "home"; openShow(reg(s)); };
+  // kilit ekranı / bildirim: podcast kapağı ve adı
+  onA("playing", () => { if (!isPod()) return; setTimeout(() => { if (!isPod()) return; const art = current.favicon || current.show.art || ""; try { const C = capMS(); if (C) C.setMetadata({ title: current.name, artist: current.show.name, album: "Voxora Podcast", artwork: art ? [{ src: art, sizes: "600x600", type: "image/jpeg" }] : [] }).catch(() => {}); } catch (x) {} try { if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: current.name, artist: current.show.name, album: "Voxora Podcast", artwork: art ? [{ src: art, sizes: "600x600", type: "image/jpeg" }] : [] }); } catch (x) {} }, 120); });
+  onA("timeupdate", () => { if (isPod() && el) miniUpd(); });
   function onClick(e) {
     const t = e.target;
     if (t === el || t.closest("[data-x]")) return close();
@@ -6348,6 +6419,8 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     if (t.closest("[data-sub]")) { if (V.show) toggleSub(V.show); return; }
     const g = t.closest("[data-g]"); if (g) { V.g = g.dataset.g; el.querySelectorAll("[data-g]").forEach(b => b.classList.toggle("on", b === g)); loadTop(); return; }
     const cc = t.closest("[data-cc]"); if (cc) { CC = cc.dataset.cc; save(CCK, CC); resQ = ""; el.querySelectorAll("[data-cc]").forEach(b => b.classList.toggle("on", b === cc)); loadTop(); return; }
+    if (t.closest("[data-top]")) { const b = body(); if (b) b.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (t.closest("[data-lk]")) { if (isPod()) { likeToggle(reg(current.show), { id: current.id.slice(4), t: current.name, u: current.pkey, d: current.epd, ms: current.ems, art: current.favicon }); nowUpd(); } return; }
     if (t.closest("[data-pp]")) { const pp = document.getElementById("pp"); if (pp) pp.click(); return; }
     const sk = t.closest("[data-sk]"); if (sk && isPod()) { try { audio.currentTime = Math.max(0, audio.currentTime + (+sk.dataset.sk)); } catch (x) {} nowUpd(); return; }
     if (t.closest("[data-rt]")) { const R = [1, 1.25, 1.5, 1.75, 2, 0.8]; RATE = R[(R.indexOf(RATE) + 1) % R.length]; save("dr-podrate", RATE); try { if (isPod()) audio.playbackRate = RATE; } catch (x) {} nowUpd(); return; }
@@ -6590,6 +6663,43 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     const T = { "Radyo alarmı": ["Radio alarm", "زنگ رادیو"], "Çevrim dışı": ["Offline", "آفلاین"] };
     Object.keys(T).forEach(k => { if (!I18N[k]) I18N[k] = T[k]; });
   } catch (e) {}
+})();
+
+
+// ---- Podcast: sabit geri düğmesi, beğen/indir/hız düğmeleri, mini çalar, ana sayfa önerileri ----
+(function () {
+  const st = document.createElement("style"); st.id = "vxsCss2";
+  st.textContent = [
+    "#vxMw .pd-hb{display:none;width:46px;height:46px;flex:none;border-radius:50%;place-items:center;padding:0;cursor:pointer;color:#fff;border:1px solid color-mix(in srgb,var(--accent) 65%,transparent);background:color-mix(in srgb,var(--accent) 22%,rgba(255,255,255,.06));box-shadow:0 0 16px color-mix(in srgb,var(--accent) 35%,transparent)}",
+    "#vxMw.sub .pd-hb{display:grid}#vxMw.sub .mw-logo{display:none}#vxMw .pd-hb:active{transform:scale(.94)}",
+    "#vxMw .pd-back{display:none!important}",
+    "#vxMw .pd-show{margin-top:16px}",
+    "#vxMw .pd-ac{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}",
+    "#vxMw .pd-ac button{display:flex;align-items:center;justify-content:center;gap:7px;height:46px;border-radius:15px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#e9ecf1;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;min-width:0;padding:0 6px}",
+    "#vxMw .pd-ac button i{font-style:normal;font-size:17px;line-height:1;display:grid;place-items:center}#vxMw .pd-ac button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    "#vxMw .pd-ac .pd-rt i{font-size:13.5px;font-weight:800;color:var(--accent)}",
+    "#vxMw .pd-ac button.ok{border-color:transparent;background:" + "linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#7a2cff))" + ";color:#fff;box-shadow:0 0 16px color-mix(in srgb,var(--accent) 40%,transparent)}",
+    "#vxMw .pd-ac button.busy{border-color:var(--accent);color:var(--accent)}",
+    "#vxMw .pd-ac .pd-dln{min-width:0;height:46px;border-radius:15px;font-size:13.5px}#vxMw .pd-ac .pd-dln.ok{font-size:13.5px}",
+    "#vxMw .pd-ctl{gap:18px}#vxMw .pd-ctl button:not(.pd-pp){min-width:58px}",
+    "#vxMw .pd-mini{position:relative;flex:none;display:flex;align-items:center;gap:11px;margin:8px -4px 0;padding:9px 10px 11px;border-radius:18px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:rgba(20,24,34,.92);box-shadow:0 -6px 24px rgba(0,0,0,.4);overflow:hidden}",
+    "#vxMw .pd-mini[hidden]{display:none}#vxMw .pd-mini img{width:46px;height:46px;border-radius:11px;object-fit:cover;flex:none;background:rgba(255,255,255,.08)}",
+    "#vxMw .pd-mini>span{flex:1;min-width:0;cursor:pointer}#vxMw .pd-mini b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vxMw .pd-mini small{display:block;font-size:12px;color:#9aa3b2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    "#vxMw .pd-mpp{width:46px;height:46px;flex:none;border:0;border-radius:50%;color:#fff;font-size:16px;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#7a2cff));box-shadow:0 0 16px color-mix(in srgb,var(--accent) 50%,transparent);cursor:pointer}",
+    "#vxMw .pd-mini em{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.08)}#vxMw .pd-mini em s{display:block;height:100%;width:0;background:var(--accent)}",
+    /* ana sayfa satırı */
+    "#sec-pod .ph-row{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;scroll-snap-type:x proximity}#sec-pod .ph-row::-webkit-scrollbar{display:none}",
+    "#sec-pod .ph-c{flex:none;width:128px;border:0;background:none;padding:0;text-align:left;font:inherit;color:var(--cink,var(--ink));cursor:pointer;scroll-snap-align:start}#sec-pod .ph-c:active{transform:scale(.97)}",
+    "#sec-pod .ph-im{position:relative;display:block;width:128px;height:128px;border-radius:18px;overflow:hidden;background:color-mix(in srgb,var(--accent) 14%,var(--card,var(--panel)));border:1px solid var(--cline,var(--line));box-shadow:0 8px 20px rgba(0,0,0,.18)}",
+    "#sec-pod .ph-im img{width:100%;height:100%;object-fit:cover;display:block}#sec-pod .ph-im>i{display:grid;place-items:center;height:100%;font-size:34px;font-style:normal}",
+    "#sec-pod .ph-tag{position:absolute;left:7px;top:7px;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.02em;padding:3px 8px;border-radius:999px;background:var(--accent);color:var(--on,#fff);box-shadow:0 2px 8px rgba(0,0,0,.3)}",
+    "#sec-pod .ph-pl{position:absolute;right:7px;bottom:9px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}",
+    "#sec-pod .ph-pr{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.35)}#sec-pod .ph-pr s{display:block;height:100%;background:var(--accent)}",
+    "#sec-pod .ph-c b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.25;margin-top:8px}",
+    "#sec-pod .ph-c small{display:block;font-size:12px;color:var(--cmute,var(--mute));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}",
+    "#sec-pod .ph-empty{color:var(--cmute,var(--mute));font-size:13px;padding:14px 2px}"
+  ].join("");
+  document.head.appendChild(st);
 })();
 
 </script>
