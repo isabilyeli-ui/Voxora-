@@ -6188,17 +6188,21 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   const TABL = () => ({ cont: T3("Devam", "Resume", "ادامه"), dl: T3("İndirilen", "Saved", "دانلود"), like: T3("Beğeni", "Liked", "پسند") });
   const contList = () => Object.keys(POS).map(u => POS[u]).filter(r => r && !r.done && r.t > 20 && r.e && r.s).sort((a, b) => b.at - a.at).slice(0, 30);
   const tabN = k => k === "cont" ? contList().length : k === "dl" ? Object.keys(OFF).length : LIKES.length;
-  let tabsDrag = false;
+  let tabsDrag = false, tabsWake = false;
   function tabsMk() {
     if (!el || el.querySelector("#pdTabs")) return;
     const w = document.createElement("div"); w.id = "pdTabs"; const L = TABL();
-    w.innerHTML = ["cont", "dl", "like"].map(k => '<button type="button" class="pt-t" data-ptab="' + k + '" aria-label="' + L[k] + '"><span class="pt-i">' + TIC[k] + '</span><span class="pt-l">' + L[k] + '</span><em class="pt-n"></em></button>').join("");
+    w.innerHTML = ["cont", "dl", "like"].map(k => '<button type="button" class="pt-t" data-ptab="' + k + '" aria-label="' + L[k] + '"><span class="pt-i">' + TIC[k] + '</span><em class="pt-n"></em></button>').join("");
     el.appendChild(w); tabsPos(); tabsUpd();
     let sy = 0, sx = 0, oy = 0, mv = false, id = null;
     w.addEventListener("pointerdown", e => { id = e.pointerId; sy = e.clientY; sx = e.clientX; oy = w.getBoundingClientRect().top; mv = false; });
     w.addEventListener("pointermove", e => { if (id !== e.pointerId) return; if (!mv && Math.abs(e.clientY - sy) + Math.abs(e.clientX - sx) > 10) { mv = true; try { w.setPointerCapture(id); } catch (x) {} w.classList.add("drag"); } if (mv) { const y = Math.max(70, Math.min(innerHeight - w.offsetHeight - 70, oy + e.clientY - sy)); w.style.top = y + "px"; } });
     const up = e => { if (id !== e.pointerId) return; id = null; if (mv) { w.classList.remove("drag"); const p = { side: e.clientX < innerWidth / 2 ? "l" : "r", y: Math.max(0.1, Math.min(0.85, (w.getBoundingClientRect().top) / innerHeight)) }; save("dr-podtabs", p); tabsPos(); tabsDrag = true; setTimeout(() => { tabsDrag = false; }, 350); } };
     w.addEventListener("pointerup", up); w.addEventListener("pointercancel", up);
+    let pkT = null; const peek = d => { clearTimeout(pkT); pkT = setTimeout(() => { if (!w.classList.contains("drag")) w.classList.add("peek"); }, d || 3500); };
+    w.addEventListener("pointerdown", () => { if (w.classList.contains("peek")) { w.classList.remove("peek"); tabsWake = true; } peek(); }, true);
+    const bd = el.querySelector("#pdBody"); if (bd) bd.addEventListener("scroll", () => { if (!w.classList.contains("peek")) peek(700); }, { passive: true });
+    peek();
   }
   function tabsPos() { const w = el && el.querySelector("#pdTabs"); if (!w) return; const p = load("dr-podtabs", { side: "r", y: 0.46 }); w.dataset.side = p.side; w.style.top = Math.round(p.y * innerHeight) + "px"; }
   function tabsUpd() { const w = el && el.querySelector("#pdTabs"); if (!w) return; w.querySelectorAll("[data-ptab]").forEach(b => { const n = tabN(b.dataset.ptab); const em = b.querySelector(".pt-n"); em.textContent = n > 99 ? "99+" : n || ""; em.hidden = !n; b.classList.toggle("on", V.v === "tab" && V.tab === b.dataset.ptab); }); }
@@ -6468,7 +6472,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     const t = e.target;
     if (t === el || t.closest("[data-x]")) return close();
     if (t.closest("[data-back]")) return goBack();
-    const tb = t.closest("[data-ptab]"); if (tb) { if (!tabsDrag) tabOpen(tb.dataset.ptab); return; }
+    const tb = t.closest("[data-ptab]"); if (tb) { if (!tabsDrag && !tabsWake) tabOpen(tb.dataset.ptab); tabsWake = false; return; }
     if (t.closest("[data-chk]")) { toast(T3("Abonelikler kontrol ediliyor…", "Checking subscriptions…", "در حال بررسی…")); save("dr-podchk", 0); checkNew(true).then(() => { if (el && V.v === "home") home(); }); return; }
     const c = t.closest("[data-show]"); if (c) { const s = REG.get(c.dataset.show); if (s) { V.from = V.v; openShow(s); } return; }
     const dlb = t.closest("[data-dlall]"); if (dlb) { if (dlArm !== "all") { dlArm = "all"; dlb.textContent = T3("Emin misin? Dokun", "Sure? Tap", "مطمئنی؟ بزن"); clearTimeout(dlTm); dlTm = setTimeout(() => { dlArm = ""; if (el && V.v === "home") home(); }, 3500); return; } dlArm = ""; Object.keys(OFF).forEach(i => dlDel(i)); return; }
@@ -6837,6 +6841,47 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     const ap = () => { const v = +vxs("lgs", 48) || 48; document.documentElement.style.setProperty("--lgs", v + "px"); };
     const va = vxApply; vxApply = function () { va.apply(this, arguments); ap(); }; ap();
     const T = { "Radyo logosu boyutu": ["Station logo size", "اندازه لوگوی رادیو"], "Küçük": ["Small", "کوچک"], "Orta": ["Medium", "متوسط"], "Büyük": ["Large", "بزرگ"], "Çok büyük": ["Extra large", "خیلی بزرگ"] };
+    Object.keys(T).forEach(k => { if (!I18N[k]) I18N[k] = T[k]; });
+  } catch (e) {}
+})();
+
+
+// ---- Ana sayfa kare boyutu ayarı, Kategoriler düğmesini kaldırma, kenar sekmelerinin uç görünümü ----
+(function () {
+  const st = document.createElement("style"); st.id = "vxpCss4";
+  st.textContent = [
+    "html[data-tls] .tile{width:var(--tls)!important}html[data-tls] .tile .tc,html[data-tls] .tile.sk::before{width:var(--tls)!important;height:var(--tls)!important}",
+    "html[data-tls] .tile .tc em{font-size:calc(var(--tls) * .26)!important}html[data-tls] .tile .tc img{padding:calc(var(--tls) * .1)!important}",
+    "#shChips [data-qk]{display:none!important}",
+    "#vxMw .pt-l{display:none}",
+    "#vxMw [data-ptab=cont]{--tc:var(--accent)}#vxMw [data-ptab=dl]{--tc:#2fc7b5}#vxMw [data-ptab=like]{--tc:#ff5d8f}",
+    "#vxMw .pt-t{width:50px;height:52px;color:var(--tc);border-color:color-mix(in srgb,var(--tc) 45%,transparent);transition:transform .35s cubic-bezier(.2,.8,.2,1),background .3s,width .2s}",
+    "#vxMw #pdTabs[data-side=r] .pt-t{box-shadow:inset 3px 0 0 var(--tc),0 6px 18px rgba(0,0,0,.4)}#vxMw #pdTabs[data-side=l] .pt-t{box-shadow:inset -3px 0 0 var(--tc),0 6px 18px rgba(0,0,0,.4)}",
+    "#vxMw .pt-i svg{width:22px;height:22px}",
+    "#vxMw #pdTabs .pt-t.on{background:var(--tc);color:#fff;width:56px}",
+    "#vxMw #pdTabs[data-side=r].peek .pt-t{transform:translateX(37px);background:linear-gradient(90deg,var(--tc) 0 13px,rgba(18,22,32,.9) 13px)}",
+    "#vxMw #pdTabs[data-side=l].peek .pt-t{transform:translateX(-37px);background:linear-gradient(270deg,var(--tc) 0 13px,rgba(18,22,32,.9) 13px)}",
+    "#vxMw #pdTabs.peek .pt-n{opacity:0}#vxMw #pdTabs.peek .pt-i{opacity:0}#vxMw .pt-i,#vxMw .pt-n{transition:opacity .25s}"
+  ].join("");
+  document.head.appendChild(st);
+  // Kategoriler düğmesi: tamamen kaldır
+  const rmQk = () => { const c = document.getElementById("shChips"); if (c) c.querySelectorAll("[data-qk]").forEach(b => b.remove()); };
+  rmQk(); try { new MutationObserver(rmQk).observe(document.getElementById("shChips") || document.body, { childList: true, subtree: !document.getElementById("shChips") }); } catch (e) {}
+  // Ayar: ana sayfadaki radyo karelerinin boyutu (listelerdeki küçük logolar da orantılı)
+  try {
+    const g = SETS.find(x => x.id === "look");
+    if (g) {
+      const i = g.items.findIndex(x => x.k === "lgs");
+      const it = { type: "choice", k: "tls", t: "Radyo resimlerinin boyutu", d: "Ana sayfadaki radyo kareleri ve listelerdeki logolar", def: 106, opts: [[84, "Küçük"], [106, "Orta"], [126, "Büyük"], [150, "Çok büyük"]] };
+      if (i >= 0) g.items.splice(i, 1, it); else g.items.push(it);
+    }
+    const ap = () => {
+      const v = +vxs("tls", 106) || 106, r = document.documentElement;
+      if (v === 106) { r.removeAttribute("data-tls"); r.style.removeProperty("--tls"); } else { r.dataset.tls = "1"; r.style.setProperty("--tls", v + "px"); }
+      r.style.setProperty("--lgs", Math.round(48 * v / 106) + "px");
+    };
+    const va = vxApply; vxApply = function () { va.apply(this, arguments); ap(); }; ap();
+    const T = { "Radyo resimlerinin boyutu": ["Station image size", "اندازه تصویر رادیوها"], "Ana sayfadaki radyo kareleri ve listelerdeki logolar": ["Home page station tiles and list logos", "کاشی‌های صفحه اصلی و لوگوهای فهرست"] };
     Object.keys(T).forEach(k => { if (!I18N[k]) I18N[k] = T[k]; });
   } catch (e) {}
 })();
