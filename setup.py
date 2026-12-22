@@ -33,6 +33,23 @@ def note_icon(size, k=0.5, bg=True, circle=False):
         out = Image.new("RGBA", (size, size), (0, 0, 0, 0)); out.paste(img, (0, 0), m); img = out
     return img
 
+def mpegts_get():
+    # IPTV .ts yayınları için yedek oynatıcı kütüphanesi
+    import urllib.request, tarfile, io
+    for url in ("https://cdn.jsdelivr.net/npm/mpegts.js@1.8.0/dist/mpegts.js", "https://unpkg.com/mpegts.js@1.8.0/dist/mpegts.js"):
+        try:
+            d = urllib.request.urlopen(url, timeout=60).read()
+            if len(d) > 100000 and b"mpegts" in d[:2000]:
+                open("www/mpegts.js", "wb").write(d); print("mpegts.js eklendi", len(d)); return
+        except Exception as e:
+            print("mpegts.js indirilemedi", url, e)
+    try:
+        d = urllib.request.urlopen("https://registry.npmjs.org/mpegts.js/-/mpegts.js-1.8.0.tgz", timeout=60).read()
+        tf = tarfile.open(fileobj=io.BytesIO(d)); f = tf.extractfile("package/dist/mpegts.js").read()
+        open("www/mpegts.js", "wb").write(f); print("mpegts.js npm'den eklendi", len(f))
+    except Exception as e:
+        print("mpegts.js eklenemedi, uygulama internetten yükleyecek", e)
+
 def hls_get():
     # TV oynatıcı kütüphanesini uygulamanın içine koy (internetten yüklemeye gerek kalmasın)
     import urllib.request, tarfile, io
@@ -54,6 +71,10 @@ def web():
     os.makedirs("www", exist_ok=True)
     shutil.copy("index.html", "www/index.html")
     hls_get()
+    try:
+        mpegts_get()
+    except Exception as e:
+        print("mpegts atlandı", e)
     note_icon(192, 0.52).save("www/icon-192.png")
     note_icon(512, 0.52).save("www/icon-512.png")
     json.dump({
