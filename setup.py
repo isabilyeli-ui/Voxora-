@@ -903,6 +903,8 @@ public class VxPlayerActivity extends Activity {
     private boolean ended = false, sent = false, noAudio = false, warned = false;
     private String err = "", code = "";
     private int tries = 0;
+    private String sn = "", agent = "";
+    private boolean hlsTried = false;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -913,6 +915,8 @@ public class VxPlayerActivity extends Activity {
         String t = it.getStringExtra("title"); if (t == null) t = "";
         String ua = it.getStringExtra("ua"); if (ua == null || ua.length() == 0) ua = "VLC/3.0.18 LibVLC/3.0.18";
         long pos = it.getLongExtra("pos", 0);
+        agent = ua;
+        String lang = it.getStringExtra("lang");
         float dp = getResources().getDisplayMetrics().density;
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
@@ -947,6 +951,9 @@ public class VxPlayerActivity extends Activity {
             .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .build();
         pv.setPlayer(player);
+        if (lang != null && lang.length() > 0) {
+            try { player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon().setPreferredAudioLanguage(lang).build()); } catch (Exception e) { }
+        }
         player.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int s) {
                 if (s == Player.STATE_ENDED) { ended = true; done(); }
@@ -959,6 +966,7 @@ public class VxPlayerActivity extends Activity {
                     tries++;
                     try { player.prepare(); player.play(); return; } catch (Exception x) { }
                 }
+                if (err.equals("parse") && !hlsTried) { hlsTried = true; sniff(); return; }
                 done();
             }
             @Override public void onTracksChanged(Tracks tr) { checkAudio(tr); }
@@ -968,6 +976,61 @@ public class VxPlayerActivity extends Activity {
         player.setMediaItem(mb.build(), Math.max(0, pos));
         player.setPlayWhenReady(true);
         player.prepare();
+    }
+
+    // Sunucu gercekten video mu gonderiyor? Ilk baytlara bak.
+    private void sniff() {
+        new Thread(new Runnable() { @Override public void run() {
+            String r = "";
+            java.net.HttpURLConnection h = null;
+            try {
+                String u = url;
+                for (int k = 0; k < 5; k++) {
+                    h = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+                    h.setInstanceFollowRedirects(false);
+                    h.setConnectTimeout(10000); h.setReadTimeout(10000);
+                    h.setRequestProperty("User-Agent", agent);
+                    h.setRequestProperty("Range", "bytes=0-1023");
+                    int c = h.getResponseCode();
+                    String loc = h.getHeaderField("Location");
+                    if (c >= 300 && c < 400 && loc != null) { u = new java.net.URL(new java.net.URL(u), loc).toString(); h.disconnect(); continue; }
+                    break;
+                }
+                java.io.InputStream in = h.getInputStream();
+                byte[] b = new byte[512]; int n = 0, q;
+                while (n < b.length && (q = in.read(b, n, b.length - n)) > 0) n += q;
+                r = magic(b, n);
+            } catch (Exception e) { r = ""; }
+            try { if (h != null) h.disconnect(); } catch (Exception e) { }
+            final String f = r;
+            runOnUiThread(new Runnable() { @Override public void run() {
+                if (isFinishing() || player == null) return;
+                sn = f;
+                if (f.equals("hls")) {
+                    try {
+                        err = ""; code = "";
+                        player.setMediaItem(new MediaItem.Builder().setUri(Uri.parse(url)).setMimeType(MimeTypes.APPLICATION_M3U8).build());
+                        player.prepare(); player.play(); return;
+                    } catch (Exception e) { err = "parse"; }
+                }
+                done();
+            } });
+        } }).start();
+    }
+
+    private static String magic(byte[] b, int n) {
+        if (n == 0) return "bos";
+        String s = new String(b, 0, n, java.nio.charset.StandardCharsets.ISO_8859_1);
+        if (s.startsWith("#EXTM3U")) return "hls";
+        if (s.startsWith("RIFF")) return "avi";
+        if (s.startsWith("FLV")) return "flv";
+        if (n > 8 && s.substring(4, 8).equals("ftyp")) return "mp4";
+        if ((b[0] & 255) == 0x1A && (b[1] & 255) == 0x45) return "mkv";
+        if ((b[0] & 255) == 0x30 && n > 1 && (b[1] & 255) == 0x26) return "wmv";
+        if ((b[0] & 255) == 0x47) return "ts";
+        int t = 0;
+        for (int i = 0; i < n; i++) { int c = b[i] & 255; if (c == 9 || c == 10 || c == 13 || (c >= 32 && c != 127)) t++; }
+        return t > n * 0.95 ? "yazi" : "bilinmeyen";
     }
 
     private String kind(PlaybackException e) {
@@ -1015,7 +1078,7 @@ public class VxPlayerActivity extends Activity {
         try { if (player != null) { pos = player.getCurrentPosition(); dur = player.getDuration(); } } catch (Exception e) { }
         if (dur < 0) dur = 0;
         if (pos < 0) pos = 0;
-        String js = "{\"pos\":" + pos + ",\"dur\":" + dur + ",\"ended\":" + ended + ",\"err\":\"" + err + "\",\"code\":\"" + code.replaceAll("[^A-Za-z0-9_]", "") + "\",\"na\":" + noAudio + "}";
+        String js = "{\"pos\":" + pos + ",\"dur\":" + dur + ",\"ended\":" + ended + ",\"err\":\"" + err + "\",\"code\":\"" + code.replaceAll("[^A-Za-z0-9_]", "") + "\",\"sn\":\"" + sn + "\",\"na\":" + noAudio + "}";
         try {
             MainActivity m = MainActivity.inst != null ? MainActivity.inst.get() : null;
             if (m != null) m.natEnd(js);
@@ -1097,7 +1160,8 @@ public class MainActivity extends BridgeActivity {
             }, "VxAF");
             getBridge().getWebView().addJavascriptInterface(new Object() {
                 @android.webkit.JavascriptInterface public void open(final String u, final String t, final String ua, final String pos) { runOnUiThread(new Runnable() { @Override public void run() { natOpen(u, t, ua, pos); } }); }
-                @android.webkit.JavascriptInterface public int ver() { return 1; }
+                @android.webkit.JavascriptInterface public void openL(final String u, final String t, final String ua, final String pos, final String lg) { runOnUiThread(new Runnable() { @Override public void run() { natLang = lg; natOpen(u, t, ua, pos); } }); }
+                @android.webkit.JavascriptInterface public int ver() { return 2; }
             }, "VxPlay");
         } catch (Exception e) { }
     }
@@ -1122,10 +1186,11 @@ public class MainActivity extends BridgeActivity {
             startActivity(android.content.Intent.createChooser(i, "Video oynatici"));
         } catch (Exception e) { jsToast("Videoyu acabilecek bir oynatici bulunamadi"); }
     }
+    private String natLang = "";
     public void natOpen(String u, String t, String ua, String pos) {
         try {
             android.content.Intent i = new android.content.Intent(this, VxPlayerActivity.class);
-            i.putExtra("url", u); i.putExtra("title", t); i.putExtra("ua", ua);
+            i.putExtra("url", u); i.putExtra("title", t); i.putExtra("ua", ua); i.putExtra("lang", natLang);
             long p = 0; try { p = Long.parseLong(pos); } catch (Exception e0) { }
             i.putExtra("pos", p);
             startActivity(i);

@@ -4806,10 +4806,10 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
   function vodCompile(all,r,kk,id){ const key=id+kk+r.length+(r[0]?r[0].url:""); if(vodC[key]) return vodC[key];
     const collator=new Intl.Collator("tr");
     let out;
-    if(kk==="film"){ const seen=new Set(); out=[]; for(const c of r){ let n=vClean(c.name).replace(QRX,"").replace(/\s{2,}/g," ").trim(); const ym=n.match(/\(?\b((?:19|20)\d{2})\b\)?\s*$/); const yr=ym?ym[1]:""; if(ym) n=n.slice(0,ym.index).replace(/[\s._\-–—(\[]+$/,""); n=n||c.name; const dk=(n+"|"+yr+"|"+(/dublaj|türkçe|turkce/i.test(c.name)?"d":/altyaz|sub/i.test(c.name)?"s":"")).toLocaleLowerCase("tr"); if(seen.has(dk)) continue; seen.add(dk); out.push({...c,name:n+(yr?" ("+yr+")":""),q:n.toLocaleLowerCase("tr"),cat:vCat(c.grp),cc:"ZZ"}); }
+    if(kk==="film"){ const seen=new Set(); out=[]; for(const c of r){ let n=vClean(c.name).replace(QRX,"").replace(/\s{2,}/g," ").trim(); const ym=n.match(/\(?\b((?:19|20)\d{2})\b\)?\s*$/); const yr=ym?ym[1]:""; if(ym) n=n.slice(0,ym.index).replace(/[\s._\-–—(\[]+$/,""); n=n||c.name; const lg=window.vxVodLang?window.vxVodLang(c):"ZZ"; const dk=(lg+"|"+n+"|"+yr+"|"+(/dublaj|türkçe|turkce/i.test(c.name)?"d":/altyaz|sub/i.test(c.name)?"s":"")).toLocaleLowerCase("tr"); if(seen.has(dk)) continue; seen.add(dk); out.push({...c,_l:lg,name:n+(yr?" ("+yr+")":""),q:n.toLocaleLowerCase("tr"),cat:vCat(c.grp),cc:"ZZ"}); }
       out.sort((a,b)=>collator.compare(a.name,b.name)); }
-    else { const map=new Map(); for(const c of r){ let t=c.name,se=0,ep=0,rest="",hit=false; for(const rx of SRX){ const m=String(c.name).match(rx); if(m&&vClean(m[1]).length>1){ t=vClean(m[1]); se=+m[2]; ep=+m[3]; rest=vClean(m[4]); hit=true; break; } } if(!hit){ t=vClean(c.name)||c.name; }
-        const k=t.toLocaleLowerCase("tr"); let g=map.get(k); if(!g){ g={name:t,logo:c.logo,kind:"dizi",ser:true,eps:[],cat:vCat(c.grp),cc:"ZZ",url:"ser:"+k,q:k}; map.set(k,g); } if(!g.logo&&c.logo) g.logo=c.logo;
+    else { const map=new Map(), used=new Set(); for(const c of r){ let t=c.name,se=0,ep=0,rest="",hit=false; for(const rx of SRX){ const m=String(c.name).match(rx); if(m&&vClean(m[1]).length>1){ t=vClean(m[1]); se=+m[2]; ep=+m[3]; rest=vClean(m[4]); hit=true; break; } } if(!hit){ t=vClean(c.name)||c.name; }
+        const k=t.toLocaleLowerCase("tr"), lg=window.vxVodLang?window.vxVodLang(c):"ZZ", mk=lg+"|"+k; let g=map.get(mk); if(!g){ const su="ser:"+k, gu=used.has(su)?su+"|"+lg:su; used.add(gu); g={_l:lg,name:t,logo:c.logo,kind:"dizi",ser:true,eps:[],cat:vCat(c.grp),cc:"ZZ",url:gu,q:k}; map.set(mk,g); } if(!g.logo&&c.logo) g.logo=c.logo;
         g.eps.push({...c,se,ep,name:hit?("S"+se+" · B"+ep+(rest?" · "+rest:"")):vClean(c.name)||c.name,q:(t+" "+rest).toLocaleLowerCase("tr"),cat:g.cat,cc:"ZZ",logo:c.logo||g.logo}); }
       out=[...map.values()]; for(const g of out){ g.eps.sort((a,b)=>a.se-b.se||a.ep-b.ep); const ss=new Set(g.eps.map(e=>e.se)); g.name=g.name+" · "+(ss.size>1&&g.eps.length>1?ss.size+" sezon · ":"")+g.eps.length+" bölüm"; }
       out.sort((a,b)=>collator.compare(a.q,b.q)); }
@@ -7939,12 +7939,23 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   function pickSrc() { if (src === "free") return; if (!curList()) { const l = lists()[0]; src = l ? l.id : "free"; } }
   // ---- Xtream ek bilgiler (puan, konu, eklenme tarihi) ----
   const XT = {};
-  async function xtGet(l, act) { const k = l.id + act; if (XT[k]) return XT[k]; XT[k] = (async () => { try { const r = await A().hget(l.server + "/player_api.php?username=" + encodeURIComponent(l.user) + "&password=" + encodeURIComponent(l.pass) + "&action=" + act); return JSON.parse(await r.text()); } catch (e) { return null; } })(); return XT[k]; }
+  async function xtGet(l, act) { const k = l.id + act; if (XT[k]) return XT[k]; XT[k] = (async () => { try { const r = await A().hget(l.server + "/player_api.php?username=" + encodeURIComponent(l.user) + "&password=" + encodeURIComponent(l.pass) + "&action=" + act); return JSON.parse(await r.text()); } catch (e) { delete XT[k]; return null; } })(); return XT[k]; }
   const sid = u => { const m = String(u || "").match(/\/(\d+)(?:\.[a-z0-9]+)?(?:\?.*)?$/i); return m ? m[1] : ""; };
   let vodMeta = null, serMeta = null;
   async function loadVodMeta() { const l = curList(); if (!l || l.type !== "xt") return null; if (vodMeta && vodMeta.id === l.id) return vodMeta; const a = await xtGet(l, "get_vod_streams"); const m = new Map(); if (Array.isArray(a)) a.forEach(x => m.set(String(x.stream_id), x)); vodMeta = { id: l.id, m }; return vodMeta; }
-  const nkey = t => String(t || "").toLocaleLowerCase("tr").replace(/\(?\b(19|20)\d{2}\b\)?/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  async function loadSerMeta() { const l = curList(); if (!l || l.type !== "xt") return null; if (serMeta && serMeta.id === l.id) return serMeta; const a = await xtGet(l, "get_series"); const m = new Map(); if (Array.isArray(a)) a.forEach(x => { const k = nkey(x.name); if (k && !m.has(k)) m.set(k, x); }); serMeta = { id: l.id, m }; return serMeta; }
+  const nkey = t => nmClean(t).toLocaleLowerCase("tr").replace(/\(?\b(19|20)\d{2}\b\)?/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  async function loadSerMeta() {
+    const l = curList(); if (!l || l.type !== "xt") return null; if (serMeta && serMeta.id === l.id) return serMeta;
+    const [a, cs] = await Promise.all([xtGet(l, "get_series"), xtGet(l, "get_series_categories")]); const cn = {}; if (Array.isArray(cs)) cs.forEach(x => { cn[String(x.category_id)] = String(x.category_name || ""); });
+    const m = new Map(); if (Array.isArray(a)) a.forEach(x => { const k = nkey(x.name); if (!k) return; x._g = cn[String(x.category_id)] || ""; x._l = vodLang({ name: x.name, grp: x._g }); if (m.has(k)) m.get(k).push(x); else m.set(k, [x]); });
+    const o = { id: l.id, m }; if (m.size) serMeta = o; return o;
+  }
+  // aynı adlı farklı dildeki diziler: önce aynı klasör, sonra aynı dil
+  function serCands(c, sm) {
+    const a = sm.m.get(nkey(String(c.name).split(" · ")[0])) || []; const g = String((c.eps && c.eps[0] && c.eps[0].grp) || "").trim();
+    const sc = x => (g && x._g.trim() === g ? 4 : 0) + (x._l === c._l ? 2 : x._l === "ZZ" || c._l === "ZZ" ? 1 : 0);
+    return a.map(x => [sc(x), x]).filter(x => x[0] > 0).sort((p, q) => q[0] - p[0]).map(x => x[1]);
+  }
   // ---- veri ----
   async function loadData(force) {
     pickSrc(); const key = src + "|" + lists().length; if (!force && loadedFor === key) return; if (loading) return loading;
@@ -7975,11 +7986,19 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   const langCC = g => { const x = String(g || ""); return /^\W*(ar|ara|arb)\b|arab|عرب/i.test(x) ? "ARB" : /^\W*(ku|kur)\b|kurd|k[uü]rt[cç]e/i.test(x) ? "KUR" : /latino|latin\b/i.test(x) ? "LAT" : /ex-?yu/i.test(x) ? "EXY" : ""; };
   const LM = { TR: "TR", TUR: "TR", EN: "EN", ENG: "EN", UK: "EN", US: "EN", GB: "EN", USA: "EN", DE: "DE", GER: "DE", FR: "FR", FRA: "FR", AR: "ARB", ARA: "ARB", ES: "ES", ESP: "ES", IT: "IT", ITA: "IT", RU: "RU", RUS: "RU", NL: "NL", PL: "PL", PT: "PT", BR: "PT", FA: "FA", IR: "FA", KU: "KUR", KUR: "KUR", AZ: "AZ", IN: "IN", HI: "IN", AL: "AL", SQ: "AL", GR: "GR", RO: "RO", BG: "BG" };
   const LN = { TR: ["Türkçe", "🇹🇷"], EN: ["İngilizce", "🇬🇧"], DE: ["Almanca", "🇩🇪"], FR: ["Fransızca", "🇫🇷"], ARB: ["Arapça", "🕌"], ES: ["İspanyolca", "🇪🇸"], IT: ["İtalyanca", "🇮🇹"], RU: ["Rusça", "🇷🇺"], NL: ["Felemenkçe", "🇳🇱"], PL: ["Lehçe", "🇵🇱"], PT: ["Portekizce", "🇵🇹"], FA: ["Farsça", "🇮🇷"], KUR: ["Kürtçe", "☀️"], AZ: ["Azerice", "🇦🇿"], IN: ["Hintçe", "🇮🇳"], AL: ["Arnavutça", "🇦🇱"], GR: ["Yunanca", "🇬🇷"], RO: ["Romence", "🇷🇴"], BG: ["Bulgarca", "🇧🇬"], ZZ: ["Diğer diller", "🌐"] };
+  // "2026 DE ✦ Ad", "TR | Ad", "[EN] Ad" gibi dil etiketleri
+  const TAGN = /^[\s\[(|]*(?:(?:19|20)\d{2}\s+)?([A-Z]{2,3})\s*[|:\]✦✧★☆•●◆♦►▶➤–-]+\s*/u;
+  const nmTag = n => { const m = String(n || "").match(TAGN); return m && LM[m[1]] ? m : null; };
+  const nmClean = n => { const m = nmTag(n); const r = m ? String(n).slice(m[0].length).trim() : ""; return r.length > 1 ? r : String(n || ""); };
   function vodLang(c) {
-    const g = String(c.grp || ""), n = String(c.name || ""); const x = langCC(g); if (x === "ARB" || x === "KUR") return x;
-    const m = g.match(/^\W*([A-Za-z]{2,3})(?=\s*[|:\-–\]]|\s+\S)/) || n.match(/^\W*([A-Za-z]{2,3})(?=\s*[|:\-–\]])/); if (m && LM[m[1].toUpperCase()]) return LM[m[1].toUpperCase()];
-    if (/t[uü]rk|yerli|dublaj|altyaz/i.test(g + " " + n)) return "TR"; if (/english|\beng\b|hollywood/i.test(g)) return "EN"; return "ZZ";
+    const g = String(c.grp || ""), n = String(c.name || ""); const nt = nmTag(n); if (nt) return LM[nt[1]];
+    const x = langCC(g); if (x === "ARB" || x === "KUR") return x;
+    const m = g.match(/^[^A-Za-z]*([A-Za-z]{2,3})(?=\s*[|:\-–\]✦✧★☆•●◆♦►▶➤])/u); if (m && LM[m[1].toUpperCase()]) return LM[m[1].toUpperCase()];
+    if (/t[uüÜ]rk|yerli|dublaj|altyaz|[ğışĞİŞ]|\byeni\b|\bfilmler|\bdiziler/i.test(g) || /t[uüÜ]rk[cç]e|dublaj|altyaz/i.test(n)) return "TR";
+    const m2 = g.match(/^[^A-Za-z]*([A-Z]{2,3})(?=\s+\S)/); if (m2 && LM[m2[1]]) return LM[m2[1]];
+    if (/deutsch|german|almanca/i.test(g)) return "DE"; if (/fran[cç]ais|french/i.test(g)) return "FR"; if (/english|\beng\b|hollywood/i.test(g)) return "EN"; return "ZZ";
   }
+  window.vxVodLang = vodLang;
   let vLang = ld("dr-tvhvl", "");
   const phoneLang = () => { const l = String(navigator.language || "tr").slice(0, 2).toUpperCase(); return LM[l] || (l === "TR" ? "TR" : "EN"); };
   function langs(k) { const m = new Map(); for (const c of data[k]) if (!c._a) m.set(c._l, (m.get(c._l) || 0) + 1); return m; }
@@ -7998,7 +8017,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   function classify() {
     const free = src === "free";
     for (const c of data.live) { if (c._g) continue; c._a = ADL.test((c.grp || "") + " " + (c.name || "")); c._cc = free ? A().cc() : langCC(c.grp) || (c.cc || "ZZ"); c._g = c._a ? ADLC : free ? (A().CATL[c.cat] || "Diğer") : catClean(c.grp); }
-    for (const k of ["film", "dizi"]) for (const c of data[k]) { if (c._ac) continue; c._ac = 1; c._l = vodLang(c); if (ADL.test((c.grp || "") + " " + (c.name || ""))) { c._a = true; c.cat = ADLC; } }
+    for (const k of ["film", "dizi"]) for (const c of data[k]) { if (c._ac) continue; c._ac = 1; c._l = c._l || vodLang(c); if (ADL.test((c.grp || "") + " " + (c.name || ""))) { c._a = true; c.cat = ADLC; } }
     pickLang();
   }
   // ---- arayüz iskeleti ----
@@ -8068,6 +8087,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     /* detay */
     "#thDet{position:fixed;inset:0;z-index:94;background:var(--bg);color:var(--ink);overflow-y:auto;opacity:0;transform:translateY(24px);transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain;padding-bottom:calc(40px + env(safe-area-inset-bottom))}#thDet.on{opacity:1;transform:none}",
     "#thDet .bd{position:relative;height:300px;overflow:hidden}#thDet .bd .b{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(22px) saturate(1.3);opacity:.85}#thDet .bd::after{content:\"\";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.2),transparent 40%,var(--bg))}",
+    "#thDet .bd .b,#thDet .bd .p,#thDet .th-e .t,.th-e .t,.th-hero .bg,.th-hero .pos{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}",
     "#thDet .bd .p{position:absolute;z-index:1;left:50%;top:max(56px,calc(env(safe-area-inset-top) + 46px));transform:translateX(-50%);height:200px;aspect-ratio:2/3;border-radius:16px;background-size:cover;background-position:center;box-shadow:0 20px 50px rgba(0,0,0,.6);display:grid;place-items:center;color:#fff;font-size:34px;font-weight:900;animation:thPop .55s cubic-bezier(.2,.9,.3,1.2) both}@keyframes thPop{from{opacity:0;transform:translateX(-50%) scale(.8)}to{opacity:1;transform:translateX(-50%) scale(1)}}",
     "#thDet .bk{position:fixed;z-index:3;top:max(14px,env(safe-area-inset-top));left:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center;cursor:pointer}",
     "#thDet .in{position:relative;z-index:2;margin-top:-30px;padding:0 18px;max-width:760px;margin-left:auto;margin-right:auto}#thDet h1{margin:0;text-align:center;font-size:26px;line-height:1.15}",
@@ -8173,7 +8193,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   function srcLabel() { if (src === "free") return "Ücretsiz kanallar · " + A().cname(A().cc()); const l = curList(); return l ? l.name : "Kaynak seç"; }
   function hdr(title, back) { return '<div class="th-hd">' + (back ? '<button type="button" class="th-ib" data-hback aria-label="Geri">' + SV(IC.back, 22) + "</button>" : "") + "<h2>" + E(title) + '</h2><button type="button" class="th-src" data-hsrc><i></i><span>' + E(srcLabel()) + "</span>" + SV(IC.down, 14) + '</button></div>'; }
   function poster(c, i, key) {
-    const r = resOf(c.url), nm = String(c.name || "").split(" · ")[0];
+    const r = resOf(c.url), nm = nmClean(String(c.name || "").split(" · ")[0]);
     const vm = c._r ? '<span class="rt">' + SV(IC.star, 10) + " " + c._r + "</span>" : "";
     return '<button type="button" class="th-po" data-po="' + i + '" data-pk="' + key + '" ' + (i < 15 ? 'data-an style="animation-delay:' + i * 25 + 'ms"' : "") + '><div class="th-pi" style="background:' + grad(nm) + '">' + E(ini(nm)) + imgH(c.logo) + vm + (c._new ? '<span class="nw">YENİ</span>' : "") + "</div><b>" + E(nm) + "</b>" + (r ? '<div class="th-pr"><i style="width:' + Math.round(r.t / r.d * 100) + '%"></i></div>' : (c.eps ? "<small>" + c.eps.length + " bölüm</small>" : c.cat ? "<small>" + E(c.cat) + "</small>" : "")) + "</button>";
   }
@@ -8270,7 +8290,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   function gFilter() { const k = gKind; let a = data[k].filter(c => c._a || inL(c)); const c = gCat[k]; if (c === "__new") a = newest(a.filter(x => !x._a)).slice(0, 200); else if (c) a = a.filter(x => (x.cat || "Diğer") === c); if (gQ[k]) { const q = gQ[k].toLocaleLowerCase("tr"); a = a.filter(x => String(x.name).toLocaleLowerCase("tr").includes(q)); } return a; }
   function drawGrid(reset) { const box = $q("#thGrid"); if (!box) return; if (reset) { gList = gFilter(); gN = 0; box.innerHTML = ""; rowsets.grid = gList; } const n = Math.min(gList.length, gN + 45); box.insertAdjacentHTML("beforeend", gList.slice(gN, n).map((c, k) => poster(c, gN + k, "grid")).join("")); gN = n; if (!gList.length) box.innerHTML = '<div class="th-empty" style="grid-column:1/-1">Sonuç yok.</div>'; }
   async function enrichVod() { if (!data.film.length) return; const vm = await loadVodMeta(); if (!vm || !vm.m.size) return; const wk = Date.now() / 1000 - 14 * 86400; data.film.forEach(c => { const x = vm.m.get(sid(c.url)); if (x) { const r = parseFloat(x.rating_5based ? x.rating_5based * 2 : x.rating); if (r > 0) c._r = r.toFixed(1); c._added = +x.added || 0; c._new = c._added > wk; if (!c.logo && x.stream_icon) c.logo = x.stream_icon; } }); }
-  async function enrichSer() { if (!data.dizi.length) return; const sm = await loadSerMeta(); if (!sm || !sm.m.size) return; data.dizi.forEach(c => { const x = sm.m.get(nkey(String(c.name).split(" · ")[0])); if (x) { c._x = x; const r = parseFloat(x.rating_5based ? x.rating_5based * 2 : x.rating); if (r > 0) c._r = r.toFixed(1); if (!c.logo && x.cover) c.logo = x.cover; } }); }
+  async function enrichSer() { if (!data.dizi.length) return; const sm = await loadSerMeta(); if (!sm || !sm.m.size) return; data.dizi.forEach(c => { const x = serCands(c, sm)[0]; if (x) { c._x = x; const r = parseFloat(x.rating_5based ? x.rating_5based * 2 : x.rating); if (r > 0) c._r = r.toFixed(1); if (!c.logo && x.cover) c.logo = x.cover; } }); }
   // ---- listem ----
   function myV() {
     let h = hdr("Listem", true);
@@ -8289,7 +8309,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   async function openDet(c0) {
     let c = findFull(c0);
     if (c0._ser) { const s = data.dizi.find(x => x.url === c0._ser); if (s) c = s; }
-    detClose(); detItem = c; const isS = !!c.eps; const nm = String(c.name || "").split(" · ")[0];
+    detClose(); detItem = c; const isS = !!c.eps; const nm = nmClean(String(c.name || "").split(" · ")[0]);
     det = document.createElement("div"); det.id = "thDet"; det.setAttribute("role", "dialog");
     const lg = c.logo ? "url(&quot;" + E(c.logo) + "&quot;)" : "none";
     det.innerHTML = '<button type="button" class="bk" data-dx aria-label="Geri">' + SV(IC.back, 22) + '</button><div class="bd"><div class="b" style="background:' + grad(nm) + ";background-image:" + lg + '"></div><div class="p" style="background:' + grad(nm) + ";background-image:" + lg + '">' + (c.logo ? "" : E(ini(nm))) + '</div></div><div class="in"><h1>' + E(nm) + '</h1><div class="meta" id="thMeta">' + E(c.cat || "") + (c._r ? " · <b>★ " + c._r + "</b>" : "") + (isS ? " · " + c.eps.length + " bölüm" : "") + '</div><div class="plot" id="thPlot"></div><div class="acts" id="thActs"></div>' + (isS ? '<div class="tabs2" id="thSe"></div><div id="thEps"></div>' : "") + "</div>";
@@ -8301,10 +8321,21 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     // ek bilgi (Xtream)
     const l = curList();
     if (l && l.type === "xt") {
-      if (isS) { await enrichSer(); const x = c._x; if (x && detItem === c) { setPlot(x.plot, [x.releaseDate || x.release_date ? String(x.releaseDate || x.release_date).slice(0, 4) : "", x.genre, c._r ? "<b>★ " + c._r + "</b>" : ""]); if (x.series_id) { const inf = await xtGet(l, "get_series_info&series_id=" + x.series_id); if (inf && inf.episodes && detItem === c) { const map = {}; Object.values(inf.episodes).forEach(a => (a || []).forEach(e => { map[String(e.id)] = e; })); c.eps.forEach(e => { const m = map[sid(e.url)]; if (m) { e._t = m.title; e._img = m.info && m.info.movie_image; e._d = m.info && (m.info.duration || ""); e._p = m.info && m.info.plot; } }); drawEps(); const bd = inf.info && inf.info.backdrop_path && inf.info.backdrop_path[0]; if (bd && det) det.querySelector(".bd .b").style.backgroundImage = 'url("' + bd + '")'; } } } }
-      else { const id = sid(c.url); if (id) { const inf = await xtGet(l, "get_vod_info&vod_id=" + id); const i = inf && inf.info; if (i && detItem === c) { setPlot(i.plot || i.description, [i.releasedate ? String(i.releasedate).slice(0, 4) : i.year || "", i.genre, i.duration, (i.rating ? "<b>★ " + (+i.rating).toFixed(1) + "</b>" : "")]); const bd = i.backdrop_path && i.backdrop_path[0]; if (bd && det) det.querySelector(".bd .b").style.backgroundImage = 'url("' + bd + '")'; } } }
+      if (isS) {
+        await enrichSer(); const sm = await loadSerMeta(); const cs = sm ? serCands(c, sm).slice(0, 4) : []; const ids = new Set(c.eps.map(e => sid(e.url)).filter(Boolean)); let x = null, inf = null, map = {};
+        for (const y of cs) { // bölüm numaraları tutan kayıt doğru dizidir
+          if (detItem !== c) return; const r = y.series_id ? await xtGet(l, "get_series_info&series_id=" + y.series_id) : null; if (!r || !r.episodes) { if (!x) x = y; continue; }
+          const mp = {}; Object.values(r.episodes).forEach(a => (Array.isArray(a) ? a : [a]).forEach(e => { if (e) mp[String(e.id)] = e; })); if (Object.keys(mp).some(k => ids.has(k))) { x = y; inf = r; map = mp; break; }
+        }
+        if (x && detItem === c) {
+          setPlot(x.plot, [x.releaseDate || x.release_date ? String(x.releaseDate || x.release_date).slice(0, 4) : "", x.genre, c._r ? "<b>★ " + c._r + "</b>" : "", lngB(c)]);
+          if (inf) { c.eps.forEach(e => { const m = map[sid(e.url)]; if (m) { e._t = m.title; e._img = m.info && m.info.movie_image; e._d = m.info && (m.info.duration || ""); e._p = m.info && m.info.plot; } }); drawEps(); const bd = inf.info && inf.info.backdrop_path && inf.info.backdrop_path[0]; if (bd && det) det.querySelector(".bd .b").style.backgroundImage = 'url("' + bd + '")'; }
+        }
+      }
+      else { const id = sid(c.url); if (id) { const inf = await xtGet(l, "get_vod_info&vod_id=" + id); const i = inf && inf.info; if (i && detItem === c) { setPlot(i.plot || i.description, [i.releasedate ? String(i.releasedate).slice(0, 4) : i.year || "", i.genre, i.duration, (i.rating ? "<b>★ " + (+i.rating).toFixed(1) + "</b>" : ""), lngB(c)]); const bd = i.backdrop_path && i.backdrop_path[0]; if (bd && det) det.querySelector(".bd .b").style.backgroundImage = 'url("' + bd + '")'; } } }
     }
   }
+  const lngB = c => c._l && c._l !== "ZZ" && LN[c._l] ? LN[c._l][1] + " " + LN[c._l][0] : "";
   function setPlot(p, meta) { if (!det) return; if (p) det.querySelector("#thPlot").textContent = p; const m = meta.filter(Boolean); if (m.length) det.querySelector("#thMeta").innerHTML = m.map(x => /^<b>/.test(x) ? x : E(x)).join(" · "); }
   function lastEp(c) { let best = null; c.eps.forEach(e => { const r = resOf(e.url); if (r && (!best || r.ts > best.r.ts)) best = { e, r }; }); return best ? best.e : null; }
   function drawActs() {
@@ -8497,13 +8528,13 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     hideErr(); hideNext(); if (det) det.classList.remove("vodon"); TV.classList.remove("tvplay");
     const t = c._sn ? c._sn + " · S" + (c.se || "?") + " · " + (c.ep || "?") + ". Bölüm" : String(c.name || "Video");
     const pos = resumeAt > 30 ? Math.floor(resumeAt * 1000) : 0;
-    try { natC = c; window.VxPlay.open(String(c.url), t, "", String(pos)); if (pos) toastS("Kaldığın yerden devam: " + fmt(resumeAt)); resumeAt = 0; return true; } catch (e) { natC = null; return false; }
+    try { natC = c; const al = ({ TR: "tr", EN: "en", DE: "de", FR: "fr", ARB: "ar", ES: "es", IT: "it", RU: "ru", NL: "nl", PL: "pl", PT: "pt", FA: "fa", KUR: "ku", AZ: "az", IN: "hi", AL: "sq", GR: "el", RO: "ro", BG: "bg" })[c._l && c._l !== "ZZ" ? c._l : vLang] || ""; if (window.VxPlay.openL) window.VxPlay.openL(String(c.url), t, "", String(pos), al); else window.VxPlay.open(String(c.url), t, "", String(pos)); if (pos) toastS("Kaldığın yerden devam: " + fmt(resumeAt)); resumeAt = 0; return true; } catch (e) { natC = null; return false; }
   }
   function natMsg(o) {
     const e = String(o.err || ""), h = /^http(\d+)$/.exec(e);
     if (h) { const n = +h[1]; if (n === 401 || n === 403) return "Sunucu izin vermedi (" + n + "). Aboneliğin bitmiş ya da aynı anda izleme sınırın dolmuş olabilir. Başka bir cihazda açıksa kapatıp tekrar dene."; if (n === 404) return "Bu video sunucuda bulunamadı (404). Sağlayıcı kaldırmış olabilir."; if (n === 509 || n === 429) return "Sunucu çok fazla bağlantı olduğunu söylüyor (" + n + "). Biraz bekleyip tekrar dene."; return "Sunucu hata verdi (" + n + ")."; }
     if (e === "io") return "Sunucuya bağlanılamadı ya da çok yavaş yanıt veriyor. İnternetini kontrol edip tekrar dene.";
-    if (e === "parse") return "Video dosyası okunamadı. Dosya bozuk ya da biçimi desteklenmiyor.";
+    if (e === "parse") { const k = String(o.sn || ""), cd = " (" + (k ? k + " · " : "") + String(o.code || "").replace("ERROR_CODE_", "").replace(/[^A-Z0-9_]/gi, "") + ")"; if (k === "bos") return "Sunucu boş yanıt verdi, video gelmedi. İzleme sınırın dolmuş ya da dosya sunucudan kaldırılmış olabilir." + cd; if (k === "yazi") return "Sunucu video yerine bir yazı/uyarı sayfası gönderdi. Abonelik, izleme sınırı ya da kaldırılmış dosya olabilir." + cd; return "Video dosyası okunamadı. Dosya bozuk ya da biçimi desteklenmiyor." + cd; }
     if (e === "decode") return "Bu cihaz videonun görüntü biçimini (ör. HEVC/4K) çözemiyor. Başka oynatıcıda açmayı dene.";
     if (e === "audio") return "Videonun sesi bu cihazda çalıştırılamadı.";
     if (e === "start") return "Dahili oynatıcı başlatılamadı.";
@@ -8771,14 +8802,14 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
       b.setAttribute("aria-expanded", "false"); gt.parentNode.insertBefore(b, gt);
       const wrap = document.createElement("div"); wrap.className = "vv-dkw"; const inner = document.createElement("div"); inner.className = "vv-dki"; wrap.appendChild(inner);
       [...card.childNodes].filter(n => n !== b).forEach(n => inner.appendChild(n)); card.appendChild(wrap);
-      let open = false; try { open = localStorage.getItem(K) === "1"; } catch (e) {}
-      const set = o => { open = o; card.classList.toggle("dk-on", o); b.setAttribute("aria-expanded", String(o)); try { localStorage.setItem(K, o ? "1" : "0"); } catch (e) {} };
+      let open = false;
+      const set = o => { open = o; card.classList.toggle("dk-on", o); root.classList.toggle("dkfull", o); if (!o) card.scrollTop = 0; b.setAttribute("aria-expanded", String(o)); try { localStorage.setItem(K, o ? "1" : "0"); } catch (e) {} };
       set(open);
       b.addEventListener("click", e => { e.stopPropagation(); set(!open); });
     } catch (e) {}
   }
   const css = document.createElement("style");
-  css.textContent = ".vv-scard .vv-dk{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:inherit;font:inherit;padding:2px 2px;cursor:pointer;text-align:left}.vv-dk .dk-i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);flex:none}.vv-dk .dk-t{flex:1;font-size:13.5px;font-weight:800;letter-spacing:.01em}.vv-dk .dk-c{display:grid;place-items:center;opacity:.75;transition:transform .3s}.vv-scard.dk-on .vv-dk .dk-c{transform:rotate(180deg)}.vv-dkw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.3,.8,.3,1)}.vv-dkw>.vv-dki{overflow:hidden;min-height:0}.vv-scard.dk-on .vv-dkw{grid-template-rows:1fr}.vv-scard.dk-on .vv-dki{padding-top:8px}";
+  css.textContent = ".vv-scard .vv-dk{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:inherit;font:inherit;padding:2px 2px;cursor:pointer;text-align:left}.vv-dk .dk-i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);flex:none}.vv-dk .dk-t{flex:1;font-size:13.5px;font-weight:800;letter-spacing:.01em}.vv-dk .dk-c{display:grid;place-items:center;opacity:.75;transition:transform .3s}.vv-scard.dk-on .vv-dk .dk-c{transform:rotate(180deg)}.vv-dkw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.3,.8,.3,1)}.vv-dkw>.vv-dki{overflow:hidden;min-height:0}.vv-scard.dk-on .vv-dkw{grid-template-rows:1fr}.vv-scard.dk-on .vv-dki{padding-top:8px}#vxVol .vv-ecard,#vxVol .vv-bcard,#vxVol .vv-tcard{transition:opacity .2s,transform .25s}#vxVol.dkfull .vv-ecard,#vxVol.dkfull .vv-bcard,#vxVol.dkfull .vv-tcard{opacity:0!important;pointer-events:none!important;visibility:hidden}#vxVol.dkfull .vv-scard{top:calc(env(safe-area-inset-top,0px) + 74px + var(--vvh,104px) + 10px);max-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 74px - var(--vvh,104px) - 24px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}";
   document.head.appendChild(css);
   new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType === 1 && (n.id === "vxVol" || (n.querySelector && n.querySelector(".vv-scard")))) enh(n.id === "vxVol" ? n : n); } }).observe(document.body, { childList: true });
   try { const T = { "Dinleme kontrolleri": ["Listening controls", "کنترل‌های پخش"] }; Object.keys(T).forEach(k => { if (typeof I18N !== "undefined" && !I18N[k]) I18N[k] = T[k]; }); } catch (e) {}
