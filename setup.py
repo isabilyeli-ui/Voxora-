@@ -240,6 +240,95 @@ public class StreamProxy {
 }
 """
 
+# Telefondan TV'ye liste bilgisi: yalniz pencere acikken calisan, tek kullanimlik adresli yerel sayfa
+VXSHARE = r"""package PKG;
+
+import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+
+public class VxShare {
+    private static ServerSocket ss;
+
+    private static String ip() {
+        String r = "";
+        try {
+            java.util.Enumeration<NetworkInterface> n = NetworkInterface.getNetworkInterfaces();
+            while (n.hasMoreElements()) {
+                NetworkInterface i = n.nextElement();
+                if (!i.isUp() || i.isLoopback()) continue;
+                java.util.Enumeration<InetAddress> a = i.getInetAddresses();
+                while (a.hasMoreElements()) {
+                    InetAddress x = a.nextElement();
+                    if (x instanceof Inet4Address && x.isSiteLocalAddress()) { if (i.getName().startsWith("wlan") || i.getName().startsWith("eth")) return x.getHostAddress(); r = x.getHostAddress(); }
+                }
+            }
+        } catch (Exception e) { }
+        return r;
+    }
+
+    public static synchronized String kapat() {
+        try { if (ss != null) ss.close(); } catch (Exception e) { }
+        ss = null;
+        return "";
+    }
+
+    public static synchronized String ac(final MainActivity m) {
+        kapat();
+        try {
+            String ip = ip();
+            if (ip.length() == 0) return "";
+            ServerSocket s = new ServerSocket();
+            s.setReuseAddress(true);
+            try { s.bind(new InetSocketAddress(InetAddress.getByName(ip), 8899)); } catch (IOException e) { s = new ServerSocket(0, 20, InetAddress.getByName(ip)); }
+            String abc = "abcdefghjkmnpqrstuvwxyz23456789"; java.security.SecureRandom rnd = new java.security.SecureRandom();
+            StringBuilder k = new StringBuilder(); for (int i = 0; i < 6; i++) k.append(abc.charAt(rnd.nextInt(abc.length())));
+            final String yol = "/" + k; final ServerSocket f = s; ss = s;
+            Thread t = new Thread(new Runnable() { @Override public void run() {
+                int kotu = 0; long son = System.currentTimeMillis() + 15 * 60000L;
+                try { f.setSoTimeout(20000); } catch (Exception e) { }
+                while (!f.isClosed() && kotu < 40 && System.currentTimeMillis() < son) {
+                    Socket c = null;
+                    try { c = f.accept(); c.setSoTimeout(6000); int r = bak(c, yol, m); if (r < 0) kotu++; if (r == 1) break; }
+                    catch (SocketTimeoutException e) { }
+                    catch (Exception e) { }
+                    finally { try { if (c != null) c.close(); } catch (Exception e) { } }
+                }
+                try { f.close(); } catch (Exception e) { }
+            } }, "vx-share");
+            t.setDaemon(true); t.start();
+            return "http://" + ip + ":" + s.getLocalPort() + yol;
+        } catch (Exception e) { return ""; }
+    }
+
+    private static int bak(Socket c, String yol, MainActivity m) throws IOException {
+        InputStream in = new BufferedInputStream(c.getInputStream()); OutputStream o = c.getOutputStream();
+        StringBuilder h = new StringBuilder(); int b;
+        while (h.length() < 8192 && (b = in.read()) != -1) { h.append((char) b); int l = h.length(); if (l > 3 && h.substring(l - 4).equals("\r\n\r\n")) break; }
+        String bas = h.toString(); int e = bas.indexOf("\r\n"); if (e < 0) return 0;
+        String[] p = bas.substring(0, e).split(" "); if (p.length < 2) return 0;
+        if (!p[1].equals(yol)) { yaz(o, "404 Not Found", "Bulunamadi"); return p[1].startsWith("/favicon") || p[1].startsWith("/apple") ? 0 : -1; }
+        if (!p[0].equals("POST")) { yaz(o, "200 OK", SAYFA); return 0; }
+        int n = 0; for (String s : bas.split("\r\n")) if (s.toLowerCase(java.util.Locale.ROOT).startsWith("content-length:")) n = Integer.parseInt(s.substring(15).trim());
+        if (n <= 0 || n > 8192) { yaz(o, "400 Bad Request", "Hata"); return 0; }
+        byte[] d = new byte[n]; int k = 0, r; while (k < n && (r = in.read(d, k, n - k)) > 0) k += r;
+        yaz(o, "200 OK", TAMAM);
+        m.tvSonuc("share", new String(d, 0, k, StandardCharsets.UTF_8));
+        return 1;
+    }
+
+    private static void yaz(OutputStream o, String d, String g) throws IOException {
+        byte[] x = g.getBytes(StandardCharsets.UTF_8);
+        o.write(("HTTP/1.1 " + d + "\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: " + x.length + "\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Frame-Options: DENY\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));
+        o.write(x); o.flush();
+    }
+
+    private static final String CSS = "<!doctype html><html lang=tr><meta name=viewport content='width=device-width,initial-scale=1'><title>Voxora TV</title><style>body{margin:0;background:#0b0e16;color:#fff;font:17px system-ui,sans-serif;padding:28px 20px}h1{font:800 28px Georgia,serif;margin:0 0 6px}p{opacity:.8;line-height:1.5;margin:0 0 18px}label{display:block;font-weight:700;margin:14px 0 6px}input{width:100%;box-sizing:border-box;padding:15px;border-radius:14px;border:1px solid #333b4d;background:#151b28;color:#fff;font-size:17px}button{width:100%;margin-top:22px;padding:17px;border:0;border-radius:16px;font-size:18px;font-weight:800;color:#111;background:#ffb054}small{display:block;opacity:.6;margin-top:16px;line-height:1.5}hr{border:0;border-top:1px solid #2a3040;margin:26px 0 8px}</style>";
+    private static final String SAYFA = CSS + "<h1>Voxora TV</h1><p>IPTV bilgilerini yaz ya da yap\u0131\u015ft\u0131r, TV\u2019ye g\u00f6nder.</p><form method=post autocomplete=off><label>Sunucu</label><input name=srv inputmode=url autocapitalize=off autocorrect=off placeholder='http://adres:port'><label>Kullan\u0131c\u0131 ad\u0131</label><input name=user autocapitalize=off autocorrect=off spellcheck=false><label>\u015eifre</label><input name=pass autocapitalize=off autocorrect=off spellcheck=false><hr><label>Ya da m3u ba\u011flant\u0131s\u0131</label><input name=url inputmode=url autocapitalize=off placeholder='https://...m3u'><label>Liste ad\u0131 (iste\u011fe ba\u011fl\u0131)</label><input name=name><button>TV\u2019ye g\u00f6nder</button><small>Bilgiler internete \u00e7\u0131kmaz, ev a\u011f\u0131ndan do\u011frudan TV\u2019ne gider. Bunu sadece kendi Wi\u2011Fi\u2019\u0131nda kullan.</small></form>";
+    private static final String TAMAM = CSS + "<h1>G\u00f6nderildi \u2713</h1><p>TV\u2019ye bak, listen ekleniyor. Bu sayfay\u0131 kapatabilirsin.</p>";
+}
+"""
+
 DL_PLUGIN = r"""package PKG;
 
 import com.getcapacitor.JSObject;
@@ -1270,6 +1359,8 @@ public class MainActivity extends BridgeActivity {
                 @android.webkit.JavascriptInterface public void on(boolean b) { tvOn = b; }
                 @android.webkit.JavascriptInterface public void typing(boolean b) { tvType = b; }
                 @android.webkit.JavascriptInterface public void kb() { runOnUiThread(new Runnable() { @Override public void run() { tvKb(); } }); }
+                @android.webkit.JavascriptInterface public void input(final String id, final String ad, final String v, final String t) { runOnUiThread(new Runnable() { @Override public void run() { tvYaz(id, ad, v, t); } }); }
+                @android.webkit.JavascriptInterface public String share(boolean b) { return b ? VxShare.ac(MainActivity.this) : VxShare.kapat(); }
                 @android.webkit.JavascriptInterface public void exit() { runOnUiThread(new Runnable() { @Override public void run() { try { finishAndRemoveTask(); } catch (Exception e) { finish(); } } }); }
             }, "VxTv");
         } catch (Exception e) { }
@@ -1294,6 +1385,38 @@ public class MainActivity extends BridgeActivity {
                 try { ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(w, 0); } catch (Exception e) { }
             } }, 80);
         } catch (Exception e) { }
+    }
+    // Yazi kutusu: Android'in kendi penceresi, TV klavyesi her zaman acilir
+    private void tvYaz(final String id, String ad, String v, String t) {
+        try {
+            final android.widget.EditText e = new android.widget.EditText(this);
+            int tip = android.text.InputType.TYPE_CLASS_TEXT;
+            if (t.equals("url")) tip |= android.text.InputType.TYPE_TEXT_VARIATION_URI;
+            else if (t.equals("pass")) tip |= android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
+            else tip |= android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
+            e.setInputType(tip); e.setSingleLine(true); e.setText(v); e.setSelection(e.getText().length()); e.setTextSize(20);
+            e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+            android.widget.FrameLayout f = new android.widget.FrameLayout(this);
+            int d = (int) (24 * getResources().getDisplayMetrics().density); f.setPadding(d, d / 3, d, 0); f.addView(e);
+            final android.app.AlertDialog a = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(ad).setView(f)
+                .setPositiveButton("Tamam", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface x, int w) { tvSonuc(id, e.getText().toString()); } })
+                .setNegativeButton("Vazge\u00e7", null).create();
+            e.setOnEditorActionListener(new android.widget.TextView.OnEditorActionListener() { @Override public boolean onEditorAction(android.widget.TextView x, int c, android.view.KeyEvent ev) {
+                if (ev != null && ev.getAction() != android.view.KeyEvent.ACTION_DOWN) return true;
+                if (a.isShowing()) { tvSonuc(id, e.getText().toString()); a.dismiss(); }
+                return true;
+            } });
+            a.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE | android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            a.show(); e.requestFocus();
+            e.postDelayed(new Runnable() { @Override public void run() {
+                try { ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(e, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT); } catch (Exception x) { }
+            } }, 250);
+        } catch (Exception x) { jsToast("Yazi kutusu acilamadi"); }
+    }
+    public void tvSonuc(final String id, final String t) {
+        runOnUiThread(new Runnable() { @Override public void run() {
+            try { getBridge().getWebView().evaluateJavascript("window.vxInp&&window.vxInp(" + org.json.JSONObject.quote(id) + "," + org.json.JSONObject.quote(t) + ")", null); } catch (Exception e) { }
+        } });
     }
     private void tvKey(String k) {
         try { getBridge().getWebView().evaluateJavascript("window.vxKey&&window.vxKey('" + k + "')", null); } catch (Exception e) { }
@@ -1580,6 +1703,7 @@ public class ScreenKeeperPlugin extends Plugin {
         open(os.path.join(d2, "StreamProxy.java"), "w", encoding="utf-8").write(PROXY_JAVA.replace("PKG", pkg2))
         open(os.path.join(d2, "StreamProxyPlugin.java"), "w", encoding="utf-8").write(PROXY_PLUGIN.replace("PKG", pkg2))
         open(os.path.join(d2, "VxDlPlugin.java"), "w", encoding="utf-8").write(DL_PLUGIN.replace("PKG", pkg2))
+        open(os.path.join(d2, "VxShare.java"), "w", encoding="utf-8").write(VXSHARE.replace("PKG", pkg2))
         open(os.path.join(d2, "VxPlayerActivity.java"), "w", encoding="utf-8").write(VXPLAYER.replace("PKG", pkg2))
         mx = open(mp, encoding="utf-8").read()
         if "VxPlayerActivity" not in mx:
