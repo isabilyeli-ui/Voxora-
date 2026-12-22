@@ -8163,6 +8163,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   function playItem(arr, i, opt) {
     const c = arr[i]; if (!c) return; TV.classList.remove("thmini"); TV.classList.toggle("thlive", c.kind === "canli"); if (c.kind === "canli" && det && det.classList.contains("vodon")) detClose(); if (c.kind === "canli") lastArr = arr; playing = c; const r = resOf(c.url); resumeAt = (opt && opt.fromStart) ? 0 : (r ? r.t : 0);
     if (c.kind === "canli") { lrec = [{ url: c.url, name: c.name, logo: c.logo || "", grp: c.grp || "", xt: !!c.xt, src }].concat(lrec.filter(x => x.url !== c.url)).slice(0, 16); sv(LR, lrec); }
+    if (c.kind !== "canli" && natOk() && natPlay(c)) return;
     TV.classList.add("tvplay");
     if (c.kind !== "canli") { if (det) det.classList.add("vodon"); hideErr(); if (!A().isFs()) { try { A().fs(); } catch (e) {} } }
     A().play(arr, i); setTimeout(() => { if (tab === "live") { patchOn(); const b = $q('#thChs [data-ci="' + i + '"]'); if (b) { const r = b.getBoundingClientRect(), h = hub.getBoundingClientRect(); if (r.top < h.top + 60 || r.bottom > h.bottom - 90) hub.scrollTop += r.top - h.top - 120; } } }, 380);
@@ -8414,6 +8415,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
         ROW("Mobil veride sor", "Wi‑Fi yokken video açmadan önce onay ister", SW("tvwifi", vx("tvwifi", false))) +
         ROW("Açılmayanları gizle", "Denediğin ve açılmayan kanallar listeden kalksın", SW("__bad", !!($q("#swBad") && $q("#swBad").classList.contains("on")))) +
         ROW("Sonraki bölümü otomatik oynat", "Bölüm bitince 10 saniyelik geri sayımla devam eder", SW("tvnext", vx("tvnext", true))) +
+        (isNat() && window.VxPlay ? ROW("Dahili video oynatıcı", "Film ve dizileri Android'in kendi oynatıcısıyla açar (MKV, AC3, büyük dosyalar)", SW("tvnat", vx("tvnat", true))) : "") +
         ROW("Kaydırarak kanal değiştir", "Tam ekranda yukarı ya da aşağı kaydır", SW("tvswipe", vx("tvswipe", true))) +
         '<div class="srow col"><div class="xsc"><b>Uyku zamanlayıcısı</b><small>' + (slpAt ? "Kapanma: " + new Date(slpAt).toLocaleTimeString("tr", { hour: "2-digit", minute: "2-digit" }) : "Kapalı") + '</small></div><div class="tc-seg">' + [[0, "Kapalı"], [15, "15 dk"], [30, "30 dk"], [60, "1 sa"], [90, "1,5 sa"]].map(x => '<button type="button" data-cslp="' + x[0] + '"' + ((x[0] === 0 && !slpAt) || (slpAt && slpMin === x[0]) ? ' class="on"' : "") + ">" + x[1] + "</button>").join("") + "</div></div>" +
         ROW("Bölge kısıtlı kanalları gizle", "Türkiye dışından açılmayanlar", SW("__geo", !!($q("#swGeo") && $q("#swGeo").classList.contains("on")))) },
@@ -8487,13 +8489,42 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     box.querySelectorAll(".th-ch").forEach(b => { const c = lvList[+b.dataset.ci], ep = c && EPG[c.url]; if (!ep || !ep.t || b.dataset.ep) return; b.dataset.ep = 1; const sm = b.querySelector(".x small"); if (sm) sm.textContent = ep.t; if (ep.p != null && !b.querySelector(".th-ep")) b.querySelector(".x").insertAdjacentHTML("beforeend", '<div class="th-ep"><i style="width:' + ep.p + '%"></i></div>'); }); }
   // ---- VOD: geri tuşu ve hata ----
   function vodBack() { if (!det || !det.classList.contains("vodon")) return false; if (playing && playing.kind !== "canli") { try { resSave(playing, vid.currentTime, vid.duration); } catch (e) {} } A().stop(); det.classList.remove("vodon"); hideNext(); setTimeout(() => { try { drawActs(); drawEps(); } catch (e) {} }, 60); return true; }
+  // ---- dahili oynatıcı (APK: Android'in kendi video motoru) ----
+  const natOk = () => { try { return isNat() && !!(window.VxPlay && window.VxPlay.open) && vx("tvnat", true); } catch (e) { return false; } };
+  let natC = null;
+  function natPlay(c) {
+    try { A().exitFs(); } catch (e) {} try { A().stop(); } catch (e) {} try { userPause(); } catch (e) {}
+    hideErr(); hideNext(); if (det) det.classList.remove("vodon"); TV.classList.remove("tvplay");
+    const t = c._sn ? c._sn + " · S" + (c.se || "?") + " · " + (c.ep || "?") + ". Bölüm" : String(c.name || "Video");
+    const pos = resumeAt > 30 ? Math.floor(resumeAt * 1000) : 0;
+    try { natC = c; window.VxPlay.open(String(c.url), t, "", String(pos)); if (pos) toastS("Kaldığın yerden devam: " + fmt(resumeAt)); resumeAt = 0; return true; } catch (e) { natC = null; return false; }
+  }
+  function natMsg(o) {
+    const e = String(o.err || ""), h = /^http(\d+)$/.exec(e);
+    if (h) { const n = +h[1]; if (n === 401 || n === 403) return "Sunucu izin vermedi (" + n + "). Aboneliğin bitmiş ya da aynı anda izleme sınırın dolmuş olabilir. Başka bir cihazda açıksa kapatıp tekrar dene."; if (n === 404) return "Bu video sunucuda bulunamadı (404). Sağlayıcı kaldırmış olabilir."; if (n === 509 || n === 429) return "Sunucu çok fazla bağlantı olduğunu söylüyor (" + n + "). Biraz bekleyip tekrar dene."; return "Sunucu hata verdi (" + n + ")."; }
+    if (e === "io") return "Sunucuya bağlanılamadı ya da çok yavaş yanıt veriyor. İnternetini kontrol edip tekrar dene.";
+    if (e === "parse") return "Video dosyası okunamadı. Dosya bozuk ya da biçimi desteklenmiyor.";
+    if (e === "decode") return "Bu cihaz videonun görüntü biçimini (ör. HEVC/4K) çözemiyor. Başka oynatıcıda açmayı dene.";
+    if (e === "audio") return "Videonun sesi bu cihazda çalıştırılamadı.";
+    if (e === "start") return "Dahili oynatıcı başlatılamadı.";
+    return "Video oynatılamadı" + (o.code ? " (" + String(o.code).replace(/[^A-Z0-9_]/gi, "") + ")" : "") + ".";
+  }
+  window.vxNatEnd = o => {
+    const c = natC; natC = null; if (!c || !o) return;
+    const pos = (+o.pos || 0) / 1000, dur = (+o.dur || 0) / 1000;
+    try { if (dur > 0 && !o.err) resSave(c, o.ended ? dur : pos, dur); } catch (e) {}
+    playing = null; setTimeout(() => { try { drawActs(); drawEps(); } catch (e) {} }, 80);
+    if (o.err) { showErr(c, natMsg(o)); return; }
+    if (o.na) toastS("Bu videonun ses biçimi bu cihazda desteklenmiyor olabilir.");
+    if (o.ended && c.kind === "dizi" && epCtx && nextEp() != null && vx("tvnext", true) && nxSkip !== epCtx.i) { const ctx = epCtx; const e = ctx.s.eps[ctx.i + 1]; toastS("▶ Sonraki bölüm" + (e && e.ep ? ": " + e.ep + ". Bölüm" : "")); setTimeout(() => playEp(ctx.s, ctx.i + 1), 700); }
+  };
   function hideErr() { const e = document.getElementById("thErr"); if (e) e.remove(); }
-  function showErr(c) {
+  function showErr(c, why) {
     hideErr(); if (!det) { toastS("Video açılamadı. Bağlantıyı kontrol edip tekrar dene."); return; }
     const w = document.createElement("div"); w.id = "thErr";
-    w.innerHTML = '<div class="ex-i">⚠️</div><b>Bu video şu an açılmadı</b><p>Sunucu yanıt vermiyor ya da video biçimi bu oynatıcıda desteklenmiyor olabilir.</p><div class="ex-b"><button type="button" class="th-btn" data-erry>↻ Tekrar dene</button>' + (isNat() ? '<button type="button" class="th-btn g" data-erext>Başka oynatıcıda aç</button>' : '<button type="button" class="th-btn g" data-ercp>Bağlantıyı kopyala</button>') + "</div>";
+    w.innerHTML = '<div class="ex-i">⚠️</div><b>Bu video şu an açılmadı</b><p>' + E(why || "Sunucu yanıt vermiyor ya da video biçimi bu oynatıcıda desteklenmiyor olabilir.") + '</p><div class="ex-b"><button type="button" class="th-btn" data-erry>↻ Tekrar dene</button>' + (!why && isNat() && window.VxPlay && !vx("tvnat", true) ? '<button type="button" class="th-btn" data-ernat>▶ Dahili oynatıcı</button>' : "") + (isNat() ? '<button type="button" class="th-btn g" data-erext>Başka oynatıcıda aç</button>' : '<button type="button" class="th-btn g" data-ercp>Bağlantıyı kopyala</button>') + "</div>";
     det.querySelector(".in").insertBefore(w, det.querySelector("#thActs").nextSibling);
-    w.addEventListener("click", e => { if (e.target.closest("[data-erry]")) { hideErr(); const x = det && det.querySelector("[data-dplay]"); if (x) x.click(); } else if (e.target.closest("[data-erext]")) { extOpen(c); } else if (e.target.closest("[data-ercp]")) { try { navigator.clipboard.writeText(c.url); toastS("Bağlantı kopyalandı"); } catch (x) {} } });
+    w.addEventListener("click", e => { if (e.target.closest("[data-erry]")) { hideErr(); const x = det && det.querySelector("[data-dplay]"); if (x) x.click(); } else if (e.target.closest("[data-erext]")) { extOpen(c); } else if (e.target.closest("[data-ernat]")) { hideErr(); if (!natPlay(c)) toastS("Dahili oynatıcı açılamadı"); } else if (e.target.closest("[data-ercp]")) { try { navigator.clipboard.writeText(c.url); toastS("Bağlantı kopyalandı"); } catch (x) {} } });
     try { w.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
   }
   window.vxTvFail = c => { try { if (on && c && c.kind === "canli") { const st = document.getElementById("tvStage"); if (st && !st.querySelector(".th-dg")) { const b = document.createElement("button"); b.type = "button"; b.className = "th-dg"; b.textContent = "🔎 Neden açılmıyor?"; b.addEventListener("click", ev => { ev.stopPropagation(); b.remove(); runDiag(c); }); st.appendChild(b); setTimeout(() => b.remove(), 30000); } return; } if (!on || !c || c.kind === "canli") return; A().exitFs(); A().stop(); if (det) det.classList.remove("vodon"); hideNext(); showErr(c); } catch (e) {} };

@@ -867,6 +867,186 @@ def globe_frames(res):
                 px[i, j] = (min(255, int(c[0] * sh + spec + rim * 0.5)), min(255, int(c[1] * sh + spec + rim * 0.75)), min(255, int(c[2] * sh + spec + rim)), 255)
         im.save(os.path.join(d, "vxw_g%d.png" % f))
 
+VXPLAYER = r"""package PKG;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.media3.common.AudioAttributes;
+import androidx.media3.common.C;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.MimeTypes;
+import androidx.media3.common.PlaybackException;
+import androidx.media3.common.Player;
+import androidx.media3.common.Tracks;
+import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.datasource.HttpDataSource;
+import androidx.media3.exoplayer.DefaultRenderersFactory;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
+import androidx.media3.ui.PlayerView;
+
+public class VxPlayerActivity extends Activity {
+    private ExoPlayer player;
+    private PlayerView pv;
+    private TextView title;
+    private String url = "";
+    private boolean ended = false, sent = false, noAudio = false, warned = false;
+    private String err = "", code = "";
+    private int tries = 0;
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        Intent it = getIntent();
+        url = it.getStringExtra("url"); if (url == null) url = "";
+        String t = it.getStringExtra("title"); if (t == null) t = "";
+        String ua = it.getStringExtra("ua"); if (ua == null || ua.length() == 0) ua = "VLC/3.0.18 LibVLC/3.0.18";
+        long pos = it.getLongExtra("pos", 0);
+        float dp = getResources().getDisplayMetrics().density;
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.BLACK);
+        pv = new PlayerView(this);
+        root.addView(pv, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        title = new TextView(this);
+        title.setText(t);
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(17);
+        title.setSingleLine(true);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        title.setShadowLayer(8, 0, 2, Color.BLACK);
+        GradientDrawable gd = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xAA000000, 0x00000000});
+        title.setBackground(gd);
+        title.setPadding((int) (24 * dp), (int) (18 * dp), (int) (24 * dp), (int) (28 * dp));
+        root.addView(title, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP));
+        setContentView(root);
+        hideBars();
+        pv.setControllerVisibilityListener(new PlayerView.ControllerVisibilityListener() {
+            @Override public void onVisibilityChanged(int v) { title.setVisibility(v); if (v != View.VISIBLE) hideBars(); }
+        });
+        pv.setShowSubtitleButton(true);
+        pv.setKeepScreenOn(true);
+        DefaultHttpDataSource.Factory hf = new DefaultHttpDataSource.Factory()
+            .setUserAgent(ua)
+            .setAllowCrossProtocolRedirects(true)
+            .setConnectTimeoutMs(20000)
+            .setReadTimeoutMs(30000);
+        DefaultRenderersFactory rf = new DefaultRenderersFactory(this).setEnableDecoderFallback(true);
+        player = new ExoPlayer.Builder(this, rf)
+            .setMediaSourceFactory(new DefaultMediaSourceFactory(this).setDataSourceFactory(hf))
+            .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
+            .build();
+        pv.setPlayer(player);
+        player.addListener(new Player.Listener() {
+            @Override public void onPlaybackStateChanged(int s) {
+                if (s == Player.STATE_ENDED) { ended = true; done(); }
+            }
+            @Override public void onPlayerError(PlaybackException e) {
+                int ec = e.errorCode;
+                code = e.getErrorCodeName();
+                err = kind(e);
+                if (tries < 1 && ec >= 2000 && ec < 3000 && !err.startsWith("http4")) {
+                    tries++;
+                    try { player.prepare(); player.play(); return; } catch (Exception x) { }
+                }
+                done();
+            }
+            @Override public void onTracksChanged(Tracks tr) { checkAudio(tr); }
+        });
+        MediaItem.Builder mb = new MediaItem.Builder().setUri(Uri.parse(url));
+        if (url.matches("(?i).*\\.m3u8?(\\?.*)?$")) mb.setMimeType(MimeTypes.APPLICATION_M3U8);
+        player.setMediaItem(mb.build(), Math.max(0, pos));
+        player.setPlayWhenReady(true);
+        player.prepare();
+    }
+
+    private String kind(PlaybackException e) {
+        Throwable c = e.getCause();
+        if (c instanceof HttpDataSource.InvalidResponseCodeException) return "http" + ((HttpDataSource.InvalidResponseCodeException) c).responseCode;
+        int ec = e.errorCode;
+        if (ec >= 2000 && ec < 3000) return "io";
+        if (ec >= 3000 && ec < 4000) return "parse";
+        if (ec >= 4000 && ec < 5000) return "decode";
+        if (ec >= 5000 && ec < 6000) return "audio";
+        return "other";
+    }
+
+    private void checkAudio(Tracks tr) {
+        boolean has = false, ok = false;
+        for (Tracks.Group g : tr.getGroups()) {
+            if (g.getType() == C.TRACK_TYPE_AUDIO) {
+                has = true;
+                for (int i = 0; i < g.length; i++) if (g.isTrackSupported(i)) ok = true;
+            }
+        }
+        if (has && !ok && !warned) {
+            warned = true; noAudio = true;
+            Toast.makeText(this, "Bu videonun ses bi\u00e7imi (AC3/DTS gibi) bu cihazda desteklenmiyor. G\u00f6r\u00fcnt\u00fc sessiz oynayabilir.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void hideBars() {
+        try {
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+        } catch (Exception e) { }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean f) {
+        super.onWindowFocusChanged(f);
+        if (f) hideBars();
+    }
+
+    private void send() {
+        if (sent) return;
+        sent = true;
+        long pos = 0, dur = 0;
+        try { if (player != null) { pos = player.getCurrentPosition(); dur = player.getDuration(); } } catch (Exception e) { }
+        if (dur < 0) dur = 0;
+        if (pos < 0) pos = 0;
+        String js = "{\"pos\":" + pos + ",\"dur\":" + dur + ",\"ended\":" + ended + ",\"err\":\"" + err + "\",\"code\":\"" + code.replaceAll("[^A-Za-z0-9_]", "") + "\",\"na\":" + noAudio + "}";
+        try {
+            MainActivity m = MainActivity.inst != null ? MainActivity.inst.get() : null;
+            if (m != null) m.natEnd(js);
+        } catch (Exception e) { }
+    }
+
+    private void done() {
+        send();
+        finish();
+    }
+
+    @Override
+    public void onBackPressed() {
+        done();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        try { if (player != null) player.pause(); } catch (Exception e) { }
+    }
+
+    @Override
+    protected void onDestroy() {
+        send();
+        try { if (player != null) { player.release(); player = null; } } catch (Exception e) { }
+        super.onDestroy();
+    }
+}
+"""
+
 def patch():
     res = "android/app/src/main/res"
     # 1) manifest
@@ -915,6 +1095,10 @@ public class MainActivity extends BridgeActivity {
             getBridge().getWebView().addJavascriptInterface(new Object() {
                 @android.webkit.JavascriptInterface public void set(boolean on) { afSet(on); }
             }, "VxAF");
+            getBridge().getWebView().addJavascriptInterface(new Object() {
+                @android.webkit.JavascriptInterface public void open(final String u, final String t, final String ua, final String pos) { runOnUiThread(new Runnable() { @Override public void run() { natOpen(u, t, ua, pos); } }); }
+                @android.webkit.JavascriptInterface public int ver() { return 1; }
+            }, "VxPlay");
         } catch (Exception e) { }
     }
     public static boolean pipOk = false;
@@ -937,6 +1121,20 @@ public class MainActivity extends BridgeActivity {
             i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(android.content.Intent.createChooser(i, "Video oynatici"));
         } catch (Exception e) { jsToast("Videoyu acabilecek bir oynatici bulunamadi"); }
+    }
+    public void natOpen(String u, String t, String ua, String pos) {
+        try {
+            android.content.Intent i = new android.content.Intent(this, VxPlayerActivity.class);
+            i.putExtra("url", u); i.putExtra("title", t); i.putExtra("ua", ua);
+            long p = 0; try { p = Long.parseLong(pos); } catch (Exception e0) { }
+            i.putExtra("pos", p);
+            startActivity(i);
+        } catch (Exception e) { natEnd("{'err':'start'}"); }
+    }
+    public void natEnd(final String json) {
+        runOnUiThread(new Runnable() { @Override public void run() {
+            try { getBridge().getWebView().evaluateJavascript("if(window.vxNatEnd)window.vxNatEnd(" + json + ")", null); } catch (Exception e) { }
+        } });
     }
     public void castOpen() {
         try { startActivity(new android.content.Intent("android.settings.CAST_SETTINGS").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); return; } catch (Exception e) { }
@@ -1153,6 +1351,17 @@ public class ScreenKeeperPlugin extends Plugin {
         open(os.path.join(d2, "StreamProxy.java"), "w", encoding="utf-8").write(PROXY_JAVA.replace("PKG", pkg2))
         open(os.path.join(d2, "StreamProxyPlugin.java"), "w", encoding="utf-8").write(PROXY_PLUGIN.replace("PKG", pkg2))
         open(os.path.join(d2, "VxDlPlugin.java"), "w", encoding="utf-8").write(DL_PLUGIN.replace("PKG", pkg2))
+        open(os.path.join(d2, "VxPlayerActivity.java"), "w", encoding="utf-8").write(VXPLAYER.replace("PKG", pkg2))
+        mx = open(mp, encoding="utf-8").read()
+        if "VxPlayerActivity" not in mx:
+            mx = mx.replace("</application>", '    <activity android:name="%s.VxPlayerActivity" android:exported="false" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />\n  </application>' % pkg2, 1)
+            open(mp, "w", encoding="utf-8").write(mx)
+        gq = "android/app/build.gradle"
+        gx = open(gq, encoding="utf-8").read()
+        if "media3-exoplayer" not in gx:
+            gx = re.sub(r"(\ndependencies\s*\{\n)", lambda m: m.group(1) + "    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')\n    implementation 'androidx.media3:media3-exoplayer:1.4.1'\n    implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'\n    implementation 'androidx.media3:media3-ui:1.4.1'\n", gx, count=1)
+            open(gq, "w", encoding="utf-8").write(gx)
+        print("dahili oynatici:", "media3-exoplayer" in open(gq, encoding="utf-8").read(), "VxPlayerActivity" in open(mp, encoding="utf-8").read())
     try:
         globe_frames(res)
     except Exception as e:
