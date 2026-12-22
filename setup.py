@@ -885,13 +885,43 @@ public class MainActivity extends BridgeActivity {
         try {
             getBridge().getWebView().addJavascriptInterface(new Object() {
                 @android.webkit.JavascriptInterface public void set(boolean b) { pipOk = b; }
+                @android.webkit.JavascriptInterface public void enter() { runOnUiThread(new Runnable() { @Override public void run() { goPip(); } }); }
             }, "VxPip");
+            getBridge().getWebView().addJavascriptInterface(new Object() {
+                @android.webkit.JavascriptInterface public void open(final String u, final String m) { runOnUiThread(new Runnable() { @Override public void run() { extOpen(u, m); } }); }
+                @android.webkit.JavascriptInterface public void cast() { runOnUiThread(new Runnable() { @Override public void run() { castOpen(); } }); }
+            }, "VxExt");
             getBridge().getWebView().addJavascriptInterface(new Object() {
                 @android.webkit.JavascriptInterface public void set(boolean on) { afSet(on); }
             }, "VxAF");
         } catch (Exception e) { }
     }
     public static boolean pipOk = false;
+    private void jsToast(final String t) {
+        try { getBridge().getWebView().evaluateJavascript("try{toast('" + t + "')}catch(e){}", null); } catch (Exception e) { }
+    }
+    public void goPip() {
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                enterPictureInPictureMode(new android.app.PictureInPictureParams.Builder().setAspectRatio(new android.util.Rational(16, 9)).build());
+                return;
+            }
+        } catch (Exception e) { }
+        jsToast("Kucuk pencere bu telefonda acilamadi");
+    }
+    public void extOpen(String u, String m) {
+        try {
+            android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW);
+            i.setDataAndType(android.net.Uri.parse(u), (m == null || m.length() == 0) ? "video/*" : m);
+            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(android.content.Intent.createChooser(i, "Video oynatici"));
+        } catch (Exception e) { jsToast("Videoyu acabilecek bir oynatici bulunamadi"); }
+    }
+    public void castOpen() {
+        try { startActivity(new android.content.Intent("android.settings.CAST_SETTINGS").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); return; } catch (Exception e) { }
+        try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); return; } catch (Exception e) { }
+        jsToast("Yansitma ayari acilamadi");
+    }
     private android.media.AudioManager.OnAudioFocusChangeListener afl;
     private boolean afHeld = false;
     private void sendAf(final String ev) {
