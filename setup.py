@@ -919,6 +919,8 @@ public class VxPlayerActivity extends Activity {
     private int tries = 0;
     private String sn = "", agent = "";
     private boolean hlsTried = false;
+    private String tx = "";
+    private int empt = 0;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -1014,12 +1016,36 @@ public class VxPlayerActivity extends Activity {
                 byte[] b = new byte[512]; int n = 0, q;
                 while (n < b.length && (q = in.read(b, n, b.length - n)) > 0) n += q;
                 r = magic(b, n);
+                if (r.equals("yazi")) {
+                    String s0 = new String(b, 0, n, java.nio.charset.StandardCharsets.UTF_8).trim();
+                    if (s0.matches("(?i)https?://\\S+")) { url = s0; r = "url"; }
+                    else {
+                        String q0 = s0.replaceAll("(?s)<(script|style)[^>]*>.*?</\\1>", " ").replaceAll("<[^>]*>", " ").replaceAll("(?i)https?://\\S+", " ");
+                        for (String sg : android.net.Uri.parse(url).getPathSegments()) if (sg.length() > 2) q0 = q0.replace(sg, "***");
+                        q0 = q0.replaceAll("[^\\p{L}\\p{N} .,:;!?()/_*-]", " ").replaceAll("\\s+", " ").trim();
+                        tx = q0.length() > 140 ? q0.substring(0, 140) : q0;
+                    }
+                }
             } catch (Exception e) { r = ""; }
             try { if (h != null) h.disconnect(); } catch (Exception e) { }
             final String f = r;
             runOnUiThread(new Runnable() { @Override public void run() {
                 if (isFinishing() || player == null) return;
                 sn = f;
+                if (f.equals("url") || (f.equals("bos") && empt < 1)) {
+                    // Bos yanit: onceki baglanti sunucuda kapanana kadar bekle, bir kez daha dene
+                    if (f.equals("bos")) empt++;
+                    hlsTried = false; err = ""; code = "";
+                    pv.postDelayed(new Runnable() { @Override public void run() {
+                        if (isFinishing() || player == null) return;
+                        try {
+                            MediaItem.Builder m2 = new MediaItem.Builder().setUri(Uri.parse(url));
+                            if (url.matches("(?i).*\\.m3u8?(\\?.*)?$")) m2.setMimeType(MimeTypes.APPLICATION_M3U8);
+                            player.setMediaItem(m2.build()); player.prepare(); player.play();
+                        } catch (Exception e) { err = "parse"; done(); }
+                    } }, f.equals("bos") ? 4000 : 50);
+                    return;
+                }
                 if (f.equals("hls")) {
                     try {
                         err = ""; code = "";
@@ -1092,7 +1118,7 @@ public class VxPlayerActivity extends Activity {
         try { if (player != null) { pos = player.getCurrentPosition(); dur = player.getDuration(); } } catch (Exception e) { }
         if (dur < 0) dur = 0;
         if (pos < 0) pos = 0;
-        String js = "{\"pos\":" + pos + ",\"dur\":" + dur + ",\"ended\":" + ended + ",\"err\":\"" + err + "\",\"code\":\"" + code.replaceAll("[^A-Za-z0-9_]", "") + "\",\"sn\":\"" + sn + "\",\"na\":" + noAudio + "}";
+        String js = "{\"pos\":" + pos + ",\"dur\":" + dur + ",\"ended\":" + ended + ",\"err\":\"" + err + "\",\"code\":\"" + code.replaceAll("[^A-Za-z0-9_]", "") + "\",\"sn\":\"" + sn + "\",\"tx\":\"" + tx + "\",\"na\":" + noAudio + "}";
         try {
             MainActivity m = MainActivity.inst != null ? MainActivity.inst.get() : null;
             if (m != null) m.natEnd(js);
