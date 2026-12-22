@@ -77,6 +77,19 @@ def fonts_get():
         open("www/%s.woff2" % b, "wb").write(f)
     print("yazi tipi eklendi")
 
+def earth_get():
+    # Bulutsuz dunya dokusu (NASA Blue Marble ve gece isiklari, kamu mali) - npm paketinden alinip kucultulur
+    import urllib.request, tarfile, io
+    from PIL import Image
+    d = urllib.request.urlopen("https://registry.npmjs.org/three-globe/-/three-globe-2.45.7.tgz", timeout=90).read()
+    t = tarfile.open(fileobj=io.BytesIO(d))
+    g = lambda n: Image.open(io.BytesIO(t.extractfile("package/example/img/%s.jpg" % n).read()))
+    a = g("earth-blue-marble").convert("RGB")
+    a.resize((2048, 1024), Image.LANCZOS).save("www/dunya.jpg", quality=80)
+    a.resize((512, 256), Image.LANCZOS).save("www/dunya-k.jpg", quality=80)
+    g("earth-night").convert("L").resize((1024, 512), Image.LANCZOS).save("www/gece.jpg", quality=70)
+    print("dunya dokusu eklendi")
+
 def web():
     os.makedirs("www", exist_ok=True)
     shutil.copy("index.html", "www/index.html")
@@ -89,6 +102,10 @@ def web():
         fonts_get()
     except Exception as e:
         print("yazi tipi atlandi", e)
+    try:
+        earth_get()
+    except Exception as e:
+        print("dunya dokusu atlandi", e)
     note_icon(192, 0.52).save("www/icon-192.png")
     note_icon(512, 0.52).save("www/icon-512.png")
     json.dump({
@@ -1347,6 +1364,10 @@ def globe_frames(res):
             if v:
                 for k in range(x, min(x + n, 256)): mask[y * 256 + k] = 1
             x += n; v ^= 1
+    try:
+        tx = Image.open("www/dunya-k.jpg").convert("RGB").load()
+    except Exception:
+        tx = None
     S = 200
     d = os.path.join(res, "drawable-nodpi"); os.makedirs(d, exist_ok=True)
     def sm(a, b, x):
@@ -1382,8 +1403,9 @@ def globe_frames(res):
                 lx, ly, lz = -0.45, 0.45, 0.77
                 dif = max(0.0, xx * lx + yy * ly + z * lz)
                 sh = 0.22 + 0.9 * dif
-                cl = 0.0 + sm(0.78, 0.98, 0.5 + 0.5 * math.sin(2.3 * lon + 1.7 * math.sin(3.1 * lat + 1.0)) * math.sin(1.9 * lat + 2.2 * math.sin(2.7 * lon)))
-                c = tuple(c[k] * (1 - 0.5 * cl) + 250 * 0.5 * cl for k in range(3))
+                if tx:
+                    q = tx[int(((lon / (2 * math.pi) + 0.5) % 1.0) * 512) % 512, min(255, max(0, int((0.5 - lat / math.pi) * 256)))]
+                    c = (q[0] * 1.2 + 8, q[1] * 1.2 + 10, q[2] * 1.25 + 16)
                 spec = 0.0
                 if not land:
                     rx, ry, rz = 2 * z * xx * 0 + 0, 0, 0
@@ -1451,17 +1473,20 @@ public class VxPlayerActivity extends Activity {
         if (k < 0) { k = LU.length; LU = java.util.Arrays.copyOf(LU, k + 1); LN = java.util.Arrays.copyOf(LN, k + 1); LU[k] = u; LN[k] = n; }
         li = k; yazi(lad(), 4000); title.removeCallbacks(lac); if (player != null) player.stop(); title.postDelayed(lac, 60);
     }
-    private TextView msj;
+    private View msj;
     public void mesaj(String t) {
         try {
             final FrameLayout r = (FrameLayout) pv.getParent(); if (msj != null) r.removeView(msj);
-            float dp = getResources().getDisplayMetrics().density; final TextView m = new TextView(this); msj = m;
-            m.setText("\ud83d\udcac  " + t); m.setTextColor(0xFF10141F); m.setTextSize(21); m.setTypeface(android.graphics.Typeface.DEFAULT_BOLD); m.setMaxLines(4);
-            GradientDrawable g = new GradientDrawable(); g.setColor(Color.WHITE); g.setCornerRadius(22 * dp); m.setBackground(g);
-            int a = (int) (20 * dp); m.setPadding(a, (int) (14 * dp), a, (int) (14 * dp)); m.setMaxWidth((int) (640 * dp));
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); lp.bottomMargin = (int) (46 * dp);
-            r.addView(m, lp); m.setAlpha(0f); m.animate().alpha(1f).setDuration(300);
-            m.postDelayed(new Runnable() { @Override public void run() { try { r.removeView(m); if (msj == m) msj = null; } catch (Exception e) { } } }, 12000);
+            final float dp = getResources().getDisplayMetrics().density; final int h = (int) (50 * dp), W = r.getWidth();
+            final FrameLayout b = new FrameLayout(this); msj = b; b.setBackgroundColor(0xFFCF1529); b.setClipChildren(true);
+            final TextView m = new TextView(this); m.setText(t); m.setTextColor(Color.WHITE); m.setTextSize(22); m.setSingleLine(true); m.setTypeface(android.graphics.Typeface.DEFAULT_BOLD); m.setGravity(Gravity.CENTER_VERTICAL);
+            final int L = (int) m.getPaint().measureText(t) + (int) (24 * dp); b.addView(m, new FrameLayout.LayoutParams(L, h)); m.setTranslationX(W);
+            TextView k = new TextView(this); k.setText("\u25cf  MESAJ"); k.setTextColor(0xFFC01024); k.setBackgroundColor(Color.WHITE); k.setTextSize(15); k.setTypeface(android.graphics.Typeface.DEFAULT_BOLD); k.setGravity(Gravity.CENTER); int a = (int) (18 * dp); k.setPadding(a, 0, a, 0);
+            b.addView(k, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, h));
+            r.addView(b, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, h, Gravity.BOTTOM)); b.setTranslationY(h); b.animate().translationY(0f).setDuration(420);
+            final android.animation.ObjectAnimator o = android.animation.ObjectAnimator.ofFloat(m, "translationX", (float) W, (float) -L); long d = (long) ((W + L) / (120 * dp) * 1000);
+            o.setDuration(d); o.setRepeatCount(1); o.setInterpolator(new android.view.animation.LinearInterpolator()); o.setStartDelay(420); o.start();
+            b.postDelayed(new Runnable() { @Override public void run() { try { o.cancel(); r.removeView(b); if (msj == b) msj = null; } catch (Exception e) { } } }, d * 2 + 700);
         } catch (Exception e) { }
     }
     private void yazi(String t, int ms) { title.setText(t); title.setVisibility(View.VISIBLE); title.removeCallbacks(lgiz); if (ms > 0) title.postDelayed(lgiz, ms); }
@@ -1938,7 +1963,7 @@ public class MainActivity extends BridgeActivity {
     }
     public void mesaj(final String t) {
         runOnUiThread(new Runnable() { @Override public void run() {
-            try { VxPlayerActivity v = VxPlayerActivity.acik; if (v != null) v.mesaj(t.length() > 160 ? t.substring(0, 160) : t); else tvSonuc("rmsg", t); } catch (Exception e) { }
+            try { VxPlayerActivity v = VxPlayerActivity.acik; if (v != null) { v.mesaj(t.length() > 160 ? t.substring(0, 160) : t); tvSonuc("rmsgq", t); } else tvSonuc("rmsg", t); } catch (Exception e) { }
         } });
     }
     public void uzakYazi(final String t) {
