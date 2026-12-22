@@ -1111,6 +1111,45 @@ public class VxPlayerActivity extends Activity {
         if (f) hideBars();
     }
 
+    private final Runnable gizle = new Runnable() { @Override public void run() { try { if (!pv.isControllerFullyVisible()) title.setVisibility(View.GONE); if (ad != null) title.setText(ad); } catch (Exception e) { } } };
+    private String ad = null;
+    private static String sure(long ms) {
+        long s = Math.max(0, ms / 1000); long h = s / 3600, m = (s % 3600) / 60; s = s % 60;
+        return (h > 0 ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (s < 10 ? "0" : "") + s;
+    }
+    // Kumanda: panel kapaliyken sag/sol 10 sn sarar, OK durdurur ve paneli acar
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent ev) {
+        int c = ev.getKeyCode();
+        if (c == android.view.KeyEvent.KEYCODE_BACK || c == android.view.KeyEvent.KEYCODE_VOLUME_UP || c == android.view.KeyEvent.KEYCODE_VOLUME_DOWN || c == android.view.KeyEvent.KEYCODE_VOLUME_MUTE) return super.dispatchKeyEvent(ev);
+        boolean lr = c == android.view.KeyEvent.KEYCODE_DPAD_LEFT || c == android.view.KeyEvent.KEYCODE_DPAD_RIGHT;
+        try {
+            if (lr && player != null && !pv.isControllerFullyVisible()) {
+                if (ev.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+                    long d = player.getDuration(), step = ev.getRepeatCount() > 12 ? 60000 : ev.getRepeatCount() > 3 ? 30000 : 10000;
+                    long p = player.getCurrentPosition() + (c == android.view.KeyEvent.KEYCODE_DPAD_RIGHT ? step : -step);
+                    if (p < 0) p = 0;
+                    if (d > 0 && p > d - 2000) p = d - 2000;
+                    if (ev.getRepeatCount() == 0 || ev.getRepeatCount() % 4 == 0) player.seekTo(Math.max(0, p));
+                    if (ad == null) ad = String.valueOf(title.getText());
+                    title.setText((c == android.view.KeyEvent.KEYCODE_DPAD_RIGHT ? "\u23e9  " : "\u23ea  ") + sure(p) + (d > 0 ? " / " + sure(d) : "") + "   \u00b7   " + ad);
+                    title.setVisibility(View.VISIBLE);
+                    title.removeCallbacks(gizle); title.postDelayed(gizle, 1800);
+                }
+                return true;
+            }
+            if ((c == android.view.KeyEvent.KEYCODE_DPAD_CENTER || c == android.view.KeyEvent.KEYCODE_ENTER) && player != null && !pv.isControllerFullyVisible()) {
+                if (ev.getAction() == android.view.KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0) {
+                    if (player.isPlaying()) player.pause(); else player.play();
+                    pv.showController();
+                }
+                return true;
+            }
+            if (pv.dispatchKeyEvent(ev)) return true;
+        } catch (Exception e) { }
+        return super.dispatchKeyEvent(ev);
+    }
+
     private void send() {
         if (sent) return;
         sent = true;
@@ -1150,6 +1189,24 @@ public class VxPlayerActivity extends Activity {
 }
 """
 
+def tv_banner(res):
+    from PIL import Image, ImageDraw, ImageFont
+    w, h = 640, 360
+    im = Image.new("RGB", (w, h)); d = ImageDraw.Draw(im)
+    for y in range(h):
+        k = y / h
+        d.line([(0, y), (w, y)], fill=(int(13 + 40 * k), int(17 + 10 * k), int(24 + 30 * k)))
+    ic = note_icon(190, 0.62).convert("RGBA"); im.paste(ic, (44, (h - 190) // 2), ic)
+    f = None
+    for p in ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf", "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"]:
+        if os.path.exists(p): f = ImageFont.truetype(p, 74); break
+    if f is None: f = ImageFont.load_default(74)
+    d.text((262, h // 2 - 12), "Voxora", font=f, fill=(255, 255, 255), anchor="lm")
+    f2 = f.font_variant(size=25) if hasattr(f, "font_variant") else f
+    d.text((267, h // 2 + 48), "TV · Film · Radyo", font=f2, fill=(255, 176, 84), anchor="lm")
+    os.makedirs(res + "/drawable-xhdpi", exist_ok=True); im.resize((320, 180), Image.LANCZOS).save(res + "/drawable-xhdpi/vx_banner.png")
+    os.makedirs(res + "/drawable-xxxhdpi", exist_ok=True); im.save(res + "/drawable-xxxhdpi/vx_banner.png")
+
 def patch():
     res = "android/app/src/main/res"
     # 1) manifest
@@ -1159,6 +1216,11 @@ def patch():
     m = m.replace("</manifest>", add + "</manifest>")
     if "usesCleartextTraffic" not in m:
         m = m.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
+    if "LEANBACK_LAUNCHER" not in m:
+        m = m.replace('<category android:name="android.intent.category.LAUNCHER" />', '<category android:name="android.intent.category.LAUNCHER" />\n                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />', 1)
+        m = m.replace("<application", '<application android:banner="@drawable/vx_banner"', 1)
+        m = m.replace("</manifest>", '    <uses-feature android:name="android.software.leanback" android:required="false" />\n    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />\n    <uses-feature android:name="android.hardware.faketouch" android:required="false" />\n    <uses-feature android:name="android.hardware.telephony" android:required="false" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n    <uses-feature android:name="android.hardware.location" android:required="false" />\n</manifest>', 1)
+    print("tv simgesi:", "LEANBACK_LAUNCHER" in m)
     if "supportsPictureInPicture" not in m:
         m = m.replace("<activity", '<activity android:supportsPictureInPicture="true"', 1)
     open(mp, "w", encoding="utf-8").write(m)
@@ -1203,9 +1265,70 @@ public class MainActivity extends BridgeActivity {
                 @android.webkit.JavascriptInterface public void openL(final String u, final String t, final String ua, final String pos, final String lg) { runOnUiThread(new Runnable() { @Override public void run() { natLang = lg; natOpen(u, t, ua, pos); } }); }
                 @android.webkit.JavascriptInterface public int ver() { return 2; }
             }, "VxPlay");
+            getBridge().getWebView().addJavascriptInterface(new Object() {
+                @android.webkit.JavascriptInterface public boolean isTv() { return tvCihaz(); }
+                @android.webkit.JavascriptInterface public void on(boolean b) { tvOn = b; }
+                @android.webkit.JavascriptInterface public void typing(boolean b) { tvType = b; }
+                @android.webkit.JavascriptInterface public void kb() { runOnUiThread(new Runnable() { @Override public void run() { tvKb(); } }); }
+                @android.webkit.JavascriptInterface public void exit() { runOnUiThread(new Runnable() { @Override public void run() { try { finishAndRemoveTask(); } catch (Exception e) { finish(); } } }); }
+            }, "VxTv");
         } catch (Exception e) { }
     }
     public static boolean pipOk = false;
+    // ---- televizyon: algilama, klavye, kumanda ----
+    public static volatile boolean tvOn = false, tvType = false;
+    private boolean okLong = false, okDown = false;
+    private boolean tvCihaz() {
+        try {
+            android.app.UiModeManager um = (android.app.UiModeManager) getSystemService(UI_MODE_SERVICE);
+            if (um != null && um.getCurrentModeType() == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION) return true;
+            android.content.pm.PackageManager p = getPackageManager();
+            return p.hasSystemFeature("android.software.leanback") || p.hasSystemFeature("android.hardware.type.television");
+        } catch (Exception e) { return false; }
+    }
+    private void tvKb() {
+        try {
+            final android.webkit.WebView w = getBridge().getWebView();
+            w.requestFocus();
+            w.postDelayed(new Runnable() { @Override public void run() {
+                try { ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(w, 0); } catch (Exception e) { }
+            } }, 80);
+        } catch (Exception e) { }
+    }
+    private void tvKey(String k) {
+        try { getBridge().getWebView().evaluateJavascript("window.vxKey&&window.vxKey('" + k + "')", null); } catch (Exception e) { }
+    }
+    private boolean tvTus(android.view.KeyEvent ev) {
+        int c = ev.getKeyCode(); boolean dn = ev.getAction() == android.view.KeyEvent.ACTION_DOWN;
+        if (c == android.view.KeyEvent.KEYCODE_DPAD_CENTER || c == android.view.KeyEvent.KEYCODE_BUTTON_A || (!tvType && (c == android.view.KeyEvent.KEYCODE_ENTER || c == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER))) {
+            if (dn) {
+                if (ev.getRepeatCount() == 0) { okLong = false; okDown = true; }
+                else if (okDown && !okLong && ev.getEventTime() - ev.getDownTime() > 600) { okLong = true; tvKey("okl"); }
+            } else { if (okDown && !okLong) tvKey("ok"); okDown = false; }
+            return true;
+        }
+        String k = null;
+        switch (c) {
+            case android.view.KeyEvent.KEYCODE_DPAD_UP: k = "up"; break;
+            case android.view.KeyEvent.KEYCODE_DPAD_DOWN: k = "down"; break;
+            case android.view.KeyEvent.KEYCODE_DPAD_LEFT: k = "left"; break;
+            case android.view.KeyEvent.KEYCODE_DPAD_RIGHT: k = "right"; break;
+            case android.view.KeyEvent.KEYCODE_BACK: k = "back"; break;
+            case android.view.KeyEvent.KEYCODE_MENU: k = "menu"; break;
+            case android.view.KeyEvent.KEYCODE_CHANNEL_UP: k = "chup"; break;
+            case android.view.KeyEvent.KEYCODE_CHANNEL_DOWN: k = "chdn"; break;
+            case android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: k = "pp"; break;
+            case android.view.KeyEvent.KEYCODE_MEDIA_PLAY: k = "play"; break;
+            case android.view.KeyEvent.KEYCODE_MEDIA_PAUSE: k = "pause"; break;
+            case android.view.KeyEvent.KEYCODE_MEDIA_STOP: k = "stop"; break;
+            case android.view.KeyEvent.KEYCODE_MEDIA_NEXT: k = "next"; break;
+            case android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS: k = "prev"; break;
+            default: if (!tvType && c >= android.view.KeyEvent.KEYCODE_0 && c <= android.view.KeyEvent.KEYCODE_9) k = String.valueOf(c - android.view.KeyEvent.KEYCODE_0);
+        }
+        if (k == null) return false;
+        if (dn && (ev.getRepeatCount() == 0 || k.equals("up") || k.equals("down") || k.equals("left") || k.equals("right"))) tvKey(k);
+        return true;
+    }
     private void jsToast(final String t) {
         try { getBridge().getWebView().evaluateJavascript("try{toast('" + t + "')}catch(e){}", null); } catch (Exception e) { }
     }
@@ -1340,6 +1463,7 @@ public class MainActivity extends BridgeActivity {
     private long lastKeyT = 0; private int lastKeyC = 0; private int volBefore = 0;
     @Override
     public boolean dispatchKeyEvent(android.view.KeyEvent ev) {
+        if (tvOn && tvTus(ev)) return true;
         try {
             int c = ev.getKeyCode();
             if (volKeys && (c == android.view.KeyEvent.KEYCODE_VOLUME_UP || c == android.view.KeyEvent.KEYCODE_VOLUME_DOWN)) {
@@ -1517,6 +1641,10 @@ public class ScreenKeeperPlugin extends Plugin {
         note_icon(legacy, 0.62).save(d + "/ic_launcher.png")
         note_icon(legacy, 0.62, circle=True).save(d + "/ic_launcher_round.png")
         note_icon(fg, 0.46, bg=False).save(d + "/ic_launcher_foreground.png")
+    try:
+        tv_banner(res)
+    except Exception as e:
+        print("tv afisi yapilamadi:", e)
     from PIL import Image
     for f in glob.glob(res + "/drawable*/splash.png"):
         w, h = Image.open(f).size
