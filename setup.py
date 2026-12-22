@@ -1794,6 +1794,15 @@ def tv_banner(res):
     os.makedirs(res + "/drawable-xxxhdpi", exist_ok=True); im.save(res + "/drawable-xxxhdpi/vx_banner.png")
 
 def patch():
+    # Maven Central bazen 429 verir: once Google'in resmi kopyasi denenir
+    gi = os.path.expanduser("~/.gradle/init.d")
+    os.makedirs(gi, exist_ok=True)
+    open(gi + "/vx.gradle", "w").write("""def M = 'https://maven-central.storage-download.googleapis.com/maven2/'
+allprojects {
+    buildscript { repositories { maven { url M } } }
+    repositories { maven { url M } }
+}
+""")
     res = "android/app/src/main/res"
     # 1) manifest
     mp = "android/app/src/main/AndroidManifest.xml"
