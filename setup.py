@@ -67,6 +67,16 @@ def hls_get():
     except Exception as e:
         print("hls.js eklenemedi, uygulama internetten yükleyecek", e)
 
+def fonts_get():
+    # Dergi basliklari icin Playfair Display (SIL OFL) - internetsiz de calissin diye uygulamaya konur
+    import urllib.request, tarfile, io
+    d = urllib.request.urlopen("https://registry.npmjs.org/@fontsource/playfair-display/-/playfair-display-5.2.8.tgz", timeout=60).read()
+    t = tarfile.open(fileobj=io.BytesIO(d))
+    for a, b in [("latin-900-normal", "pf-900"), ("latin-ext-900-normal", "pf-900x"), ("latin-700-italic", "pf-700i"), ("latin-ext-700-italic", "pf-700ix")]:
+        f = t.extractfile("package/files/playfair-display-%s.woff2" % a).read()
+        open("www/%s.woff2" % b, "wb").write(f)
+    print("yazi tipi eklendi")
+
 def web():
     os.makedirs("www", exist_ok=True)
     shutil.copy("index.html", "www/index.html")
@@ -75,6 +85,10 @@ def web():
         mpegts_get()
     except Exception as e:
         print("mpegts atlandı", e)
+    try:
+        fonts_get()
+    except Exception as e:
+        print("yazi tipi atlandi", e)
     note_icon(192, 0.52).save("www/icon-192.png")
     note_icon(512, 0.52).save("www/icon-512.png")
     json.dump({
