@@ -4918,6 +4918,51 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
   $("#tvPickL").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; if(pk==="acc"){ if(b.dataset.act==="rf"){ const L=myLists.find(x=>x.id===mode.v); PK.hidden=true; if(L){ toast("Liste yenileniyor…"); bgRefresh(L,mode); } } return; } if(pk==="cc") flt.cc=b.dataset.v; else flt.cat=b.dataset.v; PK.hidden=true; renderList(); });
   function loadHls(){ if(window.Hls) return Promise.resolve(); if(hlsP) return hlsP;
     return hlsP=new Promise((ok,no)=>{ const add=(src,next)=>{ const s=document.createElement("script"); s.src=src; s.onload=()=>{ window.Hls?ok():next(); }; s.onerror=next; document.head.appendChild(s); }; add("hls.min.js",()=>add("https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js",()=>{hlsP=null;no();})); }); }
+  /* APK: Capacitor ağ katmanı hls.js isteklerini /_capacitor_http_interceptor_ üzerinden geçirip gerçek adresi gizliyor; göreli parça yolları yanlış yere gidiyordu. Önce doğrudan istek (gerçek adres), olmazsa yerel ağ + doğru adres. */
+  const NM={}; let VXL=null;
+  function vxLoader(){
+    if(VXL) return VXL; if(!isNative()||!(window.Hls&&Hls.DefaultConfig&&Hls.DefaultConfig.loader)) return null;
+    const Base=Hls.DefaultConfig.loader, W=window.CapacitorWebXMLHttpRequest; let LS=null;
+    try{ const t=new Base(Hls.DefaultConfig); LS=t.stats.constructor; try{ t.destroy(); }catch(x){} }catch(e){}
+    const mkS=()=>{ try{ if(LS) return new LS(); }catch(e){} return {aborted:false,loaded:0,total:0,retry:0,chunkCount:0,bwEstimate:0,loading:{start:0,first:0,end:0},parsing:{start:0,end:0},buffering:{start:0,first:0,end:0}}; };
+    const unpx=u=>{ try{ if(u&&u.indexOf("_capacitor_http_interceptor_")>=0){ const q=new URL(u).searchParams.get("u"); if(q) return q; } }catch(e){} return u; };
+    const hst=u=>{ try{ return new URL(u).host; }catch(e){ return ""; } };
+    VXL=class{
+      constructor(cfg){ this.cfg=cfg; this.inner=null; this.ctx=null; this.cbs=null; this.lc=null; this.st=null; this.k=0; this.dead=false; }
+      get stats(){ return this.inner?this.inner.stats:(this.st||(this.st=mkS())); }
+      get context(){ return this.ctx; }
+      load(ctx,lc,cbs){ this.ctx=ctx; this.lc=lc; this.cbs=cbs; const h=hst(ctx.url); if(W&&W.open&&NM[h]!=="n"&&/^https?:/i.test(ctx.url)) this.goW(h); else this.goN(); }
+      wrap(k,extra){ const me=this, cbs=this.cbs; return Object.assign({
+        onSuccess:(r,s,c,n)=>{ if(me.dead||k!==me.k) return; cbs.onSuccess(r,s,c,n); },
+        onError:(e,c,n,s)=>{ if(me.dead||k!==me.k) return; cbs.onError(e,c,n,s); },
+        onTimeout:(s,c,n)=>{ if(me.dead||k!==me.k) return; cbs.onTimeout(s,c,n); },
+        onAbort:(s,c,n)=>{ if(cbs.onAbort) cbs.onAbort(s,c,n); },
+        onProgress:cbs.onProgress?(s,c,d,n)=>{ if(!me.dead&&k===me.k) cbs.onProgress(s,c,d,n); }:undefined },extra||{}); }
+      goW(h){ const me=this, k=++this.k, cbs=this.cbs;
+        const inn=this.inner=new Base(Object.assign({},this.cfg,{xhrSetup:(x,u)=>{ W.open.call(x,"GET",u,true); }}));
+        inn.load(this.ctx,this.lc,this.wrap(k,{
+          onSuccess:(r,s,c,n)=>{ if(me.dead||k!==me.k) return; NM[h]="w"; cbs.onSuccess(r,s,c,n); },
+          onError:(e,c,n,s)=>{ if(me.dead||k!==me.k) return; if((!e||!e.code)&&navigator.onLine!==false){ NM[h]="n"; try{ inn.destroy(); }catch(x){} me.inner=null; me.goN(); return; } cbs.onError(e,c,n,s); } })); }
+      goN(){ const me=this, k=++this.k, ctx=this.ctx, cbs=this.cbs, P=plug("CapacitorHttp");
+        if((!ctx.responseType||ctx.responseType==="text")&&P&&P.request){
+          this.inner=null; const st=this.st=mkS(); const t0=performance.now(); st.loading.start=t0;
+          const hd=Object.assign({"User-Agent":navigator.userAgent,"Accept":"*/*"},ctx.headers||{});
+          P.request({url:ctx.url,method:"GET",headers:hd,responseType:"text",connectTimeout:15000,readTimeout:20000}).then(o=>{
+            if(me.dead||k!==me.k) return; const t1=performance.now(); st.loading.first=st.loading.first||t1; st.loading.end=t1;
+            const d=typeof o.data==="string"?o.data:(o.data==null?"":JSON.stringify(o.data)); st.loaded=st.total=d.length;
+            if(o.status>=200&&o.status<300) cbs.onSuccess({url:o.url||ctx.url,data:d,code:o.status},st,ctx,null);
+            else cbs.onError({code:o.status||0,text:"HTTP "+o.status},ctx,null,st);
+          }).catch(e=>{ if(me.dead||k!==me.k) return; cbs.onError({code:0,text:String((e&&e.message)||e)},ctx,null,st); });
+          return; }
+        const inn=this.inner=new Base(Object.assign({},this.cfg,{xhrSetup:null}));
+        inn.load(ctx,this.lc,this.wrap(k,{ onSuccess:(r,s,c,n)=>{ if(me.dead||k!==me.k) return; if(r&&r.url) r.url=unpx(r.url); cbs.onSuccess(r,s,c,n); } })); }
+      abort(){ const inn=this.inner; if(inn){ try{ inn.abort(); }catch(e){} return; } const st=this.st; if(st&&!st.aborted&&this.cbs){ this.k++; st.aborted=true; try{ this.cbs.onAbort&&this.cbs.onAbort(st,this.ctx,null); }catch(e){} } }
+      destroy(){ this.dead=true; this.k++; try{ this.inner&&this.inner.destroy(); }catch(e){} this.inner=null; this.cbs=null; }
+      getCacheAge(){ try{ return this.inner&&this.inner.getCacheAge?this.inner.getCacheAge():null; }catch(e){ return null; } }
+      getResponseHeader(n){ try{ return this.inner&&this.inner.getResponseHeader?this.inner.getResponseHeader(n):null; }catch(e){ return null; } }
+    };
+    return VXL;
+  }
   let mpg=null, mpgP=null;
   const TSK="dr-tvtsp"; let TSP=load(TSK,{});
   const hostOf=u=>{ try{ return new URL(u).host; }catch(e){ return ""; } };
@@ -5009,7 +5054,8 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
       if(my!==token) return;
       if(ok&&window.Hls&&Hls.isSupported()){
         let started=false; e.addEventListener("playing",()=>{started=true;},{once:true});
-        hls=new Hls({maxBufferLength:30,maxMaxBufferLength:60,backBufferLength:30,lowLatencyMode:false,capLevelToPlayerSize:true,abrEwmaDefaultEstimate:1500000,manifestLoadingMaxRetry:3,manifestLoadingRetryDelay:800,levelLoadingMaxRetry:3,levelLoadingRetryDelay:800,fragLoadingMaxRetry:5,fragLoadingRetryDelay:600,nudgeMaxRetry:6,liveSyncDurationCount:3});
+        let lx=null; try{ lx=vxLoader(); }catch(x){}
+        hls=new Hls({...(lx?{loader:lx}:{}),maxBufferLength:30,maxMaxBufferLength:60,backBufferLength:30,lowLatencyMode:false,capLevelToPlayerSize:true,abrEwmaDefaultEstimate:1500000,manifestLoadingMaxRetry:3,manifestLoadingRetryDelay:800,levelLoadingMaxRetry:3,levelLoadingRetryDelay:800,fragLoadingMaxRetry:5,fragLoadingRetryDelay:600,nudgeMaxRetry:6,liveSyncDurationCount:3});
         let nr=0,mr=0;
         hls.on(Hls.Events.ERROR,(ev,d)=>{ if(my!==token||!d||!d.fatal) return;
           const hc=d.response&&d.response.code; if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&nr<3&&navigator.onLine!==false&&!(!started&&hc>=400&&hc<500)){ nr++; msg("Bağlantı zayıf, yeniden deneniyor… ("+(hc||d.details||"ağ")+")"); window.__vxLastErr={u:pu,c:hc||0,d:d.details||"",t:Date.now()}; setTimeout(()=>{ if(my===token&&hls){ try{ hls.startLoad(); }catch(x){} } },800*nr); return; }
