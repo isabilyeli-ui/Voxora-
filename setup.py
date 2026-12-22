@@ -342,6 +342,8 @@ button,.a{border:0;border-radius:16px;background:#1a2135;color:#fff;font:700 15p
 <form id=f><input id=t placeholder="Film, kanal ya da radyo ara" autocomplete=off enterkeyhint=send><button>Gönder</button></form>
 <div class=d><button class=u data-k=up>▲</button><button class=l data-k=left>◀</button><button class=o data-k=ok>OK</button><button class=g data-k=right>▶</button><button class=n data-k=down>▼</button></div>
 <div class=r><button data-k=back>↩ Geri</button><button data-k=home>⌂ Ana sayfa</button><button data-k=menu>⚙ Ayarlar</button><button data-k=voldn>🔉 Ses −</button><button data-k=pp>⏯</button><button data-k=volup>🔊 Ses +</button><button data-k=chdn>Kanal −</button><button data-k=okl>★ Favori</button><button data-k=chup>Kanal +</button></div>
+<div class=k><b>Söyle ya da yaz</b><p>Yukarıdaki kutuya yaz ya da klavyenin mikrofonuna söyle: <i>TRT 1 aç</i>, <i>caz çal</i>, <i>durdur</i>, <i>uyku modu</i>.</p></div>
+<div class=k><b>Bil bakalım</b><p>TV’de oyun açıkken cevabını buradan ver.</p><input id=ad maxlength=14 placeholder="Adın" style="width:100%;margin-bottom:10px"><div class=r style="grid-template-columns:repeat(4,1fr)"><button data-a=1 style="background:#c0392b">1</button><button data-a=2 style="background:#2471a3">2</button><button data-a=3 style="background:#b9770e">3</button><button data-a=4 style="background:#1e8449">4</button></div></div>
 <div class=k><b>Telefondaki Voxora’yı aktar</b><p>Favori radyoların, favori kanalların ve IPTV listelerin TV’ye kopyalanır. Telefondan silinmez. Telefonda Voxora’nın yeni sürümü kurulu olmalı.</p><a class=a id=v>TV’ye aktar</a></div>
 <small>OK’a basılı tutmak TV’de uzun basma sayılır.<br>Telefon ve TV aynı Wi‑Fi’da olmalı.</small>
 <script>
@@ -352,6 +354,7 @@ var h=0,rp=0,lg=0;document.querySelectorAll("[data-k]").forEach(function(e){var 
 e.addEventListener("pointerdown",function(v){v.preventDefault();up();lg=0;try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}if(k==="ok"){h=setTimeout(function(){lg=1;go("/k","okl")},600);return}go("/k",k);if(/^(up|down|left|right|vol..?)$/.test(k))h=setTimeout(function(){rp=setInterval(function(){go("/k",k)},170)},420)});
 e.addEventListener("pointerup",function(){up();if(k==="ok"&&!lg)go("/k","ok")});["pointercancel","pointerleave"].forEach(function(n){e.addEventListener(n,up)});e.addEventListener("contextmenu",function(v){v.preventDefault()})});
 document.getElementById("f").addEventListener("submit",function(e){e.preventDefault();var t=document.getElementById("t");if(t.value.trim())go("/t",t.value.trim());t.blur()});
+var AD=document.getElementById("ad");try{AD.value=localStorage.vxad||""}catch(e){}document.querySelectorAll("[data-a]").forEach(function(e){e.addEventListener("click",function(){var n=AD.value.trim();if(!n){AD.focus();return}try{localStorage.vxad=n}catch(x){}navigator.vibrate&&navigator.vibrate(15);go("/a",n+"\t"+e.dataset.a)})});
 document.getElementById("v").href="voxora://tv?u="+encodeURIComponent(location.origin+P);
 </script>"""
 
@@ -366,6 +369,7 @@ import java.util.concurrent.*;
 public class VxRemote {
     private static ServerSocket ss;
     private static String adr = "";
+    static volatile String kalan = "{}";
     private static final String SAYFA = "@SAYFA@";
 
     private static String kod(MainActivity m, boolean yeni) {
@@ -419,7 +423,7 @@ public class VxRemote {
         String y = p[1]; int q = y.indexOf('?'); if (q >= 0) y = y.substring(0, q);
         if (!y.equals(yol) && !y.startsWith(yol + "/")) { Thread.sleep(300); yaz(o, "404 Not Found", "Bulunamadi"); return; }
         String is = y.substring(yol.length());
-        if (p[0].equals("GET")) { if (is.length() < 2) yaz(o, "200 OK", SAYFA); else yaz(o, "404 Not Found", "Bulunamadi"); return; }
+        if (p[0].equals("GET")) { if (is.length() < 2) yaz(o, "200 OK", SAYFA); else if (is.equals("/r")) yaz(o, "200 OK", kalan); else yaz(o, "404 Not Found", "Bulunamadi"); return; }
         if (!p[0].equals("POST")) { yaz(o, "405 Method Not Allowed", "Hata"); return; }
         int n = 0; for (String s : bas.split("\r\n")) if (s.toLowerCase(java.util.Locale.ROOT).startsWith("content-length:")) n = Integer.parseInt(s.substring(15).trim());
         int en = is.equals("/d") ? 3000000 : 2000;
@@ -430,6 +434,7 @@ public class VxRemote {
         if (is.equals("/k")) { if (!g.matches("up|down|left|right|ok|okl|back|home|menu|pp|chup|chdn|volup|voldn")) { yaz(o, "400 Bad Request", "Hata"); return; } m.uzak(g); }
         else if (is.equals("/t")) m.uzakYazi(g.replaceAll("[\\p{Cntrl}]", " "));
         else if (is.equals("/d")) m.tvSonuc("rdata", g);
+        else if (is.equals("/a")) m.tvSonuc("rans", g.length() > 40 ? g.substring(0, 40) : g);
         else { yaz(o, "404 Not Found", "Bulunamadi"); return; }
         yaz(o, "200 OK", "tamam");
     }
@@ -586,6 +591,130 @@ public class VxPrev {
             });
             p.setPlayWhenReady(true); yukle(p, u);
         } catch (Exception e) { kapat(); }
+    }
+}
+"""
+
+# Uygulama acikken radyo ve TV kaydi (USB bellek takiliysa oraya)
+VXREC = r"""package PKG;
+
+import android.content.Context;
+import android.os.Environment;
+import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import org.json.*;
+
+public class VxRec {
+    private static final ConcurrentHashMap<String, long[]> ACIK = new ConcurrentHashMap<String, long[]>();
+    private static final long PAY = 150L * 1024 * 1024;
+
+    private static File kok(Context c, boolean usb) {
+        File b = null;
+        try { if (usb) for (File f : c.getExternalFilesDirs(null)) if (f != null && Environment.isExternalStorageRemovable(f) && Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState(f))) b = f; } catch (Exception e) { }
+        if (usb) { if (b == null) return null; } else { b = c.getExternalFilesDir(null); if (b == null) b = c.getFilesDir(); }
+        File d = new File(b, "kayit"); d.mkdirs(); return d;
+    }
+    private static File yer(Context c) { File u = kok(c, true); return u != null && u.canWrite() ? u : kok(c, false); }
+
+    public static String bilgi(Context c) {
+        File u = kok(c, true), d = yer(c);
+        return "{\"usb\":" + (u != null && u.canWrite()) + ",\"f\":" + Math.max(0, d.getUsableSpace() - PAY) + ",\"n\":" + ACIK.size() + "}";
+    }
+    public static String liste(Context c) {
+        JSONArray a = new JSONArray();
+        for (int k = 0; k < 2; k++) {
+            File d = kok(c, k == 0); if (d == null) continue; File[] l = d.listFiles(); if (l == null) continue;
+            for (File f : l) if (f.getName().endsWith(".json")) try {
+                byte[] b = new byte[(int) Math.min(4000, f.length())]; FileInputStream i = new FileInputStream(f); int n = i.read(b); i.close();
+                JSONObject o = new JSONObject(new String(b, 0, Math.max(0, n), StandardCharsets.UTF_8)); File v = new File(d, o.getString("dosya"));
+                if (!v.exists()) { f.delete(); continue; }
+                o.put("p", v.getAbsolutePath()); o.put("b", v.length()); o.put("acik", ACIK.containsKey(o.optString("id"))); a.put(o);
+            } catch (Exception e) { }
+        }
+        return a.toString();
+    }
+    public static void sil(Context c, String p) {
+        try { File f = new File(p).getCanonicalFile(); for (int k = 0; k < 2; k++) { File d = kok(c, k == 0); if (d != null && f.getParentFile().equals(d.getCanonicalFile())) { f.delete(); new File(p.replaceAll("\\.[a-z0-9]+$", ".json")).delete(); } } } catch (Exception e) { }
+    }
+    public static void dur(String id) { long[] x = ACIK.get(id); if (x != null) x[0] = 0; }
+    public static void hepsiDur() { for (long[] x : ACIK.values()) x[0] = 0; }
+
+    private static void haber(MainActivity m, String id, String st, String msg) {
+        try { m.tvSonuc("rec", new JSONObject().put("id", id).put("st", st).put("m", msg).toString()); } catch (Exception e) { }
+    }
+    private static HttpURLConnection baglan(String u) throws IOException {
+        for (int k = 0; k < 6; k++) {
+            HttpURLConnection h = (HttpURLConnection) new URL(u).openConnection();
+            h.setInstanceFollowRedirects(false); h.setConnectTimeout(15000); h.setReadTimeout(20000);
+            h.setRequestProperty("User-Agent", "VLC/3.0.18 LibVLC/3.0.18"); h.setRequestProperty("Accept", "*/*");
+            int c = h.getResponseCode(); String l = h.getHeaderField("Location");
+            if (c >= 300 && c < 400 && l != null) { u = new URL(new URL(u), l).toString(); h.disconnect(); continue; }
+            if (c < 200 || c >= 300) { h.disconnect(); throw new IOException("http" + c); }
+            return h;
+        }
+        throw new IOException("yonlendirme");
+    }
+    private static String metin(HttpURLConnection h) throws IOException {
+        InputStream i = h.getInputStream(); ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[8192]; int r;
+        while ((r = i.read(b)) > 0 && o.size() < 2000000) o.write(b, 0, r); i.close(); return new String(o.toByteArray(), StandardCharsets.UTF_8);
+    }
+    private static void kopya(InputStream i, OutputStream o, long[] son, File f) throws IOException {
+        byte[] b = new byte[32768]; int r, n = 0;
+        while (System.currentTimeMillis() < son[0] && (r = i.read(b)) > 0) { o.write(b, 0, r); if (++n % 64 == 0 && f.getUsableSpace() < PAY) throw new IOException("yer"); }
+    }
+
+    public static String basla(final MainActivity m, final String id, final String adres, final String ad, final String tur, final long ms) {
+        if (ACIK.containsKey(id)) return "acik"; if (ACIK.size() >= 2) return "cok";
+        final File d = yer(m); if (d.getUsableSpace() < PAY + 20L * 1024 * 1024) return "yer";
+        final long[] son = {System.currentTimeMillis() + Math.min(ms, 6 * 3600000L)}; ACIK.put(id, son);
+        new Thread(new Runnable() { @Override public void run() {
+            long t0 = System.currentTimeMillis(); String ko = "vx" + t0 + "_" + (System.nanoTime() % 1000000), u = adres, hata = ""; File f = null; FileOutputStream o = null; int bos = 0;
+            if (tur.equals("tv") && u.contains("/live/")) u = u.replaceFirst("(?i)\\.m3u8(\\?.*)?$", ".ts");
+            try {
+                while (System.currentTimeMillis() < son[0]) {
+                    long once = f == null ? 0 : f.length();
+                    try {
+                        HttpURLConnection h = baglan(u); String ct = String.valueOf(h.getContentType()).toLowerCase(Locale.ROOT), son_u = h.getURL().toString();
+                        boolean hls = ct.contains("mpegurl") || son_u.matches("(?i).*\\.m3u8?(\\?.*)?$");
+                        if (f == null) {
+                            String uz = hls || tur.equals("tv") ? "ts" : ct.contains("aac") ? "aac" : ct.contains("ogg") ? "ogg" : "mp3";
+                            f = new File(d, ko + "." + uz); o = new FileOutputStream(f);
+                            FileOutputStream j = new FileOutputStream(new File(d, ko + ".json")); j.write(new JSONObject().put("id", id).put("ad", ad).put("tur", tur).put("t", t0).put("dosya", f.getName()).toString().getBytes(StandardCharsets.UTF_8)); j.close();
+                            haber(m, id, "on", "");
+                        }
+                        if (hls) hls(h, son_u, o, son, f); else { InputStream i = h.getInputStream(); try { kopya(i, o, son, f); } finally { h.disconnect(); } }
+                    } catch (IOException e) { hata = String.valueOf(e.getMessage()); if (hata.equals("yer") || hata.equals("korumali")) break; if (hata.startsWith("http4") && f == null) break; }
+                    if (f != null && f.length() > once + 10000) bos = 0; else if (++bos > 8) break;
+                    if (System.currentTimeMillis() < son[0]) Thread.sleep(Math.min(8000, 1000L * (bos + 1)));
+                }
+            } catch (Exception e) { hata = "ic"; }
+            try { if (o != null) o.close(); } catch (Exception e) { }
+            ACIK.remove(id);
+            if (f == null || f.length() < 20000) { if (f != null) sil(m, f.getAbsolutePath()); haber(m, id, "err", hata.length() > 0 ? hata : "bos"); }
+            else haber(m, id, "done", hata.equals("yer") ? "yer" : "");
+        } }, "vx-rec").start();
+        return "ok";
+    }
+    private static void hls(HttpURLConnection h, String u, OutputStream o, long[] son, File f) throws Exception {
+        String p = metin(h); LinkedHashSet<String> var = new LinkedHashSet<String>(); boolean harita = false; int sus = 0;
+        if (p.contains("#EXT-X-STREAM-INF")) {
+            String[] l = p.split("\\r?\\n"); long iyi = -1; String sec = null;
+            for (int i = 0; i < l.length - 1; i++) if (l[i].startsWith("#EXT-X-STREAM-INF")) { long bw = 0; java.util.regex.Matcher q = java.util.regex.Pattern.compile("[:,]BANDWIDTH=(\\d+)").matcher(l[i]); if (q.find()) bw = Long.parseLong(q.group(1)); String a = l[i + 1].trim(); if (a.startsWith("#") || a.isEmpty()) continue; if (sec == null || (bw <= 3500000 && (iyi > 3500000 || bw > iyi))) { sec = a; iyi = bw; } }
+            if (sec == null) throw new IOException("liste"); u = new URL(new URL(u), sec).toString(); p = metin(baglan(u));
+        }
+        while (System.currentTimeMillis() < son[0]) {
+            if (java.util.regex.Pattern.compile("#EXT-X-KEY:(?!METHOD=NONE)").matcher(p).find()) throw new IOException("korumali");
+            java.util.regex.Matcher q = java.util.regex.Pattern.compile("#EXT-X-MAP:URI=\"([^\"]+)\"").matcher(p);
+            if (!harita && q.find()) { harita = true; InputStream i = baglan(new URL(new URL(u), q.group(1)).toString()).getInputStream(); kopya(i, o, son, f); i.close(); }
+            int yeni = 0;
+            for (String s : p.split("\\r?\\n")) { s = s.trim(); if (s.isEmpty() || s.startsWith("#")) continue; String a = new URL(new URL(u), s).toString(); if (!var.add(a)) continue; if (System.currentTimeMillis() >= son[0]) return; yeni++; InputStream i = baglan(a).getInputStream(); try { kopya(i, o, son, f); } finally { i.close(); } }
+            while (var.size() > 400) { Iterator<String> it = var.iterator(); it.next(); it.remove(); }
+            if (p.contains("#EXT-X-ENDLIST")) return; if (yeni == 0 && ++sus > 12) throw new IOException("bitti"); if (yeni > 0) sus = 0;
+            Thread.sleep(3000); p = metin(baglan(u));
+        }
     }
 }
 """
@@ -1252,6 +1381,7 @@ import androidx.media3.common.MimeTypes;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.common.Tracks;
+import androidx.media3.datasource.DefaultDataSource;
 import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.datasource.HttpDataSource;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
@@ -1357,7 +1487,7 @@ public class VxPlayerActivity extends Activity {
             .setReadTimeoutMs(30000);
         DefaultRenderersFactory rf = new DefaultRenderersFactory(this).setEnableDecoderFallback(true);
         player = new ExoPlayer.Builder(this, rf)
-            .setMediaSourceFactory(new DefaultMediaSourceFactory(this).setDataSourceFactory(hf))
+            .setMediaSourceFactory(new DefaultMediaSourceFactory(this).setDataSourceFactory(new DefaultDataSource.Factory(this, hf)))
             .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .build();
         pv.setPlayer(player);
@@ -1674,6 +1804,13 @@ public class MainActivity extends BridgeActivity {
                 @android.webkit.JavascriptInterface public void kb() { runOnUiThread(new Runnable() { @Override public void run() { tvKb(); } }); }
                 @android.webkit.JavascriptInterface public void input(final String id, final String ad, final String v, final String t) { runOnUiThread(new Runnable() { @Override public void run() { tvYaz(id, ad, v, t); } }); }
                 @android.webkit.JavascriptInterface public String share(boolean b) { return b ? VxShare.ac(MainActivity.this) : VxShare.kapat(); }
+                @android.webkit.JavascriptInterface public String rec(String id, String u, String ad, String tur, int dk) { return VxRec.basla(MainActivity.this, id, u, ad, tur, dk * 60000L); }
+                @android.webkit.JavascriptInterface public void recStop(String id) { VxRec.dur(id); }
+                @android.webkit.JavascriptInterface public String recList() { return VxRec.liste(MainActivity.this); }
+                @android.webkit.JavascriptInterface public String recInfo() { return VxRec.bilgi(MainActivity.this); }
+                @android.webkit.JavascriptInterface public void recDel(String p) { VxRec.sil(MainActivity.this, p); }
+                @android.webkit.JavascriptInterface public void setR(String j) { VxRemote.kalan = j == null ? "{}" : j; }
+                @android.webkit.JavascriptInterface public void msg(final String t) { runOnUiThread(new Runnable() { @Override public void run() { try { android.widget.Toast.makeText(MainActivity.this, t, android.widget.Toast.LENGTH_LONG).show(); } catch (Exception e) { } } }); }
                 @android.webkit.JavascriptInterface public int ver() { return VxUpdate.ver(MainActivity.this); }
                 @android.webkit.JavascriptInterface public boolean canInst() { return VxUpdate.izin(MainActivity.this); }
                 @android.webkit.JavascriptInterface public void askInst() { VxUpdate.izinAc(MainActivity.this); }
@@ -1914,7 +2051,7 @@ public class MainActivity extends BridgeActivity {
     public void onDestroy() {
         try {
             if (inst != null && inst.get() == this) inst = null;
-            VxRemote.kapat(); VxPrev.kapat();
+            VxRemote.kapat(); VxPrev.kapat(); VxRec.hepsiDur();
             getSharedPreferences("vxw", 0).edit().putBoolean("alive", false).apply();
             VxWidgetBase.refreshAll(this);
         } catch (Exception e) { }
@@ -2080,6 +2217,7 @@ public class ScreenKeeperPlugin extends Plugin {
         open(os.path.join(d2, "VxDlPlugin.java"), "w", encoding="utf-8").write(DL_PLUGIN.replace("PKG", pkg2))
         open(os.path.join(d2, "VxShare.java"), "w", encoding="utf-8").write(VXSHARE.replace("PKG", pkg2))
         open(os.path.join(d2, "VxRemote.java"), "w", encoding="utf-8").write(VXREMOTE.replace("PKG", pkg2).replace('"@SAYFA@"', json.dumps(KUMANDA)))
+        open(os.path.join(d2, "VxRec.java"), "w", encoding="utf-8").write(VXREC.replace("PKG", pkg2))
         open(os.path.join(d2, "VxUpdate.java"), "w", encoding="utf-8").write(VXUPDATE.replace("PKG", pkg2))
         open(os.path.join(d2, "VxPrev.java"), "w", encoding="utf-8").write(VXPREV.replace("PKG", pkg2))
         open(os.path.join(d2, "VxPlayerActivity.java"), "w", encoding="utf-8").write(VXPLAYER.replace("PKG", pkg2))
