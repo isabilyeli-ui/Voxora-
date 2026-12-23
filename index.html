@@ -10880,5 +10880,148 @@ if (typeof module !== "undefined") module.exports = { get: function () { return 
 })();
 
 </script>
+<script>
+/* Voxora Dalga 2a — Yardım sistemi: "?" butonu, tüm özellikler (sesli), "Sorun ne?", ilk açılış tanıtımı. İzole. */
+(function(){
+  "use strict";
+  if (window.__vx82b) return; window.__vx82b = 1;
+  var D = document;
+  function el(t,c,h){var e=D.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+  function once(fn){ if(D.body) fn(); else D.addEventListener("DOMContentLoaded",fn); }
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+  var ICO_Q='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+  var ICO_SPK='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  var ICO_X='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
+
+  /* --- içerik --- */
+  var FEATURES = [
+    ["Canlı TV","Dünyanın binlerce televizyon kanalı. Kendi IPTV listeni (M3U, Xtream veya MAC portal) ekleyebilir, favorilerini kaydedebilir, rehberden ne oynadığını görebilirsin. Kanal değişirken siyah ekran yerine Voxora enerji ekranı gelir."],
+    ["MAC portal — Beni bağla","Uygulama sana özel bir cihaz numarası (MAC) üretir. Bunu QR veya WhatsApp ile yayıncına gönderirsin; o kendi panelinden tanıtır ve kanalların kendiliğinden gelir. Şifre yazmana gerek yok."],
+    ["Filmler ve Diziler","Geniş film ve dizi arşivi. Kaldığın yerden devam eder, sonraki bölüme geçer, jeneriği 'Atla' tuşuyla geçersin. Yeni eklenenleri tek tuşla görürsün."],
+    ["Radyo","Dünyanın radyoları ve müzik türleri. Uyku zamanlayıcısı, alarm, ekolayzır ve ortam sesleri. Dil/ülke butonlarıyla istediğin ülkenin radyosunu bulursun."],
+    ["Podcast","Sevdiğin podcast'leri dinle, çevrimdışı indir, kaldığın yerden devam et."],
+    ["Dünya küresi","3B dünyayı çevir, bir ülkeye gel, o ülkenin canlı TV ve radyosu anında açılsın. Keşfetmenin en keyifli yolu."],
+    ["Araba modu","Yatay, büyük kartlı, sesle sürülen basit ekran. Yolda tek dokunuşla çalar."],
+    ["Telefon kumandası","TV'deki barkodu telefonunla okut; telefonun kumandaya dönüşür. Dokunmatik yüzey, sesle arama, şimdi oynayan, kısayollar."],
+    ["Profiller","Herkese ayrı profil ve favoriler. Profil resmini sevimli portrelerden seç ya da kendi fotoğrafını ekle. Çocuklar için güvenli bölge."],
+    ["Çoklu izleme","Maç keyfi için 2-4 kanalı yan yana izle."],
+    ["Kayıt ve USB","Canlı yayını kaydet, zamanlı kayıt kur. USB takılıysa Voxora kayıtları USB'ye yazar, dahili hafızanı doldurmaz."],
+    ["Ayarlar","Tema, yazı boyutu, dil, ses/altyazı, kalite, çocuk kilidi ve daha fazlası. En altta 'Ekstra ayarlar' ve 'Sorun ne?' bulunur."]
+  ];
+  var PROBLEMS = [
+    ["Ses var görüntü yok","Çoğu zaman yayın kaynağı veya internet kaynaklıdır. 1) Başka bir kanal dene — açılıyorsa sorun o kanalın yayınındadır. 2) İnternetini kontrol et. 3) Ayarlar > Oynatıcı'dan donanım/yazılım çözücüyü değiştir."],
+    ["Görüntü var ses yok","1) Ses seviyesini ve sessize alma tuşunu kontrol et. 2) Ayarlar > Ses çıkışı seçeneğini PCM yap. 3) Kanalın ses izini (çoklu ses) değiştir."],
+    ["Siyah ekran / takılıyor","Bağlantı yavaşsa olur — Voxora çalışıyor. Bekletme ekranındaki renk kırmızıya dönerse internet/yayın yavaş demektir. 1) İnterneti kontrol et. 2) Başka kanal/yedek kaynak dene. 3) Ayarlar'dan önbelleği temizle."],
+    ["Portala bağlanamıyorum","1) Yayıncının MAC'ini panelinde tanıttığından emin ol. 2) Portal adresini doğru yazdığını kontrol et. 3) İnternetini kontrol et. 'Beni bağla' ekranı hangi adımın hatalı olduğunu gösterir."],
+    ["Kanal listem gelmiyor","1) Liste adresinin/aboneliğinin geçerli olduğundan emin ol. 2) IPTV girdiysen ücretsiz kanallar gizlenir — bu normaldir. 3) İnterneti kontrol edip yeniden dene."],
+    ["Kumanda TV'yi bulmuyor","Telefon ve TV aynı Wi-Fi'de olmalı. TV'nin IP'si değişmişse uygulama yeniden bulur; bulamazsa barkodu tekrar okut."],
+    ["USB görünmüyor","USB'yi çıkarıp tak. Bazı kutular FAT32/exFAT biçimli USB ister. Ayarlar > Depolama'dan USB'yi seç."],
+    ["Güncelleme gelmiyor","Ayarlar > Güncelleme'den kontrol et. Gelmiyorsa uygulamayı kapatıp aç; internet gerekir."]
+  ];
+
+  /* --- CSS --- */
+  var css=[
+".vx82b-help{position:fixed;top:14px;right:118px;z-index:2147481200;width:40px;height:40px;border-radius:50%;background:rgba(10,20,36,.72);border:0.5px solid rgba(120,200,255,.3);color:#bfe6ff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 0 14px rgba(60,120,200,.25)}",
+".vx82b-help:hover{border-color:#7fd4ff;color:#eaf6ff}",
+".vx82b-ov{position:fixed;inset:0;z-index:2147482500;background:rgba(5,8,15,.97);display:flex;flex-direction:column;font-family:system-ui,sans-serif;color:#eaf2fb;opacity:0;visibility:hidden;transition:opacity .25s}",
+".vx82b-ov.on{opacity:1;visibility:visible}",
+".vx82b-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:0.5px solid rgba(120,200,255,.15);flex:none}",
+".vx82b-head h3{margin:0;font-size:20px;font-weight:500;flex:1}",
+".vx82b-tab{display:flex;gap:8px;padding:12px 18px 0;flex:none}",
+".vx82b-tab button{flex:1;background:transparent;border:0.5px solid rgba(120,200,255,.25);color:#cfe0f4;border-radius:999px;padding:10px;font:inherit;font-size:14px;font-weight:500;cursor:pointer}",
+".vx82b-tab button.on{background:color-mix(in srgb,#2f6bff 24%,transparent);border-color:#7fd4ff;color:#fff}",
+".vx82b-body{flex:1;overflow-y:auto;padding:14px 18px 40px}",
+".vx82b-card{background:rgba(255,255,255,.045);border:0.5px solid rgba(120,200,255,.14);border-radius:16px;padding:16px;margin-bottom:12px}",
+".vx82b-card h4{margin:0 0 6px;font-size:18px;font-weight:500;color:#dff0ff}",
+".vx82b-card p{margin:0;font-size:15.5px;line-height:1.6;color:#c4d4e8}",
+".vx82b-spk{margin-top:12px;display:inline-flex;align-items:center;gap:8px;background:color-mix(in srgb,#2f6bff 22%,transparent);border:0.5px solid rgba(120,200,255,.35);color:#eaf6ff;border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;font-weight:500;cursor:pointer}",
+".vx82b-spk.on{background:#2f6bff;color:#fff}",
+".vx82b-xbtn{background:transparent;border:0.5px solid rgba(120,200,255,.3);color:#cfe0f4;border-radius:12px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;flex:none}",
+/* onboarding */
+".vx82b-onb{position:fixed;inset:0;z-index:2147483100;background:rgba(5,8,15,.92);display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;padding:20px}",
+".vx82b-onb .box{background:radial-gradient(130% 110% at 50% 0,#13294d,#0a1324);border:0.5px solid rgba(120,200,255,.25);border-radius:22px;max-width:460px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}",
+".vx82b-onb h3{margin:0 0 10px;font-size:24px;font-weight:500;color:#eef6ff}",
+".vx82b-onb p{margin:0 0 22px;font-size:16px;line-height:1.6;color:#b9cde4}",
+".vx82b-onb .row{display:flex;gap:12px}",
+".vx82b-onb .yes{flex:1;background:#2f6bff;border:none;color:#fff;border-radius:14px;padding:16px;font:inherit;font-size:17px;font-weight:600;cursor:pointer}",
+".vx82b-onb .no{flex:none;background:transparent;border:0.5px solid rgba(120,200,255,.35);color:#cfe0f4;border-radius:14px;padding:16px 22px;font:inherit;font-size:17px;font-weight:500;cursor:pointer}"
+  ].join("");
+  var st=el("style");st.id="vx82bcss";st.textContent=css;(D.head||D.documentElement).appendChild(st);
+
+  /* --- sesli okuma --- */
+  var speaking=null;
+  function speak(text, btn){
+    try{
+      var sy=window.speechSynthesis; if(!sy){ return; }
+      if(speaking){ sy.cancel(); var ob=speaking.btn; speaking=null; if(ob)ob.classList.remove("on"); if(ob===btn){ return; } }
+      var u=new SpeechSynthesisUtterance(text); u.lang="tr-TR"; u.rate=.98;
+      u.onend=function(){ if(btn)btn.classList.remove("on"); speaking=null; };
+      speaking={btn:btn}; if(btn)btn.classList.add("on");
+      sy.speak(u);
+    }catch(e){}
+  }
+  function stopSpeak(){ try{ if(window.speechSynthesis)window.speechSynthesis.cancel(); }catch(e){} if(speaking&&speaking.btn)speaking.btn.classList.remove("on"); speaking=null; }
+
+  /* --- overlay --- */
+  var ov=null;
+  function buildList(arr){
+    return arr.map(function(it){
+      return '<div class="vx82b-card"><h4>'+esc(it[0])+'</h4><p>'+esc(it[1])+'</p>'+
+        '<button class="vx82b-spk" data-say="'+esc(it[0]+". "+it[1])+'">'+ICO_SPK+'Sesli anlat</button></div>';
+    }).join("");
+  }
+  function openHelp(which){
+    if(!ov){
+      ov=el("div","vx82b-ov");
+      ov.innerHTML='<div class="vx82b-head"><h3>Voxora Yardım</h3><button class="vx82b-xbtn" data-close>'+ICO_X+'</button></div>'+
+        '<div class="vx82b-tab"><button data-view="feat" class="on">Tüm özellikler</button><button data-view="prob">Sorun ne?</button></div>'+
+        '<div class="vx82b-body"></div>';
+      D.body.appendChild(ov);
+      ov.addEventListener("click",function(e){
+        var c=e.target.closest("[data-close]"); if(c){ closeHelp(); return; }
+        var v=e.target.closest("[data-view]"); if(v){ setView(v.getAttribute("data-view")); return; }
+        var s=e.target.closest("[data-say]"); if(s){ speak(s.getAttribute("data-say"), s); return; }
+      });
+    }
+    setView(which||"feat");
+    ov.classList.add("on");
+  }
+  function setView(v){
+    if(!ov)return;
+    ov.querySelectorAll("[data-view]").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-view")===v); });
+    var body=ov.querySelector(".vx82b-body");
+    body.innerHTML = v==="prob" ? buildList(PROBLEMS) : buildList(FEATURES);
+    body.scrollTop=0;
+  }
+  function closeHelp(){ stopSpeak(); if(ov)ov.classList.remove("on"); }
+  window.vxHelp = { open: openHelp, close: closeHelp };
+
+  /* --- ilk açılış tanıtımı --- */
+  function onboarding(){
+    try{ if(localStorage.getItem("vx82-onb")==="1") return; }catch(e){}
+    var o=el("div","vx82b-onb");
+    o.innerHTML='<div class="box"><h3>Voxora\'ya hoş geldin</h3><p>Programı kısaca tanıyıp özellikleri görmek ister misin? İstediğin an sağ üstteki <b>?</b> ile tekrar açabilirsin.</p><div class="row"><button class="yes">Evet, tanıt</button><button class="no">Şimdilik geç</button></div></div>';
+    D.body.appendChild(o);
+    function done(go){ try{localStorage.setItem("vx82-onb","1");}catch(e){} o.remove(); if(go) openHelp("feat"); }
+    o.querySelector(".yes").addEventListener("click",function(){ done(true); });
+    o.querySelector(".no").addEventListener("click",function(){ done(false); });
+  }
+
+  /* --- "?" butonu --- */
+  function helpBtn(){
+    var b=el("button","vx82b-help"); b.innerHTML=ICO_Q; b.setAttribute("aria-label","Yardım");
+    b.addEventListener("click",function(){ openHelp("feat"); });
+    D.body.appendChild(b);
+  }
+
+  once(function(){
+    helpBtn();
+    D.addEventListener("keydown",function(e){ if(e.key==="Escape") closeHelp(); });
+    setTimeout(onboarding, 1200); // açılış animasyonundan sonra
+  });
+})();
+
+</script>
 </body>
 </html>
