@@ -347,42 +347,68 @@ public class VxShare {
 }
 """
 
-KUMANDA = r"""<!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name=theme-color content="#0b0e16"><title>Voxora kumanda</title><style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;min-height:100vh;background:radial-gradient(120% 60% at 50% 0,#1c2540,#0b0e16 60%);color:#fff;font:16px system-ui,sans-serif;padding:18px 18px 30px;max-width:480px;margin:0 auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-h1{font:800 22px Georgia,serif;margin:0;display:flex;justify-content:space-between;align-items:center}h1 i{font:600 12px system-ui;opacity:.7}h1 i.x{color:#ff8a7a;opacity:1}
-form{display:flex;gap:9px;margin:16px 0}input{flex:1;min-width:0;padding:15px;border-radius:16px;border:1px solid #2c3550;background:#141a2a;color:#fff;font-size:17px;user-select:text;-webkit-user-select:text}
-button,.a{border:0;border-radius:16px;background:#1a2135;color:#fff;font:700 15px system-ui;height:56px;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}button:active,.d button:active,.a:active{background:#ffb054;color:#111}form button{padding:0 18px;background:#ffb054;color:#111}
-.r{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.d{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:18px auto;border-radius:50%;background:#141a2a;box-shadow:0 18px 44px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.08)}
-.d button{position:absolute;background:none;font-size:26px;border-radius:26px;width:34%;height:34%}.d .u{left:33%;top:1%}.d .n{left:33%;bottom:1%}.d .l{left:1%;top:33%}.d .g{right:1%;top:33%}.d .o{left:31%;top:31%;width:38%;height:38%;border-radius:50%;background:linear-gradient(145deg,#ffc67f,#ff8a3c);color:#111;font:900 21px system-ui}
-.k{margin-top:20px;padding:16px;border-radius:20px;background:#121828}.k b{display:block;margin-bottom:5px}.k p{margin:0 0 13px;font-size:14px;opacity:.75;line-height:1.5}small{display:block;text-align:center;opacity:.5;margin-top:18px;line-height:1.5}</style>
-<h1>Voxora kumanda <i id=s>bağlı</i></h1>
-<form id=f><input id=t placeholder="Film, kanal ya da radyo ara" autocomplete=off enterkeyhint=send><button>Gönder</button></form>
-<div class=d><button class=u data-k=up>▲</button><button class=l data-k=left>◀</button><button class=o data-k=ok>OK</button><button class=g data-k=right>▶</button><button class=n data-k=down>▼</button></div>
-<div class=r><button data-k=back>↩ Geri</button><button data-k=home>⌂ Ana sayfa</button><button data-k=menu>⚙ Ayarlar</button><button data-k=voldn>🔉 Ses −</button><button data-k=pp>⏯</button><button data-k=volup>🔊 Ses +</button><button data-k=chdn>Kanal −</button><button data-k=okl>★ Favori</button><button data-k=chup>Kanal +</button></div>
-<div class=k><b>TV’ye mesaj</b><p>TV ekranında birkaç saniye görünür, yayın sürerken de.</p><form id=mf style="margin:0"><input id=mt maxlength=160 placeholder="Yemek hazır" autocomplete=off enterkeyhint=send><button>Gönder</button></form></div>
-<div class=k><b>Fotoğraf göster</b><p>Seçtiklerin küçültülüp TV’ye kopyalanır, slayt olur. Ev ağından dışarı çıkmaz.</p><label class=a>Fotoğraf seç<input id=ff type=file accept="image/*" multiple hidden></label><p id=fn style="margin:10px 0 0"></p></div>
-<div class=k><b>Söyle ya da yaz</b><p>Yukarıdaki kutuya yaz ya da klavyenin mikrofonuna söyle: <i>TRT 1 aç</i>, <i>caz çal</i>, <i>durdur</i>, <i>uyku modu</i>.</p></div>
-<div class=k><b>Bil bakalım</b><p>TV’de oyun açıkken cevabını buradan ver.</p><input id=ad maxlength=14 placeholder="Adın" style="width:100%;margin-bottom:10px"><div class=r style="grid-template-columns:repeat(4,1fr)"><button data-a=1 style="background:#c0392b">1</button><button data-a=2 style="background:#2471a3">2</button><button data-a=3 style="background:#b9770e">3</button><button data-a=4 style="background:#1e8449">4</button></div></div>
-<div class=k><b>Telefondaki Voxora’yı aktar</b><p>Favori radyoların, favori kanalların ve IPTV listelerin TV’ye kopyalanır. Telefondan silinmez. Telefonda Voxora’nın yeni sürümü kurulu olmalı.</p><a class=a id=v>TV’ye aktar</a></div>
-<div id=sec hidden style="position:fixed;inset:0;z-index:9;background:#0b0e16;padding:18px;display:flex;flex-direction:column;align-items:center;gap:12px"><b id=sb style="font:800 21px Georgia,serif;text-align:center"></b><div id=sp style="flex:1;min-height:0;width:100%;border-radius:22px;background:#1a2135 center/contain no-repeat"></div><span id=sm style="opacity:.7;font-size:14px;text-align:center"></span><div id=sy style="display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%"><button id=s0 style="height:64px">Geç</button><button id=s1 style="height:64px;background:#23a566">İzlerim</button></div><button id=sx style="height:44px;background:none;opacity:.7">Kumandaya dön</button></div>
-<small>OK’a basılı tutmak TV’de uzun basma sayılır.<br>Telefon ve TV aynı Wi‑Fi’da olmalı.</small>
+KUMANDA = r"""<!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name=theme-color content="#07090f"><title>Voxora Kumanda</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{background:#07090f}body{margin:0 auto;min-height:100vh;max-width:520px;background:radial-gradient(120% 50% at 50% 0,#1b2547,#07090f 62%);color:#fff;font:16px system-ui,sans-serif;padding:14px 18px 104px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+h1{font:italic 800 25px Georgia,serif;margin:0;background:linear-gradient(95deg,#35e9ff,#8b8dff 55%,#d27bff);-webkit-background-clip:text;color:transparent}h2{font:800 21px Georgia,serif;margin:24px 0 12px}.tp{display:flex;align-items:center;gap:10px;min-height:44px}.tp i{font:600 12px system-ui;opacity:.75;margin-right:auto;display:flex;align-items:center;gap:6px}.tp i::before{content:"";width:8px;height:8px;border-radius:50%;background:#46e39a}.tp i.x::before{background:#ff5b5b}
+button,.a{border:0;border-radius:18px;background:rgba(255,255,255,.08);color:#fff;font:700 15px system-ui;min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-shadow:inset 0 1px rgba(255,255,255,.09);transition:transform .1s,background .15s}button:active,.a:active{transform:scale(.95);background:rgba(120,150,255,.38)}svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sm{min-height:40px;padding:0 14px;font-size:13px;border-radius:99px}.np{position:relative;margin:12px 0 0;border-radius:26px;overflow:hidden;min-height:128px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;background:#131a2d center 30%/cover;box-shadow:0 18px 44px rgba(0,0,0,.5)}.np::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,9,15,.15),rgba(7,9,15,.9))}.np>*{position:relative}.np b{font:800 21px/1.15 Georgia,serif}.np small{opacity:.8;margin-top:4px}
+input[type=range]{width:100%;margin:12px 0 0;accent-color:#8b8dff;height:26px}.tm{display:flex;justify-content:space-between;font-size:12px;opacity:.75}
+.d{position:relative;width:min(74vw,300px);aspect-ratio:1;margin:22px auto 18px;border-radius:50%;background:radial-gradient(circle at 34% 24%,#2b375f,#10162a 70%);box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 1px rgba(255,255,255,.16),0 0 0 1px rgba(255,255,255,.05)}.d button{position:absolute;background:none;box-shadow:none;width:34%;height:34%}.d svg{width:32px;height:32px}.u{left:33%;top:1%}.n{left:33%;bottom:1%}.l{left:1%;top:33%}.g{right:1%;top:33%}.d .o{left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:linear-gradient(145deg,#eef1ff,#a9b4ff);color:#10142a;font:900 21px system-ui;box-shadow:0 12px 30px rgba(110,130,255,.45)}
+.pad{height:min(74vw,300px);margin:22px 0 18px;border-radius:34px;background:radial-gradient(circle at 34% 20%,#2b375f,#10162a 75%);display:grid;place-items:center;text-align:center;font-size:14px;color:rgba(255,255,255,.6);box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.16);touch-action:none}
+.r{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}.r3{grid-template-columns:repeat(3,1fr)}.r button{flex-direction:column;font-size:11.5px;font-weight:600;gap:4px;min-height:64px}.nm button{font-size:21px;min-height:56px;font-weight:700}
+.f{display:flex;gap:9px;margin:12px 0}input[type=text],.f input{flex:1;min-width:0;width:100%;padding:0 17px;height:56px;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;font:600 17px system-ui;outline:0;user-select:text;-webkit-user-select:text}input:focus{border-color:#8b8dff}.p{background:linear-gradient(135deg,#eef1ff,#a9b4ff);color:#10142a;padding:0 20px}
+.li{width:100%;justify-content:flex-start;text-align:left;padding:9px;margin-bottom:9px;gap:13px}.li s{flex:none;width:92px;height:62px;border-radius:13px;background:#1b2440 center/cover;text-decoration:none}.li.po s{width:58px;height:84px}.li b{display:block;font-size:15.5px;line-height:1.25}.li small{opacity:.65;font-weight:500}
+.cs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.c{position:relative;height:118px;border-radius:22px;overflow:hidden;background:#1b2440 center/cover;justify-content:flex-start;align-items:flex-end;padding:13px;font:800 17px/1.1 Georgia,serif;text-align:left;text-shadow:0 2px 12px #000}.c::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(5,7,14,.86))}.c span{position:relative}.c:first-child{grid-column:1/-1;height:150px;font-size:24px}
+.k{margin-top:14px;padding:17px;border-radius:24px;background:rgba(255,255,255,.055);box-shadow:inset 0 1px rgba(255,255,255,.08)}.k b{font:800 18px Georgia,serif}.k p{margin:6px 0 13px;font-size:14px;opacity:.75;line-height:1.5}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:8px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#07090f 34%)}nav div{max-width:490px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(28,36,64,.94);border-radius:26px;padding:6px}nav button{flex-direction:column;gap:3px;font-size:11px;font-weight:600;background:none;box-shadow:none;min-height:54px;opacity:.6}nav .on{opacity:1;background:rgba(140,150,255,.24)}[hidden]{display:none!important}
+#dl{position:fixed;inset:0;z-index:20;background:rgba(4,6,12,.8);display:flex;align-items:flex-end}#dl>div{width:100%;max-width:520px;margin:0 auto;background:#121a30;border-radius:30px 30px 0 0;padding:24px 20px 30px}#dl h2{margin-top:0}#dl p,#dl li{line-height:1.55;opacity:.85}#sec{position:fixed;inset:0;z-index:9;background:#07090f;padding:18px;display:flex;flex-direction:column;align-items:center;gap:12px}</style>
+<div class=tp><h1>Voxora</h1><i id=s>bağlı</i><button class=sm id=pin>Ana ekrana ekle</button></div>
+<div class=np id=np hidden><b id=n1></b><small id=n2></small><input type=range id=sk min=0 max=1000 value=0 aria-label="Süre"><div class=tm id=tm><span id=t1></span><span id=t2></span></div></div>
+<main id=p0><div class=d id=dp><button class=u data-k=up aria-label="Yukarı"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class=l data-k=left aria-label="Sol"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class=o data-k=ok>OK</button><button class=g data-k=right aria-label="Sağ"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button class=n data-k=down aria-label="Aşağı"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div><div class=pad id=pd hidden>Kaydır, gezin<br>Dokun, seç</div>
+<div class=r><button data-k=back><svg viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M4 12h11a5 5 0 0 1 0 10h-2"/></svg>Geri</button><button data-k=home><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Ana sayfa</button><button data-k=pp><svg viewBox="0 0 24 24"><path d="M5 5l8 7-8 7zM17 5v14M21 5v14"/></svg>Oynat</button><button id=md><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6M12 9v6"/></svg><span>Dokunmatik</span></button>
+<button data-k=voldn><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 12h4"/></svg>Ses −</button><button data-k=volup><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 12h4M19 10v4"/></svg>Ses +</button><button data-k=chdn><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>Kanal −</button><button data-k=chup><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>Kanal +</button>
+<button data-o="g:rw"><svg viewBox="0 0 24 24"><path d="M11 6l-7 6 7 6zM20 6l-7 6 7 6z"/></svg>30 sn geri</button><button data-o="g:ff"><svg viewBox="0 0 24 24"><path d="M13 6l7 6-7 6zM4 6l7 6-7 6z"/></svg>30 sn ileri</button><button data-o="a:last"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Son kanal</button><button data-k=okl><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>Favori</button></div>
+<button id=nb style="width:100%">Rakam tuşları</button><div class="r r3 nm" id=nk hidden></div></main>
+<main id=p1 hidden><form class=f id=f><input type=text id=t placeholder="Film, dizi, kanal ya da radyo" autocomplete=off enterkeyhint=search><button class=p>Ara</button></form><div id=rs></div></main>
+<main id=p2 hidden><h2>TV’de aç</h2><div class=cs id=cs></div></main>
+<main id=p3 hidden><div class=k><b>TV’ye mesaj</b><p>Haber bandı gibi TV’nin altından geçer, yayın sürerken de.</p><form class=f id=mf style="margin:0"><input id=mt maxlength=160 placeholder="Yemek hazır" autocomplete=off enterkeyhint=send><button class=p>Gönder</button></form></div>
+<div class=k><b>Fotoğraf göster</b><p>Seçtiklerin küçültülüp TV’ye kopyalanır, slayt olur. Ev ağından dışarı çıkmaz.</p><label class="a p">Fotoğraf seç<input id=ff type=file accept="image/*" multiple hidden></label><p id=fn style="margin:10px 0 0"></p></div>
+<div class=k><b>Birlikte seçelim</b><p>TV’de “Birlikte seçelim” açıkken filmleri buradan oyla.</p><button id=so style="width:100%">Oylamaya katıl</button></div>
+<div class=k><b>Bil bakalım</b><p>TV’de oyun açıkken cevabını buradan ver.</p><input type=text id=ad maxlength=14 placeholder="Adın" style="margin-bottom:10px"><div class=r><button data-a=1 style="background:#8e2f45">1</button><button data-a=2 style="background:#2b5a8f">2</button><button data-a=3 style="background:#8a6421">3</button><button data-a=4 style="background:#2c7a57">4</button></div></div>
+<div class=k><b>Telefondaki Voxora’yı aktar</b><p>Favorilerin ve IPTV listelerin TV’ye kopyalanır. Telefondan silinmez. Telefonda Voxora kurulu olmalı.</p><a class=a id=v>TV’ye aktar</a></div></main>
+<nav><div><button data-t=0 class=on><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="4"/><circle cx="12" cy="8" r="2"/><path d="M12 14v3"/></svg>Kumanda</button><button data-t=1><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>Ara</button><button data-t=2><svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="16" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="6" rx="2"/></svg>Keşfet</button><button data-t=3><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Paylaş</button></div></nav>
+<div id=dl hidden><div></div></div>
+<div id=sec hidden><b id=sb style="font:800 23px Georgia,serif;text-align:center"></b><div id=sp style="flex:1;min-height:0;width:100%;border-radius:26px;background:#131a2d center/contain no-repeat"></div><span id=sm style="opacity:.75;font-size:14px;text-align:center"></span><div id=sy style="display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%"><button id=s0>Geç</button><button id=s1 class=p>Beğendim</button></div><button id=sx class=sm>Kapat</button></div>
 <script>
-var P=location.pathname.replace(/\/$/,""),S=document.getElementById("s"),q=Promise.resolve(),w=0;
-function st(o){S.textContent=o?"bağlı":"TV’ye ulaşılamıyor";S.className=o?"":"x"}
-function go(p,b){if(w>4)return;w++;q=q.then(function(){var c=new AbortController(),t=setTimeout(function(){c.abort()},4000);return fetch(P+p,{method:"POST",body:b,signal:c.signal}).then(function(r){st(r.ok)},function(){st(0)}).then(function(){clearTimeout(t);w--})})}
-var h=0,rp=0,lg=0;document.querySelectorAll("[data-k]").forEach(function(e){var k=e.dataset.k;function up(){clearTimeout(h);clearInterval(rp)}
-e.addEventListener("pointerdown",function(v){v.preventDefault();up();lg=0;try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}if(k==="ok"){h=setTimeout(function(){lg=1;go("/k","okl")},600);return}go("/k",k);if(/^(up|down|left|right|vol..?)$/.test(k))h=setTimeout(function(){rp=setInterval(function(){go("/k",k)},170)},420)});
-e.addEventListener("pointerup",function(){up();if(k==="ok"&&!lg)go("/k","ok")});["pointercancel","pointerleave"].forEach(function(n){e.addEventListener(n,up)});e.addEventListener("contextmenu",function(v){v.preventDefault()})});
-document.getElementById("f").addEventListener("submit",function(e){e.preventDefault();var t=document.getElementById("t");if(t.value.trim())go("/t",t.value.trim());t.blur()});
-var AD=document.getElementById("ad");try{AD.value=localStorage.vxad||""}catch(e){}document.querySelectorAll("[data-a]").forEach(function(e){e.addEventListener("click",function(){var n=AD.value.trim();if(!n){AD.focus();return}try{localStorage.vxad=n}catch(x){}navigator.vibrate&&navigator.vibrate(15);go("/a",n+"\t"+e.dataset.a)})});
-function $(i){return document.getElementById(i)}$("mf").addEventListener("submit",function(e){e.preventDefault();var t=$("mt");if(t.value.trim()){go("/m",t.value.trim());t.value=""}t.blur()});
+var P=location.pathname.replace(/\/$/,""),$=function(i){return document.getElementById(i)},S=$("s"),q=Promise.resolve(),w=0,IM="https://images.unsplash.com/photo-",E=function(t){var d=document.createElement("i");d.textContent=t==null?"":t;return d.innerHTML.replace(/"/g,"&quot;")},bz=function(n){try{navigator.vibrate&&navigator.vibrate(n||12)}catch(e){}};
+function st(o){S.textContent=o?"TV’ye bağlı":"TV’ye ulaşılamıyor";S.className=o?"":"x"}
+function go(p,b){if(w>4)return;w++;return q=q.then(function(){var c=new AbortController(),t=setTimeout(function(){c.abort()},4000);return fetch(P+p,{method:"POST",body:b,signal:c.signal}).then(function(r){st(r.ok)},function(){st(0)}).then(function(){clearTimeout(t);w--})})}
+var h=0,rp=0,lg=0;function kb(e){var k=e.dataset.k;function up(){clearTimeout(h);clearInterval(rp)}e.addEventListener("pointerdown",function(v){v.preventDefault();up();lg=0;bz();if(k==="ok"){h=setTimeout(function(){lg=1;bz(25);go("/k","okl")},600);return}go("/k",k);if(/^(up|down|left|right|vol..?)$/.test(k))h=setTimeout(function(){rp=setInterval(function(){go("/k",k)},170)},420)});e.addEventListener("pointerup",function(){up();if(k==="ok"&&!lg)go("/k","ok")});["pointercancel","pointerleave"].forEach(function(n){e.addEventListener(n,up)});e.addEventListener("contextmenu",function(v){v.preventDefault()})}
+$("nk").innerHTML=[1,2,3,4,5,6,7,8,9,"",0].map(function(n){return n===""?"<span></span>":'<button data-k="'+n+'">'+n+"</button>"}).join("");document.querySelectorAll("[data-k]").forEach(kb);$("nb").onclick=function(){$("nk").hidden=!$("nk").hidden};
+document.querySelectorAll("[data-o]").forEach(function(e){e.onclick=function(){bz();go("/o",e.dataset.o)}});
+function tab(n){for(var i=0;i<4;i++)$("p"+i).hidden=i!==n;document.querySelectorAll("nav button").forEach(function(b,i){b.classList.toggle("on",i===n)});scrollTo(0,0)}document.querySelectorAll("nav button").forEach(function(b,i){b.onclick=function(){bz(8);tab(i)}});
+// dokunmatik yüzey
+var pd=$("pd"),px=0,py=0,mv=0,pt=0;function mode(m){pd.hidden=!m;$("dp").hidden=!!m;$("md").lastElementChild.textContent=m?"Ok tuşları":"Dokunmatik";try{localStorage.vxmd=m?1:""}catch(e){}}$("md").onclick=function(){bz();mode(pd.hidden)};try{mode(!!localStorage.vxmd)}catch(e){}
+pd.onpointerdown=function(e){pd.setPointerCapture(e.pointerId);px=e.clientX;py=e.clientY;mv=0;pt=Date.now()};pd.onpointermove=function(e){if(!e.buttons)return;var x=e.clientX-px,y=e.clientY-py,a=Math.abs(x),b=Math.abs(y);if(Math.max(a,b)<46)return;mv=1;px=e.clientX;py=e.clientY;bz(6);go("/k",a>b?(x>0?"right":"left"):(y>0?"down":"up"))};pd.onpointerup=function(){if(!mv){bz();go("/k",Date.now()-pt>600?"okl":"ok")}};
+// şu an oynayan
+var NW=null,dg=0;function fm(s){s=Math.max(0,Math.round(s/1000));var a=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(a?a+":"+(m<10?"0":""):"")+m+":"+(x<10?"0":"")+x}
+async function nw(){if(document.hidden)return;try{var r=await fetch(P+"/n",{cache:"no-store"});st(r.ok);var j=await r.json();NW=j;$("np").hidden=!j.n;if(!j.n)return;$("n1").textContent=j.n;$("n2").textContent=j.s||"";var b=j.i?'url("'+String(j.i).replace(/["\\\n]/g,"")+'")':"";if($("np")._b!==b){$("np")._b=b;$("np").style.backgroundImage=b}var L=j.d>0;$("sk").hidden=$("tm").hidden=!L;if(L&&!dg){$("sk").value=j.p/j.d*1000;$("t1").textContent=fm(j.p);$("t2").textContent=fm(j.d)}}catch(e){st(0)}}
+$("sk").oninput=function(){dg=1;if(NW)$("t1").textContent=fm(this.value/1000*NW.d)};$("sk").onchange=function(){if(NW)go("/o","g:"+Math.round(this.value/1000*NW.d));setTimeout(function(){dg=0;nw()},1200)};nw();setInterval(nw,3000);
+// arama
+var sT=0,sN=0,HS=[];try{HS=JSON.parse(localStorage.vxhs||"[]")}catch(e){}function hs(){$("rs").innerHTML=HS.length?"<h2>Son aramaların</h2>"+HS.map(function(x){return'<button class=li data-h="'+E(x)+'" style="padding:0 17px">'+E(x)+"</button>"}).join(""):'<p style="opacity:.65;line-height:1.55;margin:18px 4px">Yazdıkça sonuçlar burada çıkar. Dokununca TV’de açılır. Klavyenin mikrofonuyla söyleyebilirsin de.</p>'}hs();
+async function sr(){var t=$("t").value.trim(),me=++sN;if(t.length<2){hs();return}await go("/q",t);for(var i=0;i<9;i++){await new Promise(function(r){setTimeout(r,i?450:300)});if(me!==sN)return;try{var j=await(await fetch(P+"/q",{cache:"no-store"})).json();if(j.q!==t)continue;var c="";$("rs").innerHTML=j.l.map(function(x,n){var g=x[1]!==c?"<h2>"+E(c=x[1])+"</h2>":"";return g+'<button class="li'+(x[4]?" po":"")+'" data-r="'+n+'"><s style="background-image:url(&quot;'+E(String(x[2]||"").replace(/["\\]/g,""))+'&quot;)"></s><span><b>'+E(x[0])+"</b><small>"+E(x[3]||"")+"</small></span></button>"}).join("")||'<p style="opacity:.7;margin:18px 4px">Sonuç bulunamadı.</p>';if(j.e)return}catch(e){}}}
+$("t").oninput=function(){clearTimeout(sT);sT=setTimeout(sr,350)};$("f").onsubmit=function(e){e.preventDefault();$("t").blur();clearTimeout(sT);sr()};$("rs").onclick=function(e){var b=e.target.closest("[data-h]");if(b){$("t").value=b.dataset.h;sr();return}b=e.target.closest("[data-r]");if(b){bz();var t=$("t").value.trim();HS=[t].concat(HS.filter(function(x){return x!==t})).slice(0,8);try{localStorage.vxhs=JSON.stringify(HS)}catch(x){}go("/o","r:"+b.dataset.r);tab(0)}};
+$("cs").innerHTML="tn;1717915604557-94283edbcc1b;Ne izleyeceğim?|nd;1616714109948-c74fe5029a4d;Ne dinleyeceğim?|dun;1663160055679-7b7fecb4468f;Dünya|box;1478720568477-152d9b164e26;Akıllı TV Box|now;1584905066893-7d5c142ba4e1;Şu an ne var?|film;1485846234645-a62644f84728;Filmler|dizi;1777714221034-0d5152d676df;Diziler|live;1593784991188-c899ca07263b;Canlı TV|rad;1573154622954-b5fae2c1eed8;Radyo|mix;1483000805330-4eaf0a0d82da;Günün karışımı|sur;1470229722913-7c0e2dbbafd3;Sürpriz|bb;1622014402888-e78d0fd790d0;Bil bakalım|tog;1770597105062-648a2fbfa052;Birlikte seçelim|frame;1470770841072-f978cf4d019e;Çerçeve modu|slp;1552858725-2758b5fb1286;Uyku modu|kit;1507842217343-583bb7270b66;Kitaplık".split("|").map(function(x){x=x.split(";");return'<button class=c data-c="'+x[0]+'" style="background-image:url('+IM+x[1]+'?w=640&h=360&fit=crop&q=70)"><span>'+x[2]+"</span></button>"}).join("");$("cs").onclick=function(e){var b=e.target.closest("[data-c]");if(b){bz();go("/o","a:"+b.dataset.c);tab(0)}};
+$("mf").onsubmit=function(e){e.preventDefault();var t=$("mt");if(t.value.trim()){go("/m",t.value.trim());t.value=""}t.blur()};
+var AD=$("ad");try{AD.value=localStorage.vxad||""}catch(e){}document.querySelectorAll("[data-a]").forEach(function(e){e.onclick=function(){var n=AD.value.trim();if(!n){AD.focus();return}try{localStorage.vxad=n}catch(x){}bz(15);go("/a",n+"\t"+e.dataset.a)}});
 function kc(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),m=new Image();m.onload=function(){var k=Math.min(1,1920/Math.max(m.width,m.height)),c=document.createElement("canvas");c.width=Math.round(m.width*k);c.height=Math.round(m.height*k);c.getContext("2d").drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.84).split(",")[1])};m.onerror=function(){URL.revokeObjectURL(u);no()};m.src=u})}
-$("ff").addEventListener("change",async function(){var a=[].slice.call(this.files,0,40),n=0;for(var i=0;i<a.length;i++){$("fn").textContent="Gönderiliyor: "+(i+1)+" / "+a.length;try{var r=await fetch(P+"/f",{method:"POST",body:await kc(a[i])});if(!r.ok)throw 0;n++}catch(e){break}}$("fn").textContent=n+" fotoğraf gitti"+(n<a.length?", sonra bağlantı koptu ya da TV’de yer kalmadı.":".");this.value=""});
-var DK=null,DI=0,NM="",LD=0;function sh(){var d=DK&&DK.l&&DK.l[DI];if(DK&&DK.ok){$("sb").textContent="Ortak film: "+DK.ok;$("sm").textContent="TV’de açılıyor. İyi seyirler!";$("sp").style.backgroundImage="none";$("sy").style.display="none";return}$("sy").style.display=d?"grid":"none";$("sb").textContent=d?d[0]:DK&&DK.l?"Hepsine baktın":"TV’de “Birlikte seçelim” açık değil";$("sm").textContent=d?d[2]+"  ·  "+(DI+1)+" / "+DK.l.length:DK&&DK.l?"Diğerleri bitirince ortak film çıkacak.":"";$("sp").style.backgroundImage=d&&/^https?:/.test(d[1])?"url("+JSON.stringify(d[1])+")":"none"}
+$("ff").onchange=async function(){var a=[].slice.call(this.files,0,40),n=0;for(var i=0;i<a.length;i++){$("fn").textContent="Gönderiliyor: "+(i+1)+" / "+a.length;try{var r=await fetch(P+"/f",{method:"POST",body:await kc(a[i])});if(!r.ok)throw 0;n++}catch(e){break}}$("fn").textContent=n+" fotoğraf gitti"+(n<a.length?", sonra bağlantı koptu ya da TV’de yer kalmadı.":".");this.value=""};
+var DK=null,DI=0,NM="",LD=0;function sh(){var d=DK&&DK.l&&DK.l[DI];if(DK&&DK.ok){$("sb").textContent="Ortak film: "+DK.ok;$("sm").textContent="TV’de açılıyor. İyi seyirler!";$("sp").style.backgroundImage="none";$("sy").style.display="none";return}$("sy").style.display=d?"grid":"none";$("sb").textContent=d?d[0]:DK&&DK.l?"Hepsine baktın":"TV’de “Birlikte seçelim” açık değil";$("sm").textContent=d?d[2]+"  "+(DI+1)+" / "+DK.l.length:DK&&DK.l?"Diğer kişiyi bekliyoruz.":"TV’de Akıllı TV Box ekranından aç.";$("sp").style.backgroundImage=d&&d[1]?'url("'+d[1].replace(/["\\]/g,"")+'")':"none"}
 async function sl(){try{var j=await(await fetch(P+"/s",{cache:"no-store"})).json();if(j.id!==LD){LD=j.id;if(!j.ok)DI=0;DK=j.id?j:null;sh()}}catch(e){}}
-function vt(y){if(!DK||!DK.l||!DK.l[DI])return;go("/p",NM+"\t"+DI+"\t"+y);DI++;sh()}$("s0").onclick=function(){vt(0)};$("s1").onclick=function(){vt(1)};$("sx").onclick=function(){$("sec").hidden=true;$("sec").style.display="none";clearInterval(sl.t)};
-function so(){NM="";try{NM=localStorage.vxad||""}catch(e){}if(!NM){NM=(prompt("Adın?","")||"").trim().slice(0,14)||"Kişi "+Math.ceil(Math.random()*90);try{localStorage.vxad=NM}catch(e){}}$("sec").hidden=false;$("sec").style.display="flex";sl();sl.t=setInterval(sl,2500)}$("sec").style.display="none";if(location.hash==="#sec")so();
-document.getElementById("v").href="voxora://tv?u="+encodeURIComponent(location.origin+P);
+function vt(y){if(!DK||!DK.l||!DK.l[DI])return;bz();go("/p",NM+"\t"+DI+"\t"+y);DI++;sh()}$("s0").onclick=function(){vt(0)};$("s1").onclick=function(){vt(1)};$("sx").onclick=function(){$("sec").hidden=true;clearInterval(sl.t)};
+function dlg(h){$("dl").firstChild.innerHTML=h;$("dl").hidden=false}$("dl").onclick=function(e){if(e.target===this||e.target.closest("[data-z]"))this.hidden=true};
+function so(){NM=AD.value.trim();if(!NM){dlg('<h2>Adın ne?</h2><form class=f id=nf><input type=text id=nn maxlength=14 placeholder="Adın"><button class=p>Devam</button></form>');$("nf").onsubmit=function(e){e.preventDefault();AD.value=$("nn").value.trim()||"Kişi "+Math.ceil(Math.random()*90);try{localStorage.vxad=AD.value}catch(x){}$("dl").hidden=true;so()};$("nn").focus();return}$("sec").hidden=false;sh();sl();clearInterval(sl.t);sl.t=setInterval(sl,2500)}$("so").onclick=so;if(location.hash==="#sec")so();
+var U=encodeURIComponent(location.origin+P);$("v").href="voxora://tv?u="+U;if(/VoxoraApp/.test(navigator.userAgent)&&window.VxK){$("pin").onclick=function(){VxK.pin()}}else $("pin").onclick=function(){dlg('<h2>Ana ekrana ekle</h2><p>Telefonunda Voxora kuruluysa tek dokunuş yeter:</p><a class="a p" href="intent://pin?u='+U+'#Intent;scheme=voxora;package=com.dunyaradyo.app;end">Simgeyi ekle</a><p>Kurulu değilse Chrome’da sağ üstteki <b>üç noktaya</b> bas, <b>Ana ekrana ekle</b>’yi seç.</p><button data-z style="width:100%">Tamam</button>')};
 </script>"""
 
 # Telefon kumanda: ev agindan, gizli adresle calisir; yalniz kullanici acarsa
@@ -396,7 +422,7 @@ import java.util.concurrent.*;
 public class VxRemote {
     private static ServerSocket ss;
     private static String adr = "";
-    static volatile String kalan = "{}", film = "{}";
+    static volatile String kalan = "{}", film = "{}", simdi = "{}", sonuc = "{}";
     private static final String SAYFA = "@SAYFA@";
 
     private static String kod(MainActivity m, boolean yeni) {
@@ -450,17 +476,19 @@ public class VxRemote {
         String y = p[1]; int q = y.indexOf('?'); if (q >= 0) y = y.substring(0, q);
         if (!y.equals(yol) && !y.startsWith(yol + "/")) { Thread.sleep(300); yaz(o, "404 Not Found", "Bulunamadi"); return; }
         String is = y.substring(yol.length());
-        if (p[0].equals("GET")) { if (is.length() < 2) yaz(o, "200 OK", SAYFA); else if (is.equals("/r")) yaz(o, "200 OK", kalan); else if (is.equals("/s")) yaz(o, "200 OK", film); else yaz(o, "404 Not Found", "Bulunamadi"); return; }
+        if (p[0].equals("GET")) { if (is.length() < 2) yaz(o, "200 OK", SAYFA); else if (is.equals("/r")) yaz(o, "200 OK", kalan); else if (is.equals("/s")) yaz(o, "200 OK", film); else if (is.equals("/n")) yaz(o, "200 OK", VxPlayerActivity.durum(simdi)); else if (is.equals("/q")) yaz(o, "200 OK", sonuc); else yaz(o, "404 Not Found", "Bulunamadi"); return; }
         if (!p[0].equals("POST")) { yaz(o, "405 Method Not Allowed", "Hata"); return; }
         int n = 0; for (String s : bas.split("\r\n")) if (s.toLowerCase(java.util.Locale.ROOT).startsWith("content-length:")) n = Integer.parseInt(s.substring(15).trim());
-        int en = is.equals("/d") ? 3000000 : is.equals("/f") ? 4000000 : 2000;
+        int en = is.equals("/d") ? 3000000 : is.equals("/f") ? 4000000 : is.equals("/o") ? 12000 : 2000;
         if (n <= 0 || n > en) { yaz(o, "400 Bad Request", "Hata"); return; }
         byte[] d = new byte[n]; int k = 0, r; while (k < n && (r = in.read(d, k, n - k)) > 0) k += r;
         if (k < n) { yaz(o, "400 Bad Request", "Eksik"); return; }
         String g = new String(d, StandardCharsets.UTF_8);
-        if (is.equals("/k")) { if (!g.matches("up|down|left|right|ok|okl|bkl|back|home|menu|pp|chup|chdn|volup|voldn")) { yaz(o, "400 Bad Request", "Hata"); return; } m.uzak(g); }
+        if (is.equals("/k")) { if (!g.matches("up|down|left|right|ok|okl|bkl|back|home|menu|pp|chup|chdn|volup|voldn|[0-9]")) { yaz(o, "400 Bad Request", "Hata"); return; } m.uzak(g); }
         else if (is.equals("/t")) m.uzakYazi(g.replaceAll("[\\p{Cntrl}]", " "));
         else if (is.equals("/d")) m.tvSonuc("rdata", g);
+        else if (is.equals("/o")) { if (g.startsWith("g:") && VxPlayerActivity.acik != null) VxPlayerActivity.acik.git(g.substring(2)); else m.tvSonuc("ro", g); }
+        else if (is.equals("/q")) m.tvSonuc("rq", g.length() > 60 ? g.substring(0, 60) : g);
         else if (is.equals("/m")) m.mesaj(g.replaceAll("[\\p{Cntrl}]", " "));
         else if (is.equals("/p")) m.tvSonuc("rvote", g.length() > 40 ? g.substring(0, 40) : g);
         else if (is.equals("/f")) { if (!foto(m, g)) { yaz(o, "507 Insufficient Storage", "Olmadi"); return; } }
@@ -592,6 +620,107 @@ public class VxUpdate {
 """
 
 # Kanal listesinde kucuk, sessiz onizleme
+# Telefondaki kumanda penceresi: ana ekrana sabitlenebilir, TV'nin adresi degisirse yeniden bulur
+VXKUMANDA = r"""package PKG;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
+import android.graphics.*;
+import android.graphics.drawable.Icon;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.WindowManager;
+import android.webkit.*;
+import android.widget.Toast;
+import java.io.*;
+import java.net.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicReference;
+
+public class VxKumanda extends Activity {
+    private static final String UY = "^http://((192\\.168|10\\.\\d{1,3}|172\\.(1[6-9]|2\\d|3[01]))\\.\\d{1,3})\\.(\\d{1,3}):(\\d{2,5})/([a-z0-9]{12})$";
+    private WebView w; private boolean ara = false; private ValueCallback<Uri[]> dosya;
+    static boolean uygun(String u) { return u != null && u.matches(UY); }
+    static String oku(Context c) { return c.getSharedPreferences("vxk", 0).getString("url", ""); }
+    static void yaz(Context c, String u) { c.getSharedPreferences("vxk", 0).edit().putString("url", u).apply(); }
+    static void ac(Context c, String u) { if (uygun(u)) yaz(c, u); c.startActivity(new Intent(c, VxKumanda.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+
+    // Ana ekrana "Voxora Kumanda" simgesi: Android kendi onay penceresini gosterir
+    static void sabitle(Context c, String u) {
+        if (u != null) { if (!uygun(u)) return; yaz(c, u); }
+        try {
+            if (Build.VERSION.SDK_INT < 26) { Toast.makeText(c, "Bu Android s\u00fcr\u00fcm\u00fcnde simge eklenemiyor", Toast.LENGTH_LONG).show(); return; }
+            ShortcutManager m = c.getSystemService(ShortcutManager.class);
+            if (m == null || !m.isRequestPinShortcutSupported()) { Toast.makeText(c, "Ana ekran\u0131n simge eklemeye izin vermiyor", Toast.LENGTH_LONG).show(); return; }
+            int n = 216; Bitmap b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888); Canvas k = new Canvas(b); Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setShader(new LinearGradient(0, 0, n, n, 0xFF1D2B55, 0xFF070A14, Shader.TileMode.CLAMP)); k.drawRect(0, 0, n, n, p);
+            p.setShader(new LinearGradient(70, 40, 150, 180, new int[]{0xFF35E9FF, 0xFF8B8DFF, 0xFFD27BFF}, null, Shader.TileMode.CLAMP)); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(9); p.setMaskFilter(new BlurMaskFilter(7, BlurMaskFilter.Blur.SOLID));
+            k.drawRoundRect(new RectF(74, 46, 142, 170), 30, 30, p); k.drawCircle(108, 84, 14, p); k.drawLine(108, 122, 108, 144, p);
+            ShortcutInfo s = new ShortcutInfo.Builder(c, "vxkumanda").setShortLabel("Voxora Kumanda").setLongLabel("Voxora TV kumandas\u0131").setIcon(Icon.createWithAdaptiveBitmap(b)).setIntent(new Intent(c, VxKumanda.class).setAction(Intent.ACTION_VIEW)).build();
+            m.requestPinShortcut(s, null);
+        } catch (Exception e) { Toast.makeText(c, "Simge eklenemedi", Toast.LENGTH_LONG).show(); }
+    }
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        getWindow().setStatusBarColor(0xFF07090F); getWindow().setNavigationBarColor(0xFF07090F);
+        w = new WebView(this); w.setBackgroundColor(0xFF07090F); setContentView(w);
+        WebSettings s = w.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setUserAgentString(s.getUserAgentString() + " VoxoraApp");
+        w.addJavascriptInterface(new Object() { @JavascriptInterface public void pin() { runOnUiThread(new Runnable() { @Override public void run() { sabitle(VxKumanda.this, null); } }); } }, "VxK");
+        w.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl(); if ("voxora".equals(u.getScheme())) { try { startActivity(new Intent(Intent.ACTION_VIEW, u, VxKumanda.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { } return true; }
+                String b = oku(VxKumanda.this); return b.length() == 0 || !u.toString().startsWith(b);
+            }
+            @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) { if (r.isForMainFrame()) bul(); }
+            @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse e) { if (r.isForMainFrame()) bul(); }
+        });
+        w.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> c, FileChooserParams p) {
+                if (dosya != null) dosya.onReceiveValue(null); dosya = c;
+                try { Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true); startActivityForResult(i, 71); } catch (Exception e) { dosya = null; return false; }
+                return true;
+            }
+        });
+        yukle();
+    }
+    private void yukle() { String u = oku(this); if (uygun(u)) w.loadUrl(u); else yazi("Hen\u00fcz e\u015fle\u015fme yok", "TV\u2019de Voxora\u2019y\u0131 a\u00e7, Ak\u0131ll\u0131 TV Box i\u00e7inden \u201cTelefonun kumanda olsun\u201d kart\u0131na gir ve karekodu telefonunla okut."); }
+    private void yazi(String h, String p) { w.loadDataWithBaseURL(null, "<meta charset=utf-8><meta name=viewport content='width=device-width'><body style='margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:30px;box-sizing:border-box;background:radial-gradient(120% 60% at 50% 0,#1b2547,#07090f 65%);color:#fff;font:17px/1.55 sans-serif'><h1 style='font:800 31px Georgia,serif;margin:0 0 12px'>" + h + "</h1><p style='opacity:.8;margin:0'>" + p + "</p>", "text/html", "utf-8", null); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); yukle(); }
+    @Override protected void onActivityResult(int q, int r, Intent d) {
+        super.onActivityResult(q, r, d); if (q != 71 || dosya == null) return; Uri[] o = null;
+        if (r == RESULT_OK && d != null) { if (d.getClipData() != null) { o = new Uri[d.getClipData().getItemCount()]; for (int i = 0; i < o.length; i++) o[i] = d.getClipData().getItemAt(i).getUri(); } else if (d.getData() != null) o = new Uri[]{d.getData()}; }
+        dosya.onReceiveValue(o); dosya = null;
+    }
+    private static int[] sor(String u, int ms, StringBuilder g) {
+        HttpURLConnection h = null; try { h = (HttpURLConnection) new URL(u).openConnection(); h.setConnectTimeout(ms); h.setReadTimeout(2500); int k = h.getResponseCode(); InputStream in = k >= 400 ? h.getErrorStream() : h.getInputStream(); if (in != null && g != null) { byte[] b = new byte[64]; int n = in.read(b); if (n > 0) g.append(new String(b, 0, n, "UTF-8")); } return new int[]{k}; } catch (Exception e) { return new int[]{0}; } finally { if (h != null) h.disconnect(); }
+    }
+    // TV'nin adresi degistiyse ayni agda ara. Gizli kod yalniz Voxora gibi yanit veren adrese gider.
+    private void bul() {
+        if (ara) return; ara = true; final String u = oku(this); final java.util.regex.Matcher m = java.util.regex.Pattern.compile(UY).matcher(u);
+        if (!m.matches()) { ara = false; yukle(); return; }
+        yazi("TV aran\u0131yor\u2026", "Adresi de\u011fi\u015fmi\u015f olabilir, ev a\u011f\u0131na bak\u0131yorum. Birka\u00e7 saniye s\u00fcrer.");
+        new Thread(new Runnable() { @Override public void run() {
+            final String ag = m.group(1), kod = m.group(6); final AtomicReference<String> b = new AtomicReference<String>(null); ExecutorService x = Executors.newFixedThreadPool(48);
+            for (int i = 1; i < 255; i++) { final int n = i; x.execute(new Runnable() { @Override public void run() { if (b.get() != null) return; String k = "http://" + ag + "." + n + ":8898"; StringBuilder g = new StringBuilder(); if (sor(k + "/", 900, g)[0] == 404 && g.indexOf("Bulunamadi") >= 0 && sor(k + "/" + kod + "/n", 1500, null)[0] == 200) b.compareAndSet(null, k + "/" + kod); } }); }
+            x.shutdown(); try { x.awaitTermination(20, TimeUnit.SECONDS); } catch (Exception e) { }
+            runOnUiThread(new Runnable() { @Override public void run() { if (isFinishing()) return; w.postDelayed(new Runnable() { @Override public void run() { ara = false; } }, 3000); if (b.get() != null) { yaz(VxKumanda.this, b.get()); w.loadUrl(b.get()); } else yazi("TV bulunamad\u0131", "TV\u2019de Voxora a\u00e7\u0131k m\u0131? Telefonun ayn\u0131 Wi\u2011Fi\u2019da m\u0131? Kontrol edip simgeye yeniden dokun."); } });
+        } }).start();
+    }
+    @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        int c = e.getKeyCode(); if (c == android.view.KeyEvent.KEYCODE_VOLUME_UP || c == android.view.KeyEvent.KEYCODE_VOLUME_DOWN) { if (e.getAction() == android.view.KeyEvent.ACTION_DOWN) w.evaluateJavascript("window.go&&go('/k','" + (c == android.view.KeyEvent.KEYCODE_VOLUME_UP ? "volup" : "voldn") + "')", null); return true; }
+        return super.dispatchKeyEvent(e);
+    }
+    @Override protected void onPause() { super.onPause(); w.onPause(); }
+    @Override protected void onResume() { super.onResume(); w.onResume(); }
+    @Override protected void onDestroy() { try { w.destroy(); } catch (Exception e) { } super.onDestroy(); }
+}
+"""
+
 VXPREV = r"""package PKG;
 
 import android.net.Uri;
@@ -1536,7 +1665,7 @@ public class VxPlayerActivity extends Activity {
         live = it.getBooleanExtra("live", false) && LU != null; li = it.getIntExtra("li", 0);
         if (live && (li < 0 || li >= LU.length)) li = 0;
         long pos = it.getLongExtra("pos", 0);
-        agent = ua;
+        agent = ua; sAd = t; sPos = pos; sDur = 0;
         String lang = it.getStringExtra("lang");
         float dp = getResources().getDisplayMetrics().density;
         FrameLayout root = new FrameLayout(this);
@@ -1559,6 +1688,7 @@ public class VxPlayerActivity extends Activity {
         pv.setControllerVisibilityListener(new PlayerView.ControllerVisibilityListener() {
             @Override public void onVisibilityChanged(int v) { title.setVisibility(v); if (v != View.VISIBLE) hideBars(); }
         });
+        ekKur(root, dp);
         if (live) { isle(); pv.setUseController(false); pv.setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING); title.setTextSize(24); yazi(lad(), 4500); }
         pv.setShowSubtitleButton(true);
         pv.setKeepScreenOn(true);
@@ -1594,6 +1724,9 @@ public class VxPlayerActivity extends Activity {
                 done();
             }
             @Override public void onTracksChanged(Tracks tr) { checkAudio(tr); }
+            @Override public void onIsPlayingChanged(boolean b) { sOyn = b; }
+            @Override public void onCues(final androidx.media3.common.text.CueGroup c) { if (altG > 0 && altV != null) altV.postDelayed(new Runnable() { @Override public void run() { try { altV.setCues(c.cues); } catch (Exception e) { } } }, altG); }
+            @Override public void onPositionDiscontinuity(Player.PositionInfo a, Player.PositionInfo b, int r) { if (r == Player.DISCONTINUITY_REASON_SEEK && atT > 0 && android.os.SystemClock.elapsedRealtime() - atT > 1500 && Math.abs(b.positionMs - skt) < 120000) { skt = Math.max(1000, b.positionMs); atT = android.os.SystemClock.elapsedRealtime(); } }
         });
         MediaItem.Builder mb = new MediaItem.Builder().setUri(Uri.parse(url));
         if (url.matches("(?i).*\\.m3u8?(\\?.*)?$")) mb.setMimeType(MimeTypes.APPLICATION_M3U8);
@@ -1721,6 +1854,55 @@ public class VxPlayerActivity extends Activity {
 
     private final Runnable gizle = new Runnable() { @Override public void run() { try { if (!pv.isControllerFullyVisible()) title.setVisibility(View.GONE); if (ad != null) title.setText(ad); } catch (Exception e) { } } };
     private String ad = null;
+    // telefon kumandasi icin anlik durum
+    static volatile org.json.JSONObject EK; private org.json.JSONObject ek; private static volatile long sPos = 0, sDur = 0; private static volatile boolean sOyn = false; private static volatile String sAd = "", sU = "";
+    static String durum(String j) {
+        try { VxPlayerActivity v = acik; org.json.JSONObject o = new org.json.JSONObject(j); if (v == null) return j; if (v.live) { o = new org.json.JSONObject(); o.put("n", LN[v.li]); o.put("s", "Canl\u0131 TV"); o.put("k", "canli"); o.put("u", gizle9(LU[v.li])); } else { o.put("p", sPos); o.put("d", sDur); if (!o.has("n")) o.put("n", sAd); } o.put("pl", sOyn); return o.toString(); } catch (Exception e) { return j; }
+    }
+    private static String gizle9(String u) { java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(https?://[^/]+(?:/(?:live|movie|series))?)/[^/]+/[^/]+/(\\d+(?:\\.\\w+)?)$").matcher(u); return m.matches() ? m.group(1) + "/~~/" + m.group(2) : ""; }
+    void git(final String g) { runOnUiThread(new Runnable() { @Override public void run() { try {
+        if (g.equals("stop")) { durdu = true; done(); return; } if (live || player == null) return; long d = player.getDuration(), p = player.getCurrentPosition();
+        p = g.equals("rw") ? p - 30000 : g.equals("ff") ? p + 30000 : Long.parseLong(g); if (d > 0 && p > d - 2000) p = d - 2000; player.seekTo(Math.max(0, p));
+    } catch (Exception e) { } } }); }
+    private TextView atB; private long skf = 0, skt = 0, atT = 0, oge = 0; private boolean skB = false, skA = false, nxB = false, nxG = false, atO = false, skD = false; private float altB = .06f; private int altG = 0;
+    private androidx.media3.ui.SubtitleView altV;
+    private void ekKur(FrameLayout root, float dp) {
+        ek = EK; EK = null; if (live) return;
+        if (ek == null) ek = new org.json.JSONObject();
+        skf = (long) (ek.optDouble("skf", 0)); skt = (long) (ek.optDouble("skt", 0)); skA = ek.optInt("ska") == 1; skD = ek.optInt("dz") == 1; nxB = ek.optInt("nx") == 1; skB = ek.optInt("sk", 0) == 1;
+        atB = new TextView(this); atB.setTextSize(18); atB.setTypeface(null, android.graphics.Typeface.BOLD); atB.setTextColor(0xFF0B0F1C); atB.setPadding((int) (26 * dp), (int) (14 * dp), (int) (26 * dp), (int) (14 * dp)); atB.setElevation(12 * dp); atB.setVisibility(View.GONE);
+        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(40 * dp); g.setColor(0xF5FFFFFF); atB.setBackground(g);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END); lp.rightMargin = (int) (44 * dp); lp.bottomMargin = (int) (96 * dp); root.addView(atB, lp);
+        atB.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { atla(); } });
+        atB.setOnLongClickListener(new View.OnLongClickListener() { @Override public boolean onLongClick(View v) { hep(); return true; } });
+        try {
+            org.json.JSONObject a = ek.optJSONObject("alt"); if (a == null) a = new org.json.JSONObject();
+            altB = (float) a.optDouble("b", .06); altG = a.optInt("g", 0); String z = a.optString("z", "yok"); int r = Color.WHITE; try { r = Color.parseColor(a.optString("r", "#ffffff")); } catch (Exception e) { }
+            int bg = z.equals("kutu") ? Color.BLACK : z.equals("yari") ? 0x8C000000 : 0;
+            androidx.media3.ui.SubtitleView s0 = pv.getSubtitleView(); altV = s0;
+            if (altG > 0) { altV = new androidx.media3.ui.SubtitleView(this); root.addView(altV, 1, new FrameLayout.LayoutParams(-1, -1)); if (s0 != null) s0.setAlpha(0f); }
+            if (altV != null) { altV.setApplyEmbeddedStyles(false); altV.setApplyEmbeddedFontSizes(false); altV.setStyle(new androidx.media3.ui.CaptionStyleCompat(r, bg, 0, androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_OUTLINE, Color.BLACK, android.graphics.Typeface.DEFAULT_BOLD)); altV.setFractionalTextSize(altB); }
+        } catch (Throwable e) { }
+        title.post(sny);
+    }
+    private final Runnable sny = new Runnable() { @Override public void run() {
+        try {
+            if (player == null || isFinishing()) return; long p = player.getCurrentPosition(), d = Math.max(0, player.getDuration()); sPos = p; sDur = d; sOyn = player.isPlaying();
+            if (d > 600000 && skB) {
+                if (skA && !atO && skt > 0 && p >= Math.max(1500, skf) && p < skt - 4000) { atO = true; player.seekTo(skt); bilgi("Giri\u015f atland\u0131. Geri almak i\u00e7in \u25c0"); atT = android.os.SystemClock.elapsedRealtime(); }
+                else { long son = skt > 0 ? skt - 3000 : skD ? 240000 : 120000; boolean g1 = !atO && p > 1500 && p < son && (skf <= 0 || p > skf - 4000), g2 = nxB && d - p < 60000 && d - p > 1500; dug(g2 ? "Sonraki b\u00f6l\u00fcm  \u25b6" : g1 ? "Giri\u015fi atla" : null, g2); }
+            }
+            // atladiktan sonraki elle sarma, dogru yeri ogretir
+            if (atT > 0 && android.os.SystemClock.elapsedRealtime() - atT > 75000) atT = 0;
+        } catch (Exception e) { }
+        title.postDelayed(this, 700);
+    } };
+    private void dug(String t, boolean nx) { nxG = nx; if (t == null) { if (atB.getVisibility() == View.VISIBLE) atB.setVisibility(View.GONE); return; } atB.setText(t); if (atB.getVisibility() != View.VISIBLE) { atB.setVisibility(View.VISIBLE); atB.setAlpha(0f); atB.animate().alpha(1f).setDuration(260); if (!nx && title != null && dokunmatik() == false) bilgi("OK: atla   \u00b7   OK uzun: bu dizide hep atla"); } }
+    private boolean dokunmatik() { return getPackageManager().hasSystemFeature("android.hardware.touchscreen"); }
+    private void bilgi(String t) { if (ad == null) ad = String.valueOf(title.getText()); title.setText(t); title.setVisibility(View.VISIBLE); title.removeCallbacks(gizle); title.postDelayed(gizle, 3500); }
+    private void atla() { try { if (nxG) { nxt = true; done(); return; } long p = player.getCurrentPosition(); atO = true; if (skt <= 0) { skf = p; skt = p + (skD ? 85000 : 60000); } player.seekTo(skt); atT = android.os.SystemClock.elapsedRealtime(); atB.setVisibility(View.GONE); bilgi("Yeri kaym\u0131\u015fsa \u25c0 \u25b6 ile d\u00fczelt, bir dahakine hat\u0131rlar\u0131m"); } catch (Exception e) { } }
+    private void hep() { if (nxG) { atla(); return; } skA = true; atla(); bilgi("Tamam, bu dizide giri\u015fi hep atlayaca\u011f\u0131m"); }
+    private boolean nxt = false, okU = false;
     private static String sure(long ms) {
         long s = Math.max(0, ms / 1000); long h = s / 3600, m = (s % 3600) / 60; s = s % 60;
         return (h > 0 ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (s < 10 ? "0" : "") + s;
@@ -1731,6 +1913,11 @@ public class VxPlayerActivity extends Activity {
         int c = ev.getKeyCode();
         if (c == android.view.KeyEvent.KEYCODE_BACK || c == android.view.KeyEvent.KEYCODE_VOLUME_UP || c == android.view.KeyEvent.KEYCODE_VOLUME_DOWN || c == android.view.KeyEvent.KEYCODE_VOLUME_MUTE) return super.dispatchKeyEvent(ev);
         if (live) return ltus(ev) || super.dispatchKeyEvent(ev);
+        if ((c == android.view.KeyEvent.KEYCODE_DPAD_CENTER || c == android.view.KeyEvent.KEYCODE_ENTER) && atB != null && (atB.getVisibility() == View.VISIBLE || okU) && !pv.isControllerFullyVisible()) {
+            if (ev.getAction() == android.view.KeyEvent.ACTION_DOWN) { if (ev.getRepeatCount() == 0) okU = true; else if (okU && ev.getEventTime() - ev.getDownTime() > 650) { okU = false; hep(); } }
+            else if (okU) { okU = false; atla(); }
+            return true;
+        }
         boolean lr = c == android.view.KeyEvent.KEYCODE_DPAD_LEFT || c == android.view.KeyEvent.KEYCODE_DPAD_RIGHT;
         try {
             if (lr && player != null && !pv.isControllerFullyVisible()) {
@@ -1766,7 +1953,7 @@ public class VxPlayerActivity extends Activity {
         try { if (player != null) { pos = player.getCurrentPosition(); dur = player.getDuration(); } } catch (Exception e) { }
         if (dur < 0) dur = 0;
         if (pos < 0) pos = 0;
-        String js = "{\"pos\":" + pos + ",\"dur\":" + dur + ",\"ended\":" + ended + ",\"err\":\"" + err + "\",\"code\":\"" + code.replaceAll("[^A-Za-z0-9_]", "") + "\",\"sn\":\"" + sn + "\",\"tx\":\"" + tx + "\",\"na\":" + noAudio + (live ? ",\"live\":true,\"li\":" + li + ",\"u\":" + org.json.JSONObject.quote(LU[li]) + ",\"n\":" + org.json.JSONObject.quote(LN[li]) + (durdu ? ",\"stop\":true" : "") : "") + "}";
+        String js = "{\"pos\":" + pos + ",\"dur\":" + dur + ",\"ended\":" + ended + ",\"err\":\"" + err + "\",\"code\":\"" + code.replaceAll("[^A-Za-z0-9_]", "") + "\",\"sn\":\"" + sn + "\",\"tx\":\"" + tx + "\",\"na\":" + noAudio + (!live && ek != null ? ",\"nx\":" + nxt + ",\"skf\":" + skf + ",\"skt\":" + skt + ",\"ska\":" + skA : "") + (live ? ",\"live\":true,\"li\":" + li + ",\"u\":" + org.json.JSONObject.quote(LU[li]) + ",\"n\":" + org.json.JSONObject.quote(LN[li]) + (durdu ? ",\"stop\":true" : "") : "") + "}";
         try {
             MainActivity m = MainActivity.inst != null ? MainActivity.inst.get() : null;
             if (m != null) m.natEnd(js);
@@ -1788,6 +1975,7 @@ public class VxPlayerActivity extends Activity {
     protected void onStop() {
         super.onStop();
         try { if (player != null) player.pause(); } catch (Exception e) { }
+        try { if (!isFinishing() && getPackageManager().hasSystemFeature("android.software.leanback")) { durdu = true; done(); } } catch (Exception e) { }
     }
 
     @Override
@@ -1840,9 +2028,11 @@ allprojects {
         m = m.replace('<category android:name="android.intent.category.LAUNCHER" />', '<category android:name="android.intent.category.LAUNCHER" />\n                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />', 1)
         m = m.replace("<application", '<application android:banner="@drawable/vx_banner"', 1)
         m = m.replace("</manifest>", '    <uses-feature android:name="android.software.leanback" android:required="false" />\n    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />\n    <uses-feature android:name="android.hardware.faketouch" android:required="false" />\n    <uses-feature android:name="android.hardware.telephony" android:required="false" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n    <uses-feature android:name="android.hardware.location" android:required="false" />\n</manifest>', 1)
+    if "WRITE_EPG_DATA" not in m:
+        m = m.replace("</manifest>", '    <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />\n</manifest>', 1)
     print("tv simgesi:", "LEANBACK_LAUNCHER" in m)
     if 'android:scheme="voxora"' not in m:
-        m = m.replace("</activity>", '    <intent-filter>\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="voxora" android:host="tv" />\n            </intent-filter>\n        </activity>', 1)
+        m = m.replace("</activity>", '    <intent-filter>\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="voxora" android:host="tv" />\n                <data android:scheme="voxora" android:host="pin" />\n                <data android:scheme="voxora" android:host="devam" />\n            </intent-filter>\n        </activity>', 1)
     if "supportsPictureInPicture" not in m:
         m = m.replace("<activity", '<activity android:supportsPictureInPicture="true"', 1)
     open(mp, "w", encoding="utf-8").write(m)
@@ -1887,6 +2077,7 @@ public class MainActivity extends BridgeActivity {
                 @android.webkit.JavascriptInterface public void openL(final String u, final String t, final String ua, final String pos, final String lg) { runOnUiThread(new Runnable() { @Override public void run() { natLang = lg; natOpen(u, t, ua, pos); } }); }
                 @android.webkit.JavascriptInterface public int ver() { return 3; }
                 @android.webkit.JavascriptInterface public void myc(final String j) { try { org.json.JSONArray a = new org.json.JSONArray(j); int n = a.length(); String[] u = new String[n], t = new String[n]; for (int i = 0; i < n; i++) { u[i] = a.getJSONArray(i).getString(0); t[i] = a.getJSONArray(i).getString(1); } VxPlayerActivity.MU = u; VxPlayerActivity.MN = t; } catch (Exception e) { } }
+                @android.webkit.JavascriptInterface public void openX(final String j) { runOnUiThread(new Runnable() { @Override public void run() { natOpenX(j); } }); }
                 @android.webkit.JavascriptInterface public void live(final String j, final int i) { runOnUiThread(new Runnable() { @Override public void run() { natLive(j, i); } }); }
             }, "VxPlay");
             getBridge().getWebView().addJavascriptInterface(new Object() {
@@ -1913,6 +2104,10 @@ public class MainActivity extends BridgeActivity {
                 @android.webkit.JavascriptInterface public void prev(final String u, final int x, final int y, final int w, final int h) { runOnUiThread(new Runnable() { @Override public void run() { VxPrev.ac(MainActivity.this, u, x, y, w, h); } }); }
                 @android.webkit.JavascriptInterface public void mini(final String u, final int x, final int y, final int w, final int h) { runOnUiThread(new Runnable() { @Override public void run() { VxPrev.ac(MainActivity.this, u, x, y, w, h, true); } }); }
                 @android.webkit.JavascriptInterface public void setS(String j) { VxRemote.film = j == null ? "{}" : j; }
+                @android.webkit.JavascriptInterface public void setN(String j) { VxRemote.simdi = j == null ? "{}" : j; }
+                @android.webkit.JavascriptInterface public void setQ(String j) { VxRemote.sonuc = j == null ? "{}" : j; }
+                @android.webkit.JavascriptInterface public void wn(final String j) { new Thread(new Runnable() { @Override public void run() { devamYaz(j); } }).start(); }
+                @android.webkit.JavascriptInterface public void kum(final String u) { runOnUiThread(new Runnable() { @Override public void run() { VxKumanda.ac(MainActivity.this, u); } }); }
                 @android.webkit.JavascriptInterface public String fotos() { return VxRemote.fotolar(MainActivity.this); }
                 @android.webkit.JavascriptInterface public void fotoDel() { VxRemote.fotoSil(MainActivity.this); }
                 @android.webkit.JavascriptInterface public void prevOff() { runOnUiThread(new Runnable() { @Override public void run() { VxPrev.kapat(); } }); }
@@ -1943,7 +2138,7 @@ public class MainActivity extends BridgeActivity {
         } catch (Exception e) { }
     }
     // Telefon kumandadan gelen tus ve yazi
-    private android.app.AlertDialog yaD; private android.widget.EditText yaE; private String yaI = "";
+    private android.app.Dialog yaD; private android.widget.EditText yaE; private String yaI = "";
     private boolean onde = true;
     public void uzak(final String k) {
         runOnUiThread(new Runnable() { @Override public void run() {
@@ -1976,27 +2171,44 @@ public class MainActivity extends BridgeActivity {
             } catch (Exception e) { }
         } });
     }
-    // Yazi kutusu: Android'in kendi penceresi, TV klavyesi her zaman acilir
+    // Yazi ekrani: Voxora gorunumunde, TV klavyesi altta acilir
+    private int yp(float d) { return (int) (d * getResources().getDisplayMetrics().density); }
+    private android.widget.TextView yDug(String t, final boolean ana) {
+        final android.widget.TextView b = new android.widget.TextView(this); b.setText(t); b.setTextSize(17); b.setTypeface(null, android.graphics.Typeface.BOLD); b.setGravity(android.view.Gravity.CENTER); b.setPadding(yp(26), 0, yp(26), 0); b.setFocusable(true); b.setClickable(true);
+        final android.view.View.OnFocusChangeListener f = new android.view.View.OnFocusChangeListener() { @Override public void onFocusChange(android.view.View v, boolean h) {
+            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setCornerRadius(yp(16)); g.setColor(h || ana ? 0xFFFFFFFF : 0x24FFFFFF); if (h) g.setStroke(yp(3), 0xFFFF9A3C); v.setBackground(g); ((android.widget.TextView) v).setTextColor(h || ana ? 0xFF0B0F1C : 0xFFFFFFFF); v.animate().scaleX(h ? 1.05f : 1f).scaleY(h ? 1.05f : 1f).setDuration(140);
+        } };
+        b.setOnFocusChangeListener(f); f.onFocusChange(b, false); return b;
+    }
     private void tvYaz(final String id, String ad, String v, String t) {
         try {
+            if (yaD != null && yaD.isShowing()) yaD.dismiss();
+            final android.app.Dialog a = new android.app.Dialog(this, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
+            android.widget.LinearLayout k = new android.widget.LinearLayout(this); k.setOrientation(android.widget.LinearLayout.VERTICAL); k.setPadding(yp(56), yp(34), yp(56), yp(24));
+            k.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[]{0xFA1B2747, 0xFA0A0E1A, 0xFA06080F}));
+            android.widget.TextView m = new android.widget.TextView(this); m.setText("VOXORA"); m.setTextSize(13); m.setLetterSpacing(.28f); m.setTextColor(0xFFFF9A3C); m.setTypeface(null, android.graphics.Typeface.BOLD); k.addView(m);
+            android.widget.TextView h = new android.widget.TextView(this); h.setText(ad); h.setTextSize(30); h.setTextColor(0xFFFFFFFF); h.setTypeface(android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)); h.setPadding(0, yp(6), 0, yp(16)); k.addView(h);
             final android.widget.EditText e = new android.widget.EditText(this);
             int tip = android.text.InputType.TYPE_CLASS_TEXT;
             if (t.equals("url")) tip |= android.text.InputType.TYPE_TEXT_VARIATION_URI;
             else if (t.equals("pass")) tip |= android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
             else tip |= android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
-            e.setInputType(tip); e.setSingleLine(true); e.setText(v); e.setSelection(e.getText().length()); e.setTextSize(20);
+            e.setInputType(tip); e.setSingleLine(true); e.setText(v); e.setSelection(e.getText().length()); e.setTextSize(22); e.setTextColor(0xFFFFFFFF); e.setPadding(yp(22), yp(16), yp(22), yp(16));
+            android.graphics.drawable.GradientDrawable eb = new android.graphics.drawable.GradientDrawable(); eb.setCornerRadius(yp(20)); eb.setColor(0x1FFFFFFF); eb.setStroke(yp(2), 0x66FFFFFF); e.setBackground(eb);
             e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-            android.widget.FrameLayout f = new android.widget.FrameLayout(this);
-            int d = (int) (24 * getResources().getDisplayMetrics().density); f.setPadding(d, d / 3, d, 0); f.addView(e);
-            final android.app.AlertDialog a = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(ad).setView(f)
-                .setPositiveButton("Tamam", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface x, int w) { tvSonuc(id, e.getText().toString()); } })
-                .setNegativeButton("Vazge\u00e7", null).create();
+            k.addView(e, new android.widget.LinearLayout.LayoutParams(-1, -2));
+            android.widget.LinearLayout d = new android.widget.LinearLayout(this); d.setPadding(0, yp(18), 0, 0); android.widget.TextView ok = yDug("Tamam", true), no = yDug("Vazge\u00e7", false);
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(-2, yp(52)); lp.rightMargin = yp(14); d.addView(ok, lp); d.addView(no, new android.widget.LinearLayout.LayoutParams(-2, yp(52)));
+            android.widget.TextView n = new android.widget.TextView(this); n.setText("Telefon kumandan ba\u011fl\u0131ysa oradan da yazabilirsin."); n.setTextSize(14); n.setTextColor(0x99FFFFFF); n.setPadding(yp(22), yp(16), 0, 0); d.addView(n); k.addView(d);
+            ok.setOnClickListener(new android.view.View.OnClickListener() { @Override public void onClick(android.view.View x) { tvSonuc(id, e.getText().toString()); a.dismiss(); } });
+            no.setOnClickListener(new android.view.View.OnClickListener() { @Override public void onClick(android.view.View x) { a.dismiss(); } });
             e.setOnEditorActionListener(new android.widget.TextView.OnEditorActionListener() { @Override public boolean onEditorAction(android.widget.TextView x, int c, android.view.KeyEvent ev) {
                 if (ev != null && ev.getAction() != android.view.KeyEvent.ACTION_DOWN) return true;
                 if (a.isShowing()) { tvSonuc(id, e.getText().toString()); a.dismiss(); }
                 return true;
             } });
-            a.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE | android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            a.setContentView(k); a.getWindow().setLayout(-1, -1);
+            a.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE | android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
             yaD = a; yaE = e; yaI = id;
             a.show(); e.requestFocus();
             e.postDelayed(new Runnable() { @Override public void run() {
@@ -2082,6 +2294,32 @@ public class MainActivity extends BridgeActivity {
             i.putExtra("pos", p);
             startActivity(i);
         } catch (Exception e) { natEnd("{'err':'start'}"); }
+    }
+    public void natOpenX(String j) {
+        try {
+            org.json.JSONObject o = new org.json.JSONObject(j); VxPlayerActivity.EK = o; natLang = o.optString("lang", "");
+            natOpen(o.getString("url"), o.optString("title", ""), "", String.valueOf(o.optLong("pos", 0)));
+        } catch (Exception e) { natEnd("{'err':'start'}"); }
+    }
+    // Google TV ana ekranı: yarım kalan film ve diziler
+    private static final android.net.Uri WNU = android.net.Uri.parse("content://android.media.tv/watch_next_program");
+    private void devamYaz(String j) {
+        if (android.os.Build.VERSION.SDK_INT < 26 || !tvCihaz()) return;
+        try {
+            android.content.ContentResolver r = getContentResolver();
+            android.database.Cursor c = r.query(WNU, new String[]{"_id"}, null, null, null);
+            if (c != null) { try { while (c.moveToNext()) r.delete(android.content.ContentUris.withAppendedId(WNU, c.getLong(0)), null, null); } finally { c.close(); } }
+            org.json.JSONArray a = new org.json.JSONArray(j);
+            for (int i = 0; i < a.length() && i < 6; i++) {
+                org.json.JSONObject o = a.getJSONObject(i); android.content.ContentValues v = new android.content.ContentValues();
+                v.put("type", o.optInt("s") == 1 ? 3 : 0); v.put("watch_next_type", 0); v.put("title", o.optString("n")); v.put("short_description", "Voxora'da kald\u0131\u011f\u0131n yerden");
+                String im = o.optString("i"); if (im.startsWith("http")) { v.put("poster_art_uri", im); v.put("poster_art_aspect_ratio", 4); }
+                v.put("last_playback_position_millis", o.optInt("p")); v.put("duration_millis", o.optInt("d")); v.put("last_engagement_time_utc_millis", o.optLong("a"));
+                v.put("internal_provider_id", o.optString("h")); v.put("browsable", 1);
+                v.put("intent_uri", new android.content.Intent(this, MainActivity.class).setAction(android.content.Intent.ACTION_VIEW).setData(android.net.Uri.parse("voxora://devam?k=" + o.optString("h"))).toUri(android.content.Intent.URI_INTENT_SCHEME));
+                r.insert(WNU, v);
+            }
+        } catch (Throwable e) { }
     }
     public void natLive(String j, int k) {
         try {
@@ -2173,7 +2411,9 @@ public class MainActivity extends BridgeActivity {
             if (i == null) return;
             android.net.Uri du = i.getData();
             if (du != null && "voxora".equals(du.getScheme())) {
-                final String u = du.getQueryParameter("u"); i.setData(null);
+                final String u = du.getQueryParameter("u"); final String dk = du.getQueryParameter("k"); i.setData(null);
+                if ("devam".equals(du.getHost())) { if (dk != null && dk.matches("[a-z0-9]{1,12}")) new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() { @Override public void run() { runCmd("dvm:" + dk); } }, 1500); return; }
+                if ("pin".equals(du.getHost())) { VxKumanda.sabitle(this, u); return; }
                 if (u != null && u.length() < 200) new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() { @Override public void run() {
                     try { String q = org.json.JSONObject.quote(u); getBridge().getWebView().evaluateJavascript("window.vxTvSend?window.vxTvSend(" + q + "):(window.__vxSend=" + q + ")", null); } catch (Exception e) { }
                 } }, 1500);
@@ -2235,7 +2475,12 @@ public class MainActivity extends BridgeActivity {
     }
     @Override public void onPause() { super.onPause(); VxPrev.kapat(); keepAlive(); }
     @Override public void onStart() { super.onStart(); onde = true; }
-    @Override public void onStop() { super.onStop(); onde = false; keepAlive(); }
+    @Override public void onStop() {
+        super.onStop(); onde = false; keepAlive();
+        try {
+            if (tvCihaz() && VxPlayerActivity.acik == null) { boolean ac = ((android.os.PowerManager) getSystemService(POWER_SERVICE)).isInteractive(); getBridge().getWebView().evaluateJavascript("window.vxTvHome&&window.vxTvHome(" + (ac ? "false" : "true") + ")", null); }
+        } catch (Exception e) { }
+    }
 }
 """ % pkg)
         open(os.path.join(os.path.dirname(f), "ScreenKeeperPlugin.java"), "w", encoding="utf-8").write("""package %s;
@@ -2328,11 +2573,15 @@ public class ScreenKeeperPlugin extends Plugin {
         open(os.path.join(d2, "VxDlPlugin.java"), "w", encoding="utf-8").write(DL_PLUGIN.replace("PKG", pkg2))
         open(os.path.join(d2, "VxShare.java"), "w", encoding="utf-8").write(VXSHARE.replace("PKG", pkg2))
         open(os.path.join(d2, "VxRemote.java"), "w", encoding="utf-8").write(VXREMOTE.replace("PKG", pkg2).replace('"@SAYFA@"', json.dumps(KUMANDA)))
+        open(os.path.join(d2, "VxKumanda.java"), "w", encoding="utf-8").write(VXKUMANDA.replace("PKG", pkg2))
         open(os.path.join(d2, "VxRec.java"), "w", encoding="utf-8").write(VXREC.replace("PKG", pkg2))
         open(os.path.join(d2, "VxUpdate.java"), "w", encoding="utf-8").write(VXUPDATE.replace("PKG", pkg2))
         open(os.path.join(d2, "VxPrev.java"), "w", encoding="utf-8").write(VXPREV.replace("PKG", pkg2))
         open(os.path.join(d2, "VxPlayerActivity.java"), "w", encoding="utf-8").write(VXPLAYER.replace("PKG", pkg2))
         mx = open(mp, encoding="utf-8").read()
+        if "VxKumanda" not in mx:
+            mx = mx.replace("</application>", '    <activity android:name="%s.VxKumanda" android:exported="false" android:label="Voxora Kumanda" android:launchMode="singleTask" android:taskAffinity="%s.kumanda" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode" android:windowSoftInputMode="adjustResize" android:theme="@android:style/Theme.Black.NoTitleBar" />\n  </application>' % (pkg2, pkg2), 1)
+            open(mp, "w", encoding="utf-8").write(mx)
         if "VxPlayerActivity" not in mx:
             mx = mx.replace("</application>", '    <activity android:name="%s.VxPlayerActivity" android:exported="false" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />\n  </application>' % pkg2, 1)
             open(mp, "w", encoding="utf-8").write(mx)
