@@ -10716,5 +10716,169 @@ if (typeof module !== "undefined") module.exports = { get: function () { return 
   }, true);
 })();
 </script>
+<script>
+/* Voxora Dalga 1 — açılış, kanal-geçiş V+sinyal, kırmızı şerit, saat/gün çipi. İzole modül. */
+(function(){
+  "use strict";
+  if (window.__vx82) return; window.__vx82 = 1;
+  var D = document;
+  function el(tag, cls, html){ var e=D.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
+  function once(fn){ if(D.body){fn();} else D.addEventListener("DOMContentLoaded", fn); }
+
+  /* ---- CSS ---- */
+  var css = [
+"@keyframes vx82-wmp{0%,100%{opacity:.05}50%{opacity:.16}}",
+"@keyframes vx82-drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(7vw,-3vh) scale(1.25)}}",
+"@keyframes vx82-drift2{0%,100%{transform:translate(0,0) scale(1.1)}50%{transform:translate(-6vw,4vh) scale(.85)}}",
+"@keyframes vx82-drift3{0%,100%{transform:translate(0,0)}50%{transform:translate(4vw,4vh)}}",
+"@keyframes vx82-rise{0%{transform:translateY(20px);opacity:0}30%{opacity:.9}100%{transform:translateY(-70px);opacity:0}}",
+"@keyframes vx82-spin{to{transform:rotate(360deg)}}",
+"@keyframes vx82-fade{to{opacity:0;visibility:hidden}}",
+"@keyframes vx82-rise2{0%{transform:translateY(60%);opacity:0}100%{transform:translateY(0);opacity:1}}",
+"@keyframes vx82-flash{0%{opacity:0}6%{opacity:.9}26%{opacity:0}100%{opacity:0}}",
+".vx82-ov{position:fixed;inset:0;z-index:2147483000;background:#05080f;overflow:hidden;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif}",
+".vx82-blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.5}",
+".vx82-wm{position:absolute;width:100%;text-align:center;top:44%;transform:translateY(-50%);font-family:Georgia,serif;font-size:7vw;letter-spacing:.12em;color:#9fd0ff;animation:vx82-wmp 3s ease-in-out infinite}",
+".vx82-title{position:relative;z-index:3;font-family:Georgia,serif;letter-spacing:.14em;color:#eef4fb;font-weight:400;text-shadow:0 0 24px rgba(120,190,255,.6)}",
+".vx82-dot{position:absolute;width:4px;height:4px;border-radius:50%;background:#bfe6ff;animation:vx82-rise 4s linear infinite}",
+".vx82-flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:4;pointer-events:none}",
+/* kanal geçiş */
+".vx82-load{position:absolute;inset:0;z-index:40;background:#05080f;display:flex;align-items:center;justify-content:center;overflow:hidden}",
+".vx82-load .nm{position:absolute;width:100%;text-align:center;top:70%;color:#eef4fb;font-size:clamp(14px,2.4vw,20px);font-weight:500;font-family:system-ui,sans-serif}",
+".vx82-load.red{filter:hue-rotate(0deg)}",
+/* kırmızı şerit */
+".vx82-tick{position:fixed;left:0;right:0;bottom:0;height:42px;z-index:2147482000;background:linear-gradient(0deg,rgba(8,6,8,.92),rgba(8,6,8,0));display:flex;align-items:center;transform:translateY(100%);transition:transform .4s ease;pointer-events:none}",
+".vx82-tick.on{transform:translateY(0)}",
+".vx82-tick .pdot{position:absolute;left:14px;width:10px;height:10px;border-radius:50%;background:#5fb8ff;box-shadow:0 0 10px 2px rgba(95,184,255,.7);animation:vx82-wmp 1.1s ease-in-out infinite;z-index:3}",
+".vx82-tick.warn .pdot{background:#ff5a5a;box-shadow:0 0 10px 2px rgba(255,80,80,.8)}",
+".vx82-tick .trk{position:absolute;left:38px;right:0;height:100%;display:flex;align-items:center;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 90%,transparent)}",
+".vx82-tick .mv{white-space:nowrap;font-family:Georgia,serif;font-size:19px;letter-spacing:.03em;color:#cfe0f4;text-shadow:0 0 8px rgba(120,190,255,.5);will-change:transform;animation:vx82-mq 16s linear infinite}",
+".vx82-tick.warn .mv{color:#ff8f8f;text-shadow:0 0 8px rgba(255,90,90,.6)}",
+"@keyframes vx82-mq{from{transform:translateX(70%)}to{transform:translateX(-100%)}}",
+/* saat çipi */
+".vx82-clock{position:fixed;top:14px;right:14px;z-index:2147481000;background:rgba(10,20,36,.7);border:0.5px solid rgba(120,200,255,.25);border-radius:999px;padding:7px 14px;color:#eaf2fb;font-family:system-ui,sans-serif;font-size:13px;display:flex;gap:8px;align-items:center;opacity:0;transform:translateY(-8px);transition:opacity .5s,transform .5s;pointer-events:none;backdrop-filter:blur(6px)}",
+".vx82-clock.on{opacity:1;transform:translateY(0)}",
+".vx82-clock b{font-weight:500;font-variant-numeric:tabular-nums}",
+".vx82-clock .d{color:#8fa8c8}",
+"@media (prefers-reduced-motion:reduce){.vx82-blob,.vx82-dot,.vx82-wm,.vx82-mv,.vx82-pdot{animation:none!important}}"
+  ].join("");
+  var st = el("style"); st.id="vx82css"; st.textContent=css; (D.head||D.documentElement).appendChild(st);
+
+  /* ---- ortak: V + sinyal SVG ---- */
+  function vSignalSVG(){
+    return '<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">'+
+    '<path d="M122 60 L160 118 L198 60" fill="none" stroke="#24466f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'+
+    '<path d="M122 60 L160 118 L198 60" fill="none" stroke="#3b6ea5" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>'+
+    '<circle cx="122" cy="60" r="6" fill="none" stroke="#7fd4ff" stroke-width="2"><animate attributeName="r" values="6;70;200;200" keyTimes="0;0.06;0.45;1" dur="2.1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.8;0;0" keyTimes="0;0.06;0.45;1" dur="2.1s" repeatCount="indefinite"/></circle>'+
+    '<circle cx="198" cy="60" r="6" fill="none" stroke="#7fd4ff" stroke-width="2"><animate attributeName="r" values="6;70;200;200" keyTimes="0;0.06;0.45;1" dur="2.1s" begin="1.05s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.8;0;0" keyTimes="0;0.06;0.45;1" dur="2.1s" begin="1.05s" repeatCount="indefinite"/></circle>'+
+    '<circle cx="122" cy="60" r="4" fill="#fff"><animate attributeName="r" values="2;13;2;2" keyTimes="0;0.05;0.12;1" dur="2.1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0;0" keyTimes="0;0.05;0.14;1" dur="2.1s" repeatCount="indefinite"/></circle>'+
+    '<circle cx="198" cy="60" r="4" fill="#fff"><animate attributeName="r" values="2;13;2;2" keyTimes="0;0.05;0.12;1" dur="2.1s" begin="1.05s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0;0" keyTimes="0;0.05;0.14;1" dur="2.1s" begin="1.05s" repeatCount="indefinite"/></circle>'+
+    '<g><circle r="11" fill="#5fb8ff" opacity=".2"><animateMotion path="M122 60 L160 118 L198 60 L160 118 L122 60" dur="2.1s" repeatCount="indefinite" calcMode="linear"/></circle>'+
+    '<circle r="6" fill="#bfe6ff" opacity=".5"><animateMotion path="M122 60 L160 118 L198 60 L160 118 L122 60" dur="2.1s" repeatCount="indefinite" calcMode="linear"/></circle>'+
+    '<circle r="3" fill="#fff"><animateMotion path="M122 60 L160 118 L198 60 L160 118 L122 60" dur="2.1s" repeatCount="indefinite" calcMode="linear"/></circle></g></svg>';
+  }
+  function energyBg(){
+    return '<div class="vx82-blob" style="width:34vw;height:34vw;left:8%;top:30%;background:#2f6bff;animation:vx82-drift1 7s ease-in-out infinite"></div>'+
+    '<div class="vx82-blob" style="width:38vw;height:38vw;right:6%;top:16%;background:#7a3cff;animation:vx82-drift2 9s ease-in-out infinite"></div>'+
+    '<div class="vx82-blob" style="width:30vw;height:30vw;left:40%;bottom:6%;background:#19b6c8;animation:vx82-drift3 8s ease-in-out infinite"></div>'+
+    '<span class="vx82-dot" style="left:22%;bottom:10%"></span><span class="vx82-dot" style="left:46%;bottom:6%;animation-delay:1.1s"></span><span class="vx82-dot" style="left:68%;bottom:12%;animation-delay:2.2s"></span><span class="vx82-dot" style="left:82%;bottom:8%;animation-delay:.6s"></span>';
+  }
+
+  /* ---- 1) Açılış (kod animasyonu) ---- */
+  function splash(){
+    try{
+      if (sessionStorage.getItem("vx82-splash")==="1") return;
+      sessionStorage.setItem("vx82-splash","1");
+    }catch(e){}
+    var ov = el("div","vx82-ov");
+    ov.innerHTML = energyBg() +
+      '<div class="vx82-wm">Voxora</div>'+
+      '<div class="vx82-title" style="font-size:9vw;animation:vx82-rise2 .6s cubic-bezier(.2,.8,.2,1) both">VOXORA</div>'+
+      '<div class="vx82-flash" style="animation:vx82-flash 2.6s ease-out .6s both"></div>';
+    ov.style.animation = "vx82-fade .6s ease 3.4s forwards";
+    D.body.appendChild(ov);
+    setTimeout(function(){ try{ov.remove();}catch(e){} }, 4300);
+    ov.addEventListener("click", function(){ try{ov.remove();}catch(e){} });
+  }
+
+  /* ---- 2) Kanal geçiş: V + sinyal (siyah ekran yerine) ---- */
+  var loadBox=null, loadTmr=null, loadStart=0, redTmr=null;
+  function findVideo(){ return D.querySelector("video"); }
+  function showLoad(name){
+    var v = findVideo(); if(!v) return;
+    var host = v.parentElement || D.body;
+    var cs = getComputedStyle(host);
+    if (cs.position === "static") host.style.position="relative";
+    if(!loadBox){
+      loadBox = el("div","vx82-load");
+      loadBox.innerHTML = energyBg() + vSignalSVG() + '<div class="nm"></div>';
+    }
+    loadBox.querySelector(".nm").textContent = name || "";
+    loadBox.style.filter="";
+    if (loadBox.parentElement!==host) host.appendChild(loadBox);
+    loadBox.style.display="flex";
+    loadStart = Date.now();
+    clearInterval(redTmr);
+    redTmr = setInterval(function(){
+      var s=(Date.now()-loadStart)/1000;
+      var h = Math.min(1, Math.max(0, (s-4)/8)); // 4sn sonra kırmızıya
+      loadBox.style.filter = h>0 ? ("hue-rotate(-"+Math.round(h*150)+"deg) saturate("+(1+h*0.6).toFixed(2)+")") : "";
+      if (s>5 && name) vxTicker("Yayın açılıyor, bağlantı biraz yavaş olabilir — Voxora çalışıyor", "warn");
+    }, 500);
+  }
+  function hideLoad(){
+    if(loadBox){ loadBox.style.display="none"; }
+    clearInterval(redTmr);
+  }
+  // otomatik hook: video yüklenirken göster, oynayınca gizle
+  function hook(){
+    D.addEventListener("loadstart", function(e){ if(e.target&&e.target.tagName==="VIDEO"){ var n=""; try{n=(window.current&&window.current.name)||"";}catch(x){} showLoad(n); } }, true);
+    ["playing","canplay","error","abort","emptied"].forEach(function(ev){
+      D.addEventListener(ev, function(e){ if(e.target&&e.target.tagName==="VIDEO"){ if(ev==="playing"||ev==="canplay") hideLoad(); else setTimeout(hideLoad,1200);} }, true);
+    });
+    D.addEventListener("waiting", function(e){ if(e.target&&e.target.tagName==="VIDEO"){ var n="";try{n=(window.current&&window.current.name)||"";}catch(x){} showLoad(n);} }, true);
+  }
+  window.vxLoad = { show: showLoad, hide: hideLoad };
+
+  /* ---- 3) Kırmızı/mavi kayan şerit ---- */
+  var tickEl=null, tickHide=null;
+  function vxTicker(text, mode, ms){
+    if(!tickEl){
+      tickEl = el("div","vx82-tick");
+      tickEl.innerHTML = '<span class="pdot"></span><div class="trk"><span class="mv"></span></div>';
+      D.body.appendChild(tickEl);
+    }
+    tickEl.classList.toggle("warn", mode==="warn");
+    var mv = tickEl.querySelector(".mv");
+    mv.textContent = text + "      " + text;
+    tickEl.classList.add("on");
+    clearTimeout(tickHide);
+    tickHide = setTimeout(function(){ tickEl.classList.remove("on"); }, ms||9000);
+  }
+  window.vxTicker = vxTicker;
+
+  /* ---- 4) Saat / gün çipi (ara sıra) ---- */
+  var GUN=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+  var AY=["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
+  var clockEl=null;
+  function showClock(){
+    if(!clockEl){ clockEl=el("div","vx82-clock"); clockEl.innerHTML='<b></b><span class="d"></span>'; D.body.appendChild(clockEl); }
+    var d=new Date(), p=function(n){return (n<10?"0":"")+n;};
+    clockEl.querySelector("b").textContent = p(d.getHours())+":"+p(d.getMinutes());
+    clockEl.querySelector(".d").textContent = GUN[d.getDay()]+" · "+d.getDate()+" "+AY[d.getMonth()];
+    clockEl.classList.add("on");
+    setTimeout(function(){ clockEl.classList.remove("on"); }, 9000);
+  }
+
+  /* ---- başlat ---- */
+  once(function(){
+    splash();
+    hook();
+    setTimeout(showClock, 4600);            // açılıştan sonra bir kez
+    setInterval(showClock, 240000);         // her 4 dakikada ~9sn
+  });
+})();
+
+</script>
 </body>
 </html>
