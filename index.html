@@ -1411,11 +1411,11 @@ window.vxTablet=function(){ try{ const m=(JSON.parse(localStorage.getItem("dr-se
       <div class="ov-bot vod"><div class="ov-bar"><span id="ovCur">0:00</span><input type="range" id="ovSeek" min="0" max="1000" value="0" aria-label="Konum"><span id="ovDur">0:00</span></div></div></div></div>
     <div class="tv-ctl"><button id="tvPrev" aria-label="Önceki">⏮</button><div class="tv-now"><b id="tvNow">Kanal seçilmedi</b><small id="tvSub">Türkiye</small></div><button id="tvRec" aria-label="Kaydet" title="Kaydet">⏺</button><button id="tvFav" aria-label="Favori">☆</button><button id="tvNext" aria-label="Sonraki">⏭</button><button id="tvFs" aria-label="Tam ekran">⛶</button></div></div>
   <div class="tv-modal" id="tvAdd" hidden><div class="tv-mbox"><h3>Kendi listem</h3>
-    <div class="tv-seg" id="tvAddSeg"><button type="button" data-k="url" class="on">Adres</button><button type="button" data-k="file">Dosya</button><button type="button" data-k="xt">IPTV girişi</button></div>
+    <div class="tv-seg" id="tvAddSeg"><button type="button" data-k="url" class="on">Adres</button><button type="button" data-k="xt">IPTV girişi</button><button type="button" data-k="portal">Portal (MAC)</button><button type="button" data-k="file">Dosya</button></div>
     <input id="tvaName" placeholder="Liste adı" maxlength="40" autocomplete="off">
     <div data-p="url"><input id="tvaUrl" placeholder="https://… (.m3u listesi ya da yayın adresi)" inputmode="url" autocomplete="off"></div>
     <div data-p="file" hidden><input type="file" id="tvaFile" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl"></div>
-    <div data-p="xt" hidden><input id="tvaSrv" placeholder="Sunucu (http://adres:port)" inputmode="url" autocomplete="off"><input id="tvaUser" placeholder="Kullanıcı adı" autocomplete="off"><input id="tvaPass" type="password" placeholder="Şifre" autocomplete="off"></div>
+    <div data-p="xt" hidden><input id="tvaSrv" placeholder="Sunucu (http://adres:port)" inputmode="url" autocomplete="off"><input id="tvaUser" placeholder="Kullanıcı adı" autocomplete="off"><input id="tvaPass" type="password" placeholder="Şifre" autocomplete="off"></div><div data-p="portal" hidden><input id="tvaPortal" placeholder="Portal adresi (http://adres:port/c/)" inputmode="url" autocomplete="off"><div class="tv-macbox">Bu cihazın adı (MAC)<b id="tvaMac">—</b><button type="button" id="tvaMacShare">Beni bağla ekranını aç →</button></div></div>
     <small class="tv-note">Sadece kendi aboneliğinin ya da hakkın olan yayınların adresini ekle. Bilgiler yalnızca bu telefonda saklanır.</small>
     <div class="tv-mact"><button type="button" id="tvaCancel">Vazgeç</button><button type="button" id="tvaSave" class="pri">Kaydet</button></div></div></div>
   <div class="tv-sheet"><div class="tv-sh"><b id="tvListT">Kanallar</b><span id="tvCount"></span></div><div class="tv-strip" id="tvStrip" hidden></div><div class="tv-list" id="tvList"></div></div>
@@ -4734,6 +4734,7 @@ $("#allSetBtn").addEventListener("click", () => { closeDrawer(); tab("ayar"); })
 // (logo artık ses göstergesini açar)
 
 setTheme(load("dr-theme", "analog"));
+window.__vxCar={play:function(x){return play(x);},cur:function(){return current;},favs:function(){return favs;},recent:function(){return recent;},audio:function(){return audio;}};
 if(load("dr-car-mode",false)) drCarMode(true);
 drRestoreAlarm();
 chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderHistory();drLoadHistory();},0);
@@ -4867,6 +4868,7 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
   }
   async function fetchUser(l){
     if(l.type==="file") return l.channels;
+    if(l.type==="portal"){ if(!window.vxPortalLoad){ const e=new Error("x"); e.vx="Portal desteği yüklenemedi."; throw e;} return await window.vxPortalLoad(l); }
     const urls=l.type==="xt"
       ? ["m3u_plus&output=m3u8","m3u_plus","m3u&output=m3u8","m3u_plus&output=ts"].map(q=>l.server+"/get.php?username="+encodeURIComponent(l.user)+"&password="+encodeURIComponent(l.pass)+"&type="+q)
       : [l.url];
@@ -5111,6 +5113,7 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
       else if(still>=6){ stopWd(); wdN++; if(wdN>3){ fail("Yayın kesildi. Sonrakini dene ⏭",my); return; } msg("Yeniden bağlanıyor ("+wdN+"/3)…"); wdAuto=true; play(i,0,curAlt||undefined); } },3000); }
   async function play(i,rt,alt){
     const c=shown[i]; if(!c) return;
+    if(c._portal&&!alt&&!/^https?:/i.test(String(c.url))){ const my0=token; msg("Yayın alınıyor…"); let ru=""; try{ ru=await window.vxPortalLink(c); }catch(e){} if(my0!==token) return; if(!ru){ cur=i; setOn(i); $("#tvNow").textContent=c.name; msg("Yayın alınamadı. Portal ya da abonelik kontrol edilmeli."); return; } alt=ru; }
     if(!wdAuto) wdN=0; wdAuto=false; if(!alt){ altTried=new Set(); const pf=hPref(c); if(pf) alt=pf; } curAlt=alt||null; t0=Date.now();
     try{ const cn=navigator.connection; if(vxs("tvwifi",false) && cn && cn.type==="cellular" && !window.__tvCell){ if(!(await vxAsk("Mobil veri kullanıyorsun","TV videosu çok veri harcar. Yine de izlemek istiyor musun?","İzle"))) return; window.__tvCell=true; setTimeout(()=>{window.__tvCell=false;},600000); } }catch(e){}
     cur=i; curRt=rt||0; const my=++token; if(c&&!rt&&!/^ts:/.test(String(alt||""))) c._tsT=tsPref(c)?1:0;
@@ -5225,7 +5228,7 @@ token++; try{ tvSession(null,"paused"); }catch(x){} try{recStop();}catch(e){} st
     shown=[]; cur=-1; const el=$("#tvList"); $("#tvCount").textContent=myLists.length+" liste";
     el.innerHTML='<button class="tv-addb" id="tvAddOpen" type="button">➕ Liste ekle</button>'+(myLists.length?myLists.map(l=>`<div class="tv-rc" data-lid="${esc(l.id)}"><span class="tv-ph">📁</span><span class="tv-rn"><b>${esc(l.name)}</b><small>${l.type==="xt"?"IPTV girişi":l.type==="file"?(l.channels.length+" kanal · dosya"):"Adres"}</small></span><span class="tv-ra"><button data-a="open" aria-label="Aç">▶</button><button data-a="ldel" aria-label="Sil">🗑</button></span></div>`).join(""):'<div class="tv-empty">Henüz liste yok.<br>Adres, .m3u dosyası ya da IPTV girişi ekleyebilirsin.</div>');
   }
-  function addOpen(){ $("#tvAdd").hidden=false; ["tvaName","tvaUrl","tvaSrv","tvaUser","tvaPass"].forEach(i=>$("#"+i).value=""); $("#tvaFile").value=""; setSeg("url"); }
+  function addOpen(){ $("#tvAdd").hidden=false; ["tvaName","tvaUrl","tvaSrv","tvaUser","tvaPass","tvaPortal"].forEach(i=>{const el=$("#"+i); if(el) el.value="";}); $("#tvaFile").value=""; { const mm=$("#tvaMac"); if(mm&&window.vxMac) mm.textContent=window.vxMac(); } setSeg("url"); }
   function setSeg(k){ $("#tvAddSeg").dataset.k=k; document.querySelectorAll("#tvAddSeg button").forEach(b=>b.classList.toggle("on",b.dataset.k===k)); document.querySelectorAll("#tvAdd [data-p]").forEach(d=>d.hidden=d.dataset.p!==k); }
   async function addSave(){
     const k=$("#tvAddSeg").dataset.k||"url", name=$("#tvaName").value.trim()||"IPTV";
@@ -5233,6 +5236,7 @@ token++; try{ tvSession(null,"paused"); }catch(x){} try{recStop();}catch(e){} st
     try{
       if(k==="url"){ const u=$("#tvaUrl").value.trim(); if(!/^https?:\/\//i.test(u)) return toast("Adres http:// ya da https:// ile başlamalı."); l.url=u; }
       else if(k==="xt"){ let sv=$("#tvaSrv").value.trim().replace(/\/+$/,""); if(sv&&!/^https?:\/\//i.test(sv)) sv="http://"+sv; const us=$("#tvaUser").value.trim(), pw=$("#tvaPass").value; if(!sv||!us||!pw) return toast("Sunucu, kullanıcı adı ve şifre gerekli."); l.server=sv; l.user=us; l.pass=pw; l.type="xt"; }
+      else if(k==="portal"){ let sv=$("#tvaPortal").value.trim().replace(/\/+$/,""); if(sv&&!/^https?:\/\//i.test(sv)) sv="http://"+sv; if(!sv) return toast("Portal adresini yaz."); l.server=sv; l.mac=window.vxMac?window.vxMac():""; l.name=name==="IPTV"?"Portal":name; }
       else { const f=$("#tvaFile").files[0]; if(!f) return toast("Bir dosya seç."); const ch=parse(await f.text()); if(!ch.length) return toast("Dosyada kanal bulunamadı."); l.channels=ch.map(c=>({name:c.name,logo:c.logo,grp:c.grp,url:c.url,geo:false})); l.type="file"; }
     }catch(e){ return toast("Eklenemedi."); }
     myLists.push(l); try{ save("dr-tvlists",myLists); }catch(e){ myLists.pop(); return toast("Telefonda yer yok, liste kaydedilemedi."); }
@@ -5359,8 +5363,10 @@ token++; try{ tvSession(null,"paused"); }catch(x){} try{recStop();}catch(e){} st
     isFav:c=>isFav(c), toggleFav:c=>toggleFav(c), favs:()=>favs,
     ccs:()=>CC.slice(), setCC:c=>{ save("dr-tvcc",c); },
     delList:id=>{ myLists=myLists.filter(x=>x.id!==id); delete cache["l"+id]; idbDel(id); save("dr-tvlists",myLists); },
+    byId:id=>myLists.find(x=>x.id===id),
     refresh:id=>{ const l=myLists.find(x=>x.id===id); if(l) bgRefresh(l,{t:"l",v:id}); },
-    addOpen:()=>addOpen(), hget:u=>hget(u), fs:()=>{ try{ $("#tvFs").click(); }catch(e){} }, isFs:()=>isFs()
+    __plist:()=>myLists,
+    addOpen:()=>addOpen(), addPortal:(sv)=>{ const l={id:"l"+Date.now(),name:"Portal",type:"portal",server:sv,mac:(window.vxMac?window.vxMac():"")}; myLists.push(l); try{ save("dr-tvlists",myLists); }catch(e){ myLists.pop(); return null; } return l.id; }, open:(id)=>{ try{ setMode({t:"l",v:id}); }catch(e){} }, hget:u=>hget(u), fs:()=>{ try{ $("#tvFs").click(); }catch(e){} }, isFs:()=>isFs()
   };
 })();
 
@@ -10398,6 +10404,316 @@ window.vxSpin = function (items, label) {
   }
   // uygulama içi video (dahili oynatıcı kapalıyken): girişi atla
   const v = D.getElementById("tvVideo"); let u0 = "", done = 0; if (v) v.addEventListener("timeupdate", () => { try { const X = window.vxHubX, c = X && X.playing && X.playing(), s = D.getElementById("tvStage"); let b = D.getElementById("vxSk9"); if (!c || c.kind === "canli" || !s || !vxs("vxskip", true) || !(v.duration > 600)) { if (b) b.remove(); return; } if (u0 !== c.url) { u0 = c.url; done = 0; if (b) b.remove(); b = null; } const k = window.vxSkG(c), t = v.currentTime, end = k.t ? k.t / 1000 - 2 : c.kind === "dizi" ? 180 : 100; if (done || t < 2 || t > end) { if (b) b.remove(); return; } if (!b) { b = D.createElement("button"); b.id = "vxSk9"; b.type = "button"; b.textContent = "Girişi atla"; b.addEventListener("click", e => { e.stopPropagation(); done = 1; v.currentTime = k.t ? k.t / 1000 : v.currentTime + 85; b.remove(); }); s.appendChild(b); } } catch (e) {} });
+})();
+</script>
+<script>
+// Kompakt QR (byte modu, ECC M, maske 2, sürüm 1-10) — tarayıcıda çalışır, Node ile de test edilir
+window.vxQR = (function () {
+  var EXP = new Int32Array(512), LOG = new Int32Array(256);
+  for (var i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 285; }
+  for (var i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  function gmul(a, b) { return a && b ? EXP[LOG[a] + LOG[b]] : 0; }
+  function pmul(p, q) { var r = new Array(p.length + q.length - 1).fill(0); for (var i = 0; i < p.length; i++) for (var j = 0; j < q.length; j++) r[i + j] ^= gmul(p[i], q[j]); return r; }
+  function rsGen(n) { var g = [1]; for (var i = 0; i < n; i++) g = pmul(g, [1, EXP[i]]); return g; }
+  function rsEnc(data, n) { var g = rsGen(n), res = data.concat(new Array(n).fill(0)); for (var i = 0; i < data.length; i++) { var c = res[i]; if (c) for (var j = 1; j < g.length; j++) res[i + j] ^= gmul(g[j], c); } return res.slice(data.length); }
+  // [ecc per block, [[blocks,dataCw],...]] for ECC M, versions 1..10
+  var VB = [null,
+    [10, [[1, 16]]], [16, [[1, 28]]], [26, [[1, 44]]], [18, [[2, 32]]], [24, [[2, 43]]],
+    [16, [[4, 27]]], [18, [[4, 31]]], [22, [[2, 38], [2, 39]]], [22, [[3, 36], [2, 37]]], [26, [[4, 43], [1, 44]]]];
+  var ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+  var FMT = ["101010000010010", "101000100100101", "101111001111100", "101101101001011", "100010111111001", "100000011001110", "100111110010111", "100101010100000"];
+  function dataCw(v) { var t = 0; VB[v][1].forEach(function (g) { t += g[0] * g[1]; }); return t; }
+  function pickVer(len) { for (var v = 1; v <= 10; v++) { var cap = (dataCw(v) * 8 - 4 - (v < 10 ? 8 : 16)) >> 3; if (len <= cap) return v; } return 0; }
+  function make(text, MASK) {
+    MASK = MASK == null ? 2 : MASK;
+    var bytes = []; for (var i = 0; i < text.length; i++) { var c = text.charCodeAt(i); if (c < 128) bytes.push(c); else { var e = unescape(encodeURIComponent(text)); bytes = []; for (var k = 0; k < e.length; k++) bytes.push(e.charCodeAt(k)); break; } }
+    var v = pickVer(bytes.length); if (!v) throw "uzun";
+    var cc = v < 10 ? 8 : 16, total = dataCw(v);
+    // bit akışı
+    var bits = []; function put(val, n) { for (var b = n - 1; b >= 0; b--) bits.push((val >> b) & 1); }
+    put(4, 4); put(bytes.length, cc); for (var i = 0; i < bytes.length; i++) put(bytes[i], 8);
+    var cap = total * 8; if (bits.length + 4 <= cap) put(0, 4); while (bits.length % 8) bits.push(0);
+    var dc = []; for (var i = 0; i < bits.length; i += 8) { var b = 0; for (var j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; dc.push(b); }
+    var pad = [236, 17], pi = 0; while (dc.length < total) dc.push(pad[pi++ & 1]);
+    // bloklara böl
+    var blocks = [], ecn = VB[v][0], di = 0;
+    VB[v][1].forEach(function (g) { for (var b = 0; b < g[0]; b++) { var d = dc.slice(di, di + g[1]); di += g[1]; blocks.push({ d: d, e: rsEnc(d, ecn) }); } });
+    var maxD = 0; blocks.forEach(function (b) { maxD = Math.max(maxD, b.d.length); });
+    var inter = [];
+    for (var i = 0; i < maxD; i++) blocks.forEach(function (b) { if (i < b.d.length) inter.push(b.d[i]); });
+    for (var i = 0; i < ecn; i++) blocks.forEach(function (b) { inter.push(b.e[i]); });
+    // matris
+    var n = 17 + v * 4, m = []; for (var i = 0; i < n; i++) { m.push(new Array(n).fill(null)); }
+    function fnd(r, c) { for (var i = -1; i <= 7; i++) for (var j = -1; j <= 7; j++) { var rr = r + i, cc2 = c + j; if (rr < 0 || cc2 < 0 || rr >= n || cc2 >= n) continue; var on = (i >= 0 && i <= 6 && (j === 0 || j === 6)) || (j >= 0 && j <= 6 && (i === 0 || i === 6)) || (i >= 2 && i <= 4 && j >= 2 && j <= 4); m[rr][cc2] = on ? 1 : 0; } }
+    fnd(0, 0); fnd(0, n - 7); fnd(n - 7, 0);
+    for (var i = 8; i < n - 8; i++) { m[6][i] = m[i][6] = (i % 2 === 0) ? 1 : 0; }
+    var ap = ALIGN[v]; for (var a = 0; a < ap.length; a++) for (var b = 0; b < ap.length; b++) { var r = ap[a], c = ap[b]; if (m[r][c] !== null) continue; for (var i = -2; i <= 2; i++) for (var j = -2; j <= 2; j++) m[r + i][c + j] = (Math.max(Math.abs(i), Math.abs(j)) !== 1) ? 1 : 0; }
+    m[n - 8][8] = 1; // dark module
+    // format alanlarını rezerve et
+    function resv() { for (var i = 0; i < 9; i++) { if (m[8][i] === null) m[8][i] = 2; if (m[i][8] === null) m[i][8] = 2; } for (var i = 0; i < 8; i++) { if (m[8][n - 1 - i] === null) m[8][n - 1 - i] = 2; if (m[n - 1 - i][8] === null) m[n - 1 - i][8] = 2; } }
+    resv();
+    // veri yerleştir (nayuki düzeni: yön sütun konumuna bağlı)
+    var di2 = 0;
+    for (var right = n - 1; right > 0; right -= 2) {
+      if (right === 6) right--;
+      var up = ((right + 1) & 2) === 0;
+      for (var vert = 0; vert < n; vert++) {
+        for (var c2 = 0; c2 < 2; c2++) {
+          var cc3 = right - c2, row = up ? (n - 1 - vert) : vert;
+          if (m[row][cc3] !== null) continue;
+          var bit = 0; if (di2 < inter.length * 8) bit = (inter[di2 >> 3] >> (7 - (di2 & 7))) & 1; di2++;
+          var mask = (cc3 % 3 === 0) ? 1 : 0; if (MASK === 0) mask = ((row + cc3) % 2 === 0) ? 1 : 0;
+          m[row][cc3] = bit ^ mask;
+        }
+      }
+    }
+    // format bilgisi (MSB-first: f[0] = en anlamlı bit, m[8][0]'dan başlar)
+    var f = FMT[MASK].split("").map(Number);
+    for (var i = 0; i <= 5; i++) m[8][i] = f[i];
+    m[8][7] = f[6]; m[8][8] = f[7]; m[7][8] = f[8];
+    m[5][8] = f[9]; m[4][8] = f[10]; m[3][8] = f[11]; m[2][8] = f[12]; m[1][8] = f[13]; m[0][8] = f[14];
+    for (var i = 0; i <= 6; i++) m[n - 1 - i][8] = f[i];
+    for (var i = 0; i <= 6; i++) m[8][n - 7 + i] = f[8 + i];
+    m[n - 8][8] = 1;
+    for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) if (m[i][j] === 2) m[i][j] = 0;
+    return m;
+  }
+  make.svg = function (text, px, pad, dark, light) {
+    var m = make(text), n = m.length; px = px || 7; pad = pad == null ? 4 : pad; var s = (n + pad * 2) * px;
+    var r = '<svg xmlns="http://www.w3.org/2000/svg" width="' + s + '" height="' + s + '" viewBox="0 0 ' + s + ' ' + s + '" shape-rendering="crispEdges"><rect width="' + s + '" height="' + s + '" fill="' + (light || "#fff") + '"/><path fill="' + (dark || "#000") + '" d="';
+    for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) if (m[i][j]) r += "M" + ((j + pad) * px) + " " + ((i + pad) * px) + "h" + px + "v" + px + "h-" + px + "z";
+    return r + '"/></svg>';
+  };
+  make.make = make; return make;
+})();
+if (typeof module !== "undefined") module.exports = { get: function () { return window.vxQR; } };
+
+// ================= Voxora: MAC portal (Stalker) + Beni bağla + Araba modu =================
+(function () {
+  var D = document, QR = window.vxQR;
+  var E = function (t) { var d = D.createElement("i"); d.textContent = t == null ? "" : t; return d.innerHTML.replace(/"/g, "&quot;"); };
+  var ld = function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  var sv = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  function toastX(m, ms) { try { if (window.toast) return window.toast(m, ms); } catch (e) {} }
+
+  // ---- sanal MAC: cihaza özel, kalıcı ----
+  window.vxMac = function () {
+    var m = ld("vx-mac", "");
+    if (!/^00:1A:79(:[0-9A-F]{2}){3}$/.test(m)) {
+      var h = "0123456789ABCDEF", s = "00:1A:79";
+      for (var i = 0; i < 3; i++) s += ":" + h[Math.random() * 16 | 0] + h[Math.random() * 16 | 0];
+      m = s; sv("vx-mac", m);
+    }
+    return m;
+  };
+
+  // ---- native HTTP (başlık destekli); tarayıcıda CORS engelinde çalışmaz ----
+  window.vxHttp = async function (url, headers, ms) {
+    var H = null; try { H = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.CapacitorHttp; } catch (e) {}
+    if (H && H.get) {
+      var r = await H.get({ url: url, headers: headers || {}, responseType: "text", connectTimeout: ms || 15000, readTimeout: ms || 20000 });
+      var d = typeof r.data === "string" ? r.data : JSON.stringify(r.data);
+      return { ok: r.status >= 200 && r.status < 300, status: r.status, text: d };
+    }
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, ms || 20000);
+    try { var rr = await fetch(url, { headers: headers || {}, signal: c.signal }); return { ok: rr.ok, status: rr.status, text: await rr.text() }; }
+    finally { clearTimeout(t); }
+  };
+
+  // ---- Stalker portal istemcisi ----
+  var UA = "Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG250 stbapp ver: 2 rev: 369 Safari/533.3";
+  function endpoints(server) {
+    var b = String(server || "").replace(/\s+/g, "").replace(/\/+$/, "");
+    if (!/^https?:\/\//i.test(b)) b = "http://" + b;
+    var m = b.match(/^(https?:\/\/[^\/]+)(\/.*)?$/); if (!m) return [];
+    var host = m[1], path = (m[2] || "").replace(/\/(c|portal\.php|stalker_portal.*)?\/?$/i, "");
+    var pre = host + path;
+    return [pre + "/portal.php", pre + "/stalker_portal/server/load.php", pre + "/c/portal.php", host + "/portal.php", host + "/stalker_portal/server/load.php"];
+  }
+  function hdr(mac, token) {
+    var h = { "User-Agent": UA, "Referer": "", "Accept": "*/*", "X-User-Agent": "Model: MAG250; Link: WiFi", "Cookie": "mac=" + mac + "; stb_lang=en; timezone=Europe/Istanbul" };
+    if (token) h["Authorization"] = "Bearer " + token;
+    return h;
+  }
+  function pj(txt) { try { var j = JSON.parse(txt); return j && j.js !== undefined ? j.js : j; } catch (e) { return null; } }
+  var PT = {}; // portal token/base önbelleği: lid -> {base, token, logoBase}
+  async function portalConnect(l) {
+    var mac = l.mac || window.vxMac(), eps = endpoints(l.server), lastErr = "Portal yanıt vermedi";
+    for (var i = 0; i < eps.length; i++) {
+      var ep = eps[i];
+      try {
+        var r = await window.vxHttp(ep + "?type=stb&action=handshake&token=&JsHttpRequest=1-xml", hdr(mac), 12000);
+        if (!r.ok) { lastErr = "Portal " + r.status + " döndürdü"; continue; }
+        var js = pj(r.text); if (!js || !js.token) { lastErr = "Portal el sıkışması başarısız"; continue; }
+        var token = js.token, base = ep;
+        // profil (bazı portallar zorunlu tutar)
+        try { await window.vxHttp(base + "?type=stb&action=get_profile&hd=1&ver=ImageDescription:%200.2.18-r23;%20ImageDate&num_banks=2&stb_type=MAG250&JsHttpRequest=1-xml", hdr(mac, token), 12000); } catch (e) {}
+        var host = (base.match(/^(https?:\/\/[^\/]+)/) || [])[1] || "";
+        PT[l.id] = { base: base, token: token, mac: mac, logoBase: host + "/stalker_portal/misc/logos/320/" };
+        return PT[l.id];
+      } catch (e) { lastErr = "Bağlanılamadı: " + String(e && e.message || e).slice(0, 80); }
+    }
+    var er = new Error("portal"); er.vx = lastErr + ". Portal adresini ve MAC'in tanıtılıp tanıtılmadığını kontrol et."; throw er;
+  }
+  async function portalCall(l, qs) {
+    var p = PT[l.id]; if (!p) p = await portalConnect(l);
+    var r = await window.vxHttp(p.base + "?" + qs + "&JsHttpRequest=1-xml", hdr(p.mac, p.token), 20000);
+    if (r.status === 401 || r.status === 403 || (r.text && /authorization failed|token/i.test(r.text) && !pj(r.text))) { delete PT[l.id]; p = await portalConnect(l); r = await window.vxHttp(p.base + "?" + qs + "&JsHttpRequest=1-xml", hdr(p.mac, p.token), 20000); }
+    return { js: pj(r.text), p: p, status: r.status };
+  }
+  function logoUrl(lg, base) { lg = String(lg || ""); if (!lg) return ""; if (/^https?:\/\//i.test(lg)) return lg; return base + lg.replace(/^\/+/, ""); }
+  window.vxPortalLoad = async function (l) {
+    var p = await portalConnect(l), out = [], gmap = {};
+    try { var g = (await portalCall(l, "type=itv&action=get_genres")).js; if (Array.isArray(g)) g.forEach(function (x) { gmap[x.id] = x.title; }); } catch (e) {}
+    // kanallar
+    var r = await portalCall(l, "type=itv&action=get_all_channels"); var data = r.js && (r.js.data || r.js);
+    if (Array.isArray(data)) data.forEach(function (c) {
+      var cmd = c.cmd || (c.cmds && c.cmds[0] && c.cmds[0].url) || "";
+      out.push({ name: c.name || c.title || "Kanal", logo: logoUrl(c.logo, p.logoBase), grp: gmap[c.tv_genre_id] || c.category || "Canlı TV", url: "portal:" + l.id + ":" + (c.id || out.length), _portal: l.id, _cmd: cmd, cid: c.id, kind: "canli", geo: false });
+    });
+    if (!out.length) { var er = new Error("bos"); er.vx = "Portal bağlandı ama kanal gelmedi (abonelik ya da MAC tanıtımı kontrol edilmeli)."; throw er; }
+    return out;
+  };
+  window.vxPortalListById = function (id) { try { return window.vxTvApi && window.vxTvApi.byId ? window.vxTvApi.byId(id) : null; } catch (e) { return null; } };
+  window.vxPortalLink = async function (c) {
+    var lid = c._portal; if (!lid) return c.url;
+    var L = (window.vxPortalListById && window.vxPortalListById(lid)) || { id: lid, server: c._server, mac: c._mac };
+    try {
+      var r = await portalCall(L, "type=itv&action=create_link&cmd=" + encodeURIComponent(c._cmd || ("ffmpeg " + c.cid)) + "&forced_storage=undefined&disable_ad=0");
+      var cmd = r.js && (r.js.cmd || (r.js.data && r.js.data.cmd));
+      if (cmd) { cmd = String(cmd).replace(/^(ffmpeg|auto)\s+/i, "").trim(); var mm = cmd.match(/https?:\/\/\S+/); return mm ? mm[0] : cmd; }
+    } catch (e) {}
+    var mm2 = String(c._cmd || "").match(/https?:\/\/\S+/); return mm2 ? mm2[0] : "";
+  };
+
+  // ---- Beni bağla ekranı (sinematik) ----
+  var UN = "https://images.unsplash.com/photo-", css = D.createElement("style");
+  css.textContent =
+    "#vxCon{position:fixed;inset:0;z-index:4200;background:#05070e;color:#fff;overflow:auto;-webkit-overflow-scrolling:touch;font-family:inherit}" +
+    "#vxCon .hero{position:relative;min-height:38vh;display:flex;flex-direction:column;justify-content:flex-end;padding:22px 20px 18px;overflow:hidden}" +
+    "#vxCon .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.5}#vxCon .hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,14,.3),rgba(5,7,14,.95));z-index:1}" +
+    "#vxCon .hero>*{position:relative;z-index:2}#vxCon .k{font:800 12px system-ui;letter-spacing:.22em;color:#8fd6ff;text-transform:uppercase}" +
+    "#vxCon h1{margin:8px 0 6px;font:900 30px/1.05 VxSerif,Georgia,serif;text-wrap:balance}#vxCon .hero p{margin:0;opacity:.85;font-size:14.5px;line-height:1.5;max-width:30em}" +
+    "#vxCon .bd{padding:20px;max-width:620px;margin:0 auto;display:grid;gap:16px}" +
+    "#vxCon .card{background:rgba(255,255,255,.05);border-radius:24px;padding:20px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}" +
+    "#vxCon .card h2{margin:0 0 4px;font:800 19px VxSerif,Georgia,serif}#vxCon .card .s{opacity:.7;font-size:13px;margin:0 0 14px;line-height:1.45}" +
+    "#vxCon .mac{display:flex;align-items:center;justify-content:center;gap:10px;font:900 27px/1 ui-monospace,Menlo,monospace;letter-spacing:.03em;background:rgba(0,0,0,.3);border-radius:16px;padding:18px 12px;text-align:center;word-break:break-all}" +
+    "#vxCon .qr{display:flex;justify-content:center;margin:16px 0 4px}#vxCon .qr svg{width:210px;height:210px;border-radius:14px;background:#fff;padding:10px;box-sizing:content-box}" +
+    "#vxCon input{width:100%;box-sizing:border-box;border:0;border-radius:16px;background:rgba(255,255,255,.08);color:#fff;font:600 17px system-ui;padding:16px 17px;outline:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}#vxCon input:focus{box-shadow:inset 0 0 0 2px #8fd6ff}" +
+    "#vxCon .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}#vxCon button.b{flex:1;min-width:130px;border:0;border-radius:16px;min-height:54px;font:800 16px system-ui;display:flex;align-items:center;justify-content:center;gap:9px;background:rgba(255,255,255,.1);color:#fff}" +
+    "#vxCon button.b.p{background:linear-gradient(135deg,#eaf6ff,#9cc8ff);color:#0a1020}#vxCon button.b.wa{background:#25d366;color:#05210f}#vxCon button.b:active{transform:scale(.97)}" +
+    "#vxCon .x{position:fixed;top:14px;right:14px;z-index:5;width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:20px}" +
+    "#vxCon ol{margin:6px 0 0;padding-left:20px;line-height:1.7;font-size:14px;opacity:.9}#vxCon svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}";
+  D.head.appendChild(css);
+  var waIco = '<svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M8.5 8.3c.3-.6.6-.6.9-.6h.6c.2 0 .4 0 .6.5l.7 1.7c.1.3 0 .5-.1.7l-.4.5c-.1.2-.2.3 0 .6a6 6 0 0 0 2.6 2.3c.3.1.4 0 .6-.1l.6-.7c.2-.2.4-.1.6 0l1.5.8c.3.1.4.3.4.5 0 .9-.9 1.6-1.6 1.6a7.3 7.3 0 0 1-6.8-5.6c-.2-.9 0-1.6.3-2z" fill="currentColor" stroke="none"/></svg>';
+  var cpIco = '<svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>';
+
+  function portalList(server) { try { return window.vxTvApi && window.vxTvApi.addPortal ? window.vxTvApi.addPortal(server) : null; } catch (e) { return null; } }
+  window.vxConnect = function () {
+    if (D.getElementById("vxCon")) return;
+    var mac = window.vxMac();
+    var w = D.createElement("div"); w.id = "vxCon";
+    w.innerHTML =
+      '<button class="x" aria-label="Kapat">\u2715</button>' +
+      '<div class="hero"><img alt="" src="' + UN + '1593784991188-c899ca07263b?w=900&h=600&fit=crop&q=70"><div class="k">Televizyona bağlan</div><h1>Tek seferde bağlan</h1><p>Voxora cihazının adını (MAC) gösterir. Onu yayıncına gönder, aboneliğini bu cihaza tanıtsın; sonra kanalların kendiliğinden gelir. Şifren bu bağlantıdan geçmez.</p></div>' +
+      '<div class="bd">' +
+        '<div class="card"><h2>1. Cihazının adı</h2><p class="s">Bu numara yalnız senin cihazına ait. Yayıncının bunu panelinde tanıtması gerekiyor.</p>' +
+          '<div class="mac" id="vxConMac">' + E(mac) + '</div>' +
+          '<div class="qr">' + QR.svg(mac, 6, 1, "#0a1020") + '</div>' +
+          '<div class="row"><button class="b wa" data-wa>' + waIco + 'WhatsApp\u2019tan gönder</button><button class="b" data-cp>' + cpIco + 'Kopyala</button></div></div>' +
+        '<div class="card"><h2>2. Portal adresi</h2><p class="s">Yayıncının verdiği adresi yaz. Sadece bir kez gerekir.</p>' +
+          '<input id="vxConUrl" type="text" inputmode="url" autocomplete="off" placeholder="http://adres:port/c/"><div class="row"><button class="b p" data-go>Bağlan ve kanalları getir</button></div>' +
+          '<ol><li>MAC\u2019i yayıncına gönder.</li><li>Portal adresini yukarı yaz.</li><li>\u201cBağlan\u201d de, kanalların gelsin.</li></ol></div>' +
+      '</div>';
+    D.body.appendChild(w);
+    var share = "Voxora cihaz MAC: " + mac + (/* portal eklenmişse */ "") + "\nBunu aboneliğime tanıtır mısın?";
+    w.querySelector(".x").onclick = function () { w.remove(); };
+    w.querySelector("[data-wa]").onclick = function () { try { window.open("https://wa.me/?text=" + encodeURIComponent(share), "_blank"); } catch (e) {} };
+    w.querySelector("[data-cp]").onclick = function () { try { navigator.clipboard.writeText(mac); toastX("MAC kopyalandı \u2713"); } catch (e) { toastX(mac); } };
+    w.querySelector("[data-go]").onclick = function () {
+      var u = w.querySelector("#vxConUrl").value.trim(); if (!u) { toastX("Portal adresini yaz."); return; }
+      var id = portalList(u);
+      if (id) { toastX("Portal eklendi, kanallar getiriliyor\u2026", 4000); w.remove(); try { window.vxTvApi.open(id); } catch (e) {} }
+      else toastX("Portal eklenemedi.");
+    };
+  };
+
+  // ---- Araba modu: yatay, dev kartlı, sesle sürülen ----
+  var carCss = D.createElement("style");
+  carCss.textContent =
+    "#vxCarM{position:fixed;inset:0;z-index:4300;background:radial-gradient(130% 80% at 50% 0,#17233f,#05070e 70%);color:#fff;display:flex;flex-direction:column;font-family:inherit;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}" +
+    "#vxCarM .top{display:flex;align-items:center;gap:14px;padding:14px 18px}#vxCarM .top b{font:900 20px VxSerif,Georgia,serif}#vxCarM .top .sp{flex:1}" +
+    "#vxCarM button{border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:22px;font:inherit}#vxCarM button:active{transform:scale(.96)}" +
+    "#vxCarM .ib{width:52px;height:52px;display:grid;place-items:center;font-size:22px;border-radius:50%}" +
+    "#vxCarM .now{flex:1;display:flex;align-items:center;gap:22px;padding:6px 26px;min-height:0}" +
+    "#vxCarM .art{width:30vh;height:30vh;max-width:40vw;border-radius:30px;background:#1b2440 center/cover;box-shadow:0 24px 60px rgba(0,0,0,.6);flex:none}" +
+    "#vxCarM .meta{flex:1;min-width:0}#vxCarM .meta small{font:800 13px system-ui;letter-spacing:.16em;color:#8fd6ff;text-transform:uppercase}" +
+    "#vxCarM .meta b{display:block;font:900 min(7vw,46px)/1.05 VxSerif,Georgia,serif;margin:8px 0;max-height:2.2em;overflow:hidden}#vxCarM .meta span{opacity:.75;font-size:16px}" +
+    "#vxCarM .ctr{display:flex;align-items:center;gap:18px;padding:10px 26px 4px}#vxCarM .ctr .big{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:#fff;color:#0a1020}#vxCarM .ctr .r{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:24px}#vxCarM .ctr .sp{flex:1}" +
+    "#vxCarM .voice{min-height:62px;padding:0 26px;border-radius:999px;display:inline-flex;align-items:center;gap:12px;font:800 18px system-ui;background:linear-gradient(135deg,#eaf6ff,#9cc8ff);color:#0a1020}" +
+    "#vxCarM .rail{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;padding:10px 18px 20px;scroll-snap-type:x proximity}#vxCarM .rail::-webkit-scrollbar{display:none}" +
+    "#vxCarM .fc{flex:none;width:30vw;max-width:220px;min-width:150px;aspect-ratio:16/10;border-radius:22px;position:relative;overflow:hidden;background:#1b2440 center/cover;scroll-snap-align:start;padding:0;box-shadow:0 14px 30px rgba(0,0,0,.45)}" +
+    "#vxCarM .fc::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(5,7,14,.85))}#vxCarM .fc b{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:12px;text-align:left;font:900 17px/1.15 VxSerif,Georgia,serif}" +
+    "#vxCarM svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#vxCarM .big svg.i{width:34px;height:34px;fill:currentColor;stroke:none}";
+  D.head.appendChild(carCss);
+  var ICO = {
+    play: '<svg class="i" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
+    pause: '<svg class="i" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>',
+    next: '<svg class="i" viewBox="0 0 24 24"><path d="M6 5l9 7-9 7z" fill="currentColor" stroke="none"/><rect x="16.5" y="5" width="2.4" height="14" rx="1" fill="currentColor" stroke="none"/></svg>',
+    prev: '<svg class="i" viewBox="0 0 24 24"><path d="M18 5l-9 7 9 7z" fill="currentColor" stroke="none"/><rect x="5.1" y="5" width="2.4" height="14" rx="1" fill="currentColor" stroke="none"/></svg>',
+    mic: '<svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>',
+    x: '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  };
+  var carRun = false, carT = 0;
+  function favStations() { var B = window.__vxCar || {}; try { var a = (B.favs ? B.favs() : []).filter(function (s) { return s && s.stream; }); if (a.length) return a.slice(0, 12); } catch (e) {} try { return (B.recent ? B.recent() : []).filter(function (s) { return s && s.stream; }).slice(0, 12); } catch (e) {} return []; }
+  function carArt(s) { if (s && (s.logo || s.favicon)) return s.logo || s.favicon; var n = (s && s.name) || "radyo", h = 7; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) >>> 0; var P = ["1511671782779-c97d3d27a1d4", "1518609878373-06d740f60d8b", "1483000805330-4eaf0a0d82da", "1616714109948-c74fe5029a4d", "1598488035139-bdbb2231ce04"]; return UN + P[h % P.length] + "?w=600&h=600&fit=crop&q=72"; }
+  function voiceCar(btn) {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { toastX("Sesli komut bu cihazda yok."); return; }
+    try { var r = new SR(); r.lang = "tr-TR"; btn.style.opacity = .5; r.onresult = function (e) { var t = e.results[0][0].transcript; try { if (window.vxC && window.vxC.smart) { } } catch (x) {} carSearch(t); }; r.onend = r.onerror = function () { btn.style.opacity = 1; }; r.start(); } catch (e) { toastX("Dinlenemedi."); }
+  }
+  async function carSearch(q) {
+    q = String(q || "").trim(); if (!q) return; toastX("Aranıyor: " + q, 2500);
+    try { if (window.vxC && window.vxC.sCmd) { window.vxC.sCmd(q); return; } } catch (e) {}
+    try { var B = window.__vxCar || {}, a = (B.favs ? B.favs() : []).concat(B.recent ? B.recent() : []).filter(function (s) { return s && s.stream && String(s.name).toLocaleLowerCase("tr").indexOf(q.toLocaleLowerCase("tr")) >= 0; }); if (a[0] && B.play) { B.play(a[0]); return; } } catch (e) {}
+    toastX("\u201c" + q + "\u201d bulunamadı. Favorilerinden birini seç.", 3500);
+  }
+  function carDraw() {
+    var w = D.getElementById("vxCarM"); if (!w) return;
+    var B = window.__vxCar || {}, c = B.cur && B.cur(), playing = false, au = B.audio && B.audio(); try { playing = c && au && !au.paused; } catch (e) {}
+    var art = w.querySelector(".art"), u = carArt(c); if (art._u !== u) { art._u = u; art.style.backgroundImage = 'url("' + String(u).replace(/["\\\n]/g, "") + '")'; }
+    w.querySelector(".meta b").textContent = (c && c.name) || "Bir şey seç";
+    var sub = ""; try { var ns = D.getElementById("nps"); sub = ns ? (ns.textContent || "").trim() : ""; if (/bağlan|yükleniyor|devam et|kaldığın/i.test(sub)) sub = ""; } catch (e) {} w.querySelector(".meta span").textContent = sub || (c ? "Radyo" : "Favorilerinden başla");
+    w.querySelector(".big").innerHTML = playing ? ICO.pause : ICO.play;
+  }
+  window.vxCar = function (on) {
+    if (on === false) { var o = D.getElementById("vxCarM"); if (o) o.remove(); carRun = false; clearInterval(carT); return; }
+    if (D.getElementById("vxCarM")) return;
+    try { if (window.drCarMode) { } } catch (e) {}
+    var fav = favStations();
+    var w = D.createElement("div"); w.id = "vxCarM";
+    w.innerHTML =
+      '<div class="top"><button class="ib" data-x aria-label="Çık">' + ICO.x + '</button><b>Araba modu</b><div class="sp"></div><button class="voice" data-voice>' + ICO.mic + 'Söyle</button></div>' +
+      '<div class="now"><div class="art"></div><div class="meta"><small>Şimdi çalıyor</small><b>\u2026</b><span></span></div></div>' +
+      '<div class="ctr"><button class="r" data-prev aria-label="Önceki">' + ICO.prev + '</button><button class="big" data-pp aria-label="Oynat, durdur">' + ICO.play + '</button><button class="r" data-next aria-label="Sonraki">' + ICO.next + '</button><div class="sp"></div></div>' +
+      '<div class="rail">' + fav.map(function (s, i) { return '<button class="fc" data-f="' + i + '" style="background-image:url(\'' + String(carArt(s)).replace(/['\\]/g, "") + '\')"><b>' + E(s.name) + '</b></button>'; }).join("") + (fav.length ? "" : '<div style="opacity:.6;padding:20px">Favori radyon yok. Önce birkaç radyoyu favoriye ekle.</div>') + '</div>';
+    D.body.appendChild(w); carRun = true;
+    try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function () {}); } catch (e) {}
+    w.querySelector("[data-x]").onclick = function () { window.vxCar(false); try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {} };
+    w.querySelector("[data-voice]").onclick = function () { voiceCar(this); };
+    w.querySelector("[data-pp]").onclick = function () { try { var B = window.__vxCar || {}, au = B.audio && B.audio(); if (B.cur && B.cur()) { if (au && au.paused) au.play(); else if (au) au.pause(); } else if (fav[0] && B.play) B.play(fav[0]); } catch (e) {} setTimeout(carDraw, 60); };
+    var step = function (d) { try { var B = window.__vxCar || {}, cc = B.cur && B.cur(), a = favStations(), ci = a.findIndex(function (s) { return cc && s.stream === cc.stream; }); var ni = ci < 0 ? 0 : (ci + d + a.length) % a.length; if (a[ni] && B.play) B.play(a[ni]); } catch (e) {} setTimeout(carDraw, 80); };
+    w.querySelector("[data-prev]").onclick = function () { step(-1); };
+    w.querySelector("[data-next]").onclick = function () { step(1); };
+    w.querySelector(".rail").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (b && fav[+b.dataset.f] && window.__vxCar) { window.__vxCar.play(fav[+b.dataset.f]); setTimeout(carDraw, 80); } });
+    carDraw(); clearInterval(carT); carT = setInterval(carDraw, 1500);
+  };
+
+  // giriş noktaları: Araç modu düğmesi -> cinematic araba modu; Beni bağla düğmesi
+  D.addEventListener("click", function (e) {
+    var cm = e.target.closest && e.target.closest("#carModeBtn");
+    if (cm) { e.preventDefault(); e.stopImmediatePropagation(); window.vxCar(true); return; }
+    if (e.target.closest && e.target.closest("#tvaMacShare,[data-vxconnect]")) { e.preventDefault(); e.stopImmediatePropagation(); window.vxConnect(); return; }
+  }, true);
 })();
 </script>
 </body>
