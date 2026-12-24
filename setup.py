@@ -1687,8 +1687,12 @@ public class VxPlayerActivity extends Activity {
     private android.media.audiofx.DynamicsProcessing dpx;
     private android.app.AlertDialog menu;
     private String[] yedek() { return LY != null && li < LY.length ? LY[li] : null; }
-    private boolean yedekVar() { String[] y = yedek(); return y != null && yd < y.length; }
-    private void yedegeGec() { yd++; lt = 0; alt = false; yazi(lad() + "   \u00b7   yedek yay\u0131n deneniyor\u2026", 4000); lyukle(); }
+    private int den = 0; private long hazirT = 0;
+    private boolean tekHat() { return LU != null && LU[li].matches("(?i).*//[^/]+/(live/)?[^/]+/[^/]+/\\d+(\\.(ts|m3u8))?(\\?.*)?$"); }
+    // kanal basina en fazla 3 baglanti (ilk + 2 deneme); 30 sn saglam oynadiysa hak yenilenir
+    private boolean hak() { long n = android.os.SystemClock.uptimeMillis(); if (hazirT > 0 && n - hazirT > 30000) den = 0; hazirT = 0; return ++den <= 2; }
+    private boolean yedekVar() { String[] y = yedek(); return !tekHat() && y != null && yd < y.length; }
+    private void yedegeGec() { yd++; den = 0; lt = 0; alt = false; yazi(lad() + "   \u00b7   yedek yay\u0131n deneniyor\u2026", 4000); lyukle(); }
     private final Runnable takil = new Runnable() { @Override public void run() { if (live && player != null && player.getPlaybackState() == Player.STATE_BUFFERING && yedekVar()) yedegeGec(); } };
     private void saglik(boolean ok) {
         try {
@@ -1763,7 +1767,7 @@ public class VxPlayerActivity extends Activity {
     private void yazi(String t, int ms) { title.setText(t); title.setVisibility(View.VISIBLE); title.removeCallbacks(lgiz); if (ms > 0) title.postDelayed(lgiz, ms); }
     private final Runnable lgiz = new Runnable() { @Override public void run() { title.setVisibility(View.GONE); } };
     private String lad() { int k = bul(MU, LU[li]); return ((k >= 0 ? k : li) + 1) + "   " + LN[li]; }
-    private final Runnable lac = new Runnable() { @Override public void run() { lt = 0; alt = false; yd = 0; bildirilen = ""; isle(); lyukle(); } };
+    private final Runnable lac = new Runnable() { @Override public void run() { lt = 0; den = 0; hazirT = 0; alt = false; yd = 0; bildirilen = ""; isle(); lyukle(); } };
     private final Runnable lsay = new Runnable() { @Override public void run() { try { int k = Integer.parseInt(num) - 1; num = ""; if (MU != null && MU.length > 0) { if (k >= 0 && k < MU.length) git(MU[k], MN[k]); else yazi((k + 1) + "   \u00b7   Kanallar\u0131m listende " + MU.length + " kanal var", 3000); } else if (k >= 0 && k < LU.length) { li = k; yazi(lad(), 4000); lac.run(); } else yazi(lad(), 2500); } catch (Exception e) { num = ""; } } };
     private void lgec(int d) { li = (li + d + LU.length) % LU.length; yazi(lad(), 4000); perdeAc(); title.removeCallbacks(takil); title.removeCallbacks(lac); if (player != null) player.stop(); title.postDelayed(lac, 380); }
     // ---- kanal gecis perdesi: sinyal veren Voxora V + durum yazisi ----
@@ -1836,10 +1840,11 @@ public class VxPlayerActivity extends Activity {
     }
     private void lhata(PlaybackException e) {
         if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) { player.seekToDefaultPosition(); player.prepare(); return; }
+        if (!hak()) { if (yedekVar()) { yedegeGec(); return; } saglik(false); title.removeCallbacks(takil); player.stop(); title.setVisibility(View.GONE); perdeYaz("A\u00e7\u0131lmad\u0131. Ba\u011flant\u0131n\u0131 korumak i\u00e7in denemeyi durdurdum.\n\u25b2\u25bc ba\u015fka kanal   \u00b7   \u25c0 liste", true); return; }
         lt++;
         String k = kind(e);
         if (lt == 1 || lt == 3) { if (LU[li].contains("/live/") || LU[li].matches("(?i).*\\.(ts|m3u8)(\\?.*)?$")) alt = !alt; }
-        if (lt <= (yedekVar() ? 2 : 4)) { yazi(lad() + "   \u00b7   ba\u011flan\u0131yor\u2026", 0); final int n = li; title.postDelayed(new Runnable() { @Override public void run() { if (n == li) lyukle(); } }, lt < 2 ? 300 : 2500); perdeYaz("Yeniden ba\u011flan\u0131yor\u2026 (" + lt + ")", false); return; }
+        if (lt <= (yedekVar() ? 2 : 4)) { yazi(lad() + "   \u00b7   ba\u011flan\u0131yor\u2026", 0); final int n = li; title.postDelayed(new Runnable() { @Override public void run() { if (n == li) lyukle(); } }, lt < 2 ? 3000 : 6000); perdeYaz("Yeniden ba\u011flan\u0131yor\u2026 (" + lt + ")", false); return; }
         if (yedekVar()) { final int n2 = li; title.postDelayed(new Runnable() { @Override public void run() { if (n2 == li) yedegeGec(); } }, 300); return; }
         saglik(false); title.setVisibility(View.GONE); perdeYaz("A\u00e7\u0131lmad\u0131" + (k.startsWith("http") ? " (" + k.substring(4) + ")" : "") + "\n\u25b2\u25bc ba\u015fka kanal   \u00b7   \u25c0 liste", true);
     }
@@ -1915,7 +1920,7 @@ public class VxPlayerActivity extends Activity {
         }
         player.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int s) {
-                if (live) { title.removeCallbacks(takil); if (s == Player.STATE_BUFFERING) title.postDelayed(takil, 15000); if (s == Player.STATE_READY) { saglik(true); denge(); perdeKapat(); if (lt > 0) yazi(lad(), 3000); lt = 0; } else if (s == Player.STATE_ENDED) { final int n = li; title.postDelayed(new Runnable() { @Override public void run() { if (n == li) lyukle(); } }, 800); } return; }
+                if (live) { title.removeCallbacks(takil); if (s == Player.STATE_BUFFERING) title.postDelayed(takil, 15000); if (s == Player.STATE_READY) { if (hazirT == 0) hazirT = android.os.SystemClock.uptimeMillis(); saglik(true); denge(); perdeKapat(); if (lt > 0) yazi(lad(), 3000); lt = 0; } else if (s == Player.STATE_ENDED) { if (hak()) { final int n = li; title.postDelayed(new Runnable() { @Override public void run() { if (n == li) lyukle(); } }, 3000); } else { title.removeCallbacks(takil); player.stop(); title.setVisibility(View.GONE); perdeYaz("A\u00e7\u0131lmad\u0131. Ba\u011flant\u0131n\u0131 korumak i\u00e7in denemeyi durdurdum.\n\u25b2\u25bc ba\u015fka kanal   \u00b7   \u25c0 liste", true); } } return; }
                 if (s == Player.STATE_ENDED) { ended = true; done(); }
             }
             @Override public void onPlayerError(PlaybackException e) {
