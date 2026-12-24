@@ -1657,10 +1657,10 @@ public class VxPlayerActivity extends Activity {
         try {
             final FrameLayout r = (FrameLayout) pv.getParent(); if (msj != null) r.removeView(msj);
             final float dp = getResources().getDisplayMetrics().density; final int h = (int) (50 * dp), W = r.getWidth();
-            final FrameLayout b = new FrameLayout(this); msj = b; b.setBackgroundColor(0xFFCF1529); b.setClipChildren(true);
+            final FrameLayout b = new FrameLayout(this); msj = b; b.setBackgroundColor(0xFF1B2A47); b.setClipChildren(true);
             final TextView m = new TextView(this); m.setText(t); m.setTextColor(Color.WHITE); m.setTextSize(22); m.setSingleLine(true); m.setTypeface(android.graphics.Typeface.DEFAULT_BOLD); m.setGravity(Gravity.CENTER_VERTICAL);
             final int L = (int) m.getPaint().measureText(t) + (int) (24 * dp); b.addView(m, new FrameLayout.LayoutParams(L, h)); m.setTranslationX(W);
-            TextView k = new TextView(this); k.setText("\u25cf  MESAJ"); k.setTextColor(0xFFC01024); k.setBackgroundColor(Color.WHITE); k.setTextSize(15); k.setTypeface(android.graphics.Typeface.DEFAULT_BOLD); k.setGravity(Gravity.CENTER); int a = (int) (18 * dp); k.setPadding(a, 0, a, 0);
+            TextView k = new TextView(this); k.setText("\u25cf  MESAJ"); k.setTextColor(0xFF10203C); k.setBackgroundColor(Color.WHITE); k.setTextSize(15); k.setTypeface(android.graphics.Typeface.DEFAULT_BOLD); k.setGravity(Gravity.CENTER); int a = (int) (18 * dp); k.setPadding(a, 0, a, 0);
             b.addView(k, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, h));
             r.addView(b, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, h, Gravity.BOTTOM)); b.setTranslationY(h); b.animate().translationY(0f).setDuration(420);
             final android.animation.ObjectAnimator o = android.animation.ObjectAnimator.ofFloat(m, "translationX", (float) W, (float) -L); long d = (long) ((W + L) / (120 * dp) * 1000);
@@ -1674,37 +1674,63 @@ public class VxPlayerActivity extends Activity {
     private final Runnable lac = new Runnable() { @Override public void run() { lt = 0; alt = false; yd = 0; bildirilen = ""; isle(); lyukle(); } };
     private final Runnable lsay = new Runnable() { @Override public void run() { try { int k = Integer.parseInt(num) - 1; num = ""; if (MU != null && MU.length > 0) { if (k >= 0 && k < MU.length) git(MU[k], MN[k]); else yazi((k + 1) + "   \u00b7   Kanallar\u0131m listende " + MU.length + " kanal var", 3000); } else if (k >= 0 && k < LU.length) { li = k; yazi(lad(), 4000); lac.run(); } else yazi(lad(), 2500); } catch (Exception e) { num = ""; } } };
     private void lgec(int d) { li = (li + d + LU.length) % LU.length; yazi(lad(), 4000); perdeAc(); title.removeCallbacks(takil); title.removeCallbacks(lac); if (player != null) player.stop(); title.postDelayed(lac, 380); }
-    // ---- kanal gecis perdesi: siyah ekran yerine Voxora V + kanal adi ----
-    private FrameLayout perde; private TextView perdeV, perdeAd; private android.animation.ObjectAnimator perdeAn;
+    // ---- kanal gecis perdesi: sinyal veren Voxora V + durum yazisi ----
+    static class SinyalV extends View {
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path y = new android.graphics.Path();
+        boolean durgun = false;
+        SinyalV(android.content.Context c) { super(c); }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            float k = Math.min(getWidth(), getHeight()) / 512f;
+            c.save(); c.scale(k, k);
+            p.setStyle(android.graphics.Paint.Style.STROKE); p.setStrokeCap(android.graphics.Paint.Cap.ROUND); p.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+            p.setStrokeWidth(60); p.setColor(0xFF9ED8FF); y.reset(); y.moveTo(103, 150); y.lineTo(256, 440); y.lineTo(409, 150); c.drawPath(y, p);
+            int faz = (int) ((android.os.SystemClock.uptimeMillis() / 300) % 4);
+            float[][] q = { {205, 196, 140, 307}, {171, 168, 68, 341}, {137, 140, 0, 375} };
+            p.setStrokeWidth(20);
+            for (int i = 0; i < 3; i++) {
+                p.setColor(!durgun && faz > i ? 0xFFFF8F50 : 0x40FF8F50);
+                y.reset(); y.moveTo(q[i][0], q[i][1]); y.quadTo(256, q[i][2], q[i][3], q[i][1]); c.drawPath(y, p);
+            }
+            p.setStyle(android.graphics.Paint.Style.FILL); p.setColor(0xFFFF8055); c.drawCircle(256, 228, 26, p);
+            c.restore();
+            if (!durgun) postInvalidateDelayed(120);
+        }
+    }
+    private FrameLayout perde; private SinyalV perdeV; private TextView perdeAd, perdeDur;
     private void perdeKur(FrameLayout root, float dp) {
         try {
             perde = new FrameLayout(this);
             perde.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF0A1630, 0xFF05080F, 0xFF1A0F3A}));
-            perdeV = new TextView(this); perdeV.setText("V"); perdeV.setTextColor(0xFF7FD4FF); perdeV.setTextSize(110); perdeV.setGravity(Gravity.CENTER);
-            perdeV.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD)); perdeV.setShadowLayer(48, 0, 0, 0xFF2F6BFF);
-            perde.addView(perdeV, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+            android.widget.LinearLayout kol = new android.widget.LinearLayout(this); kol.setOrientation(android.widget.LinearLayout.VERTICAL); kol.setGravity(Gravity.CENTER_HORIZONTAL);
+            perdeV = new SinyalV(this);
+            kol.addView(perdeV, new android.widget.LinearLayout.LayoutParams((int) (150 * dp), (int) (150 * dp)));
             perdeAd = new TextView(this); perdeAd.setTextColor(0xFFEEF4FB); perdeAd.setTextSize(24); perdeAd.setSingleLine(true); perdeAd.setEllipsize(android.text.TextUtils.TruncateAt.END); perdeAd.setGravity(Gravity.CENTER);
-            perdeAd.setPadding((int) (24 * dp), 0, (int) (24 * dp), (int) (64 * dp));
-            perde.addView(perdeAd, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
+            perdeAd.setPadding((int) (24 * dp), (int) (8 * dp), (int) (24 * dp), 0);
+            kol.addView(perdeAd, new android.widget.LinearLayout.LayoutParams(android.widget.LinearLayout.LayoutParams.MATCH_PARENT, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT));
+            perdeDur = new TextView(this); perdeDur.setTextColor(0xFFAFC4E8); perdeDur.setTextSize(18); perdeDur.setGravity(Gravity.CENTER);
+            perdeDur.setPadding((int) (24 * dp), (int) (8 * dp), (int) (24 * dp), 0);
+            kol.addView(perdeDur, new android.widget.LinearLayout.LayoutParams(android.widget.LinearLayout.LayoutParams.MATCH_PARENT, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT));
+            perde.addView(kol, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
             perde.setVisibility(View.GONE);
             root.addView(perde, 1, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-            perdeAn = android.animation.ObjectAnimator.ofPropertyValuesHolder(perdeV, android.animation.PropertyValuesHolder.ofFloat("scaleX", 1f, 1.18f), android.animation.PropertyValuesHolder.ofFloat("scaleY", 1f, 1.18f), android.animation.PropertyValuesHolder.ofFloat("alpha", 1f, 0.55f));
-            perdeAn.setDuration(700); perdeAn.setRepeatCount(android.animation.ValueAnimator.INFINITE); perdeAn.setRepeatMode(android.animation.ValueAnimator.REVERSE);
         } catch (Exception e) { perde = null; }
     }
-    private final Runnable perdeKirmizi = new Runnable() { @Override public void run() { if (perdeV != null) perdeV.setTextColor(0xFFFF6B6B); } };
     private void perdeAc() {
         if (perde == null || !live) return;
         try {
-            perdeAd.setText(LN[li]); perdeV.setTextColor(0xFF7FD4FF); perde.removeCallbacks(perdeKirmizi); perde.postDelayed(perdeKirmizi, 5000);
+            perdeAd.setText(LN[li]); perdeDur.setText("Ba\u011flan\u0131yor\u2026"); perdeV.durgun = false; perdeV.invalidate();
             perde.animate().cancel();
             if (perde.getVisibility() != View.VISIBLE) { perde.setAlpha(0f); perde.setVisibility(View.VISIBLE); perde.animate().alpha(1f).setDuration(160).start(); } else perde.setAlpha(1f);
-            if (!perdeAn.isStarted()) perdeAn.start();
         } catch (Exception e) { }
+    }
+    private void perdeYaz(String t, boolean dur) {
+        if (perde == null || !live) return;
+        try { perdeAc(); perdeDur.setText(t); perdeV.durgun = dur; perdeV.invalidate(); } catch (Exception e) { }
     }
     private void perdeKapat() {
         if (perde == null || perde.getVisibility() != View.VISIBLE) return;
-        try { perde.removeCallbacks(perdeKirmizi); perde.animate().cancel(); perde.animate().alpha(0f).setDuration(380).withEndAction(new Runnable() { @Override public void run() { perde.setVisibility(View.GONE); perdeAn.cancel(); } }).start(); } catch (Exception e) { }
+        try { perde.animate().cancel(); perde.animate().alpha(0f).setDuration(380).withEndAction(new Runnable() { @Override public void run() { perde.setVisibility(View.GONE); } }).start(); } catch (Exception e) { }
     }
     private void lyukle() {
         if (player == null || isFinishing()) return;
@@ -1721,10 +1747,9 @@ public class VxPlayerActivity extends Activity {
         lt++;
         String k = kind(e);
         if (lt == 1 || lt == 3) { if (LU[li].contains("/live/") || LU[li].matches("(?i).*\\.(ts|m3u8)(\\?.*)?$")) alt = !alt; }
-        if (lt <= (yedekVar() ? 2 : 4)) { yazi(lad() + "   \u00b7   ba\u011flan\u0131yor\u2026", 0); final int n = li; title.postDelayed(new Runnable() { @Override public void run() { if (n == li) lyukle(); } }, lt < 2 ? 300 : 2500); return; }
+        if (lt <= (yedekVar() ? 2 : 4)) { yazi(lad() + "   \u00b7   ba\u011flan\u0131yor\u2026", 0); final int n = li; title.postDelayed(new Runnable() { @Override public void run() { if (n == li) lyukle(); } }, lt < 2 ? 300 : 2500); perdeYaz("Yeniden ba\u011flan\u0131yor\u2026 (" + lt + ")", false); return; }
         if (yedekVar()) { final int n2 = li; title.postDelayed(new Runnable() { @Override public void run() { if (n2 == li) yedegeGec(); } }, 300); return; }
-        saglik(false); perdeKapat();
-        yazi(lad() + "   \u00b7   a\u00e7\u0131lmad\u0131" + (k.startsWith("http") ? " (" + k.substring(4) + ")" : "") + "   \u00b7   \u25b2\u25bc ba\u015fka kanal", 0);
+        saglik(false); title.setVisibility(View.GONE); perdeYaz("A\u00e7\u0131lmad\u0131" + (k.startsWith("http") ? " (" + k.substring(4) + ")" : "") + "\n\u25b2\u25bc ba\u015fka kanal   \u00b7   \u25c0 liste", true);
     }
     private boolean ltus(android.view.KeyEvent ev) {
         int c = ev.getKeyCode(); boolean dn = ev.getAction() == android.view.KeyEvent.ACTION_DOWN, ilk = dn && ev.getRepeatCount() == 0;
