@@ -95,6 +95,7 @@ def earth_get():
 def web():
     os.makedirs("www", exist_ok=True)
     shutil.copy("index.html", "www/index.html")
+    open("www/gizlilik.html", "w", encoding="utf-8").write('<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Voxora Gizlilik Politikası</title></head><body style="font:16px/1.6 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:24px"><h1>Voxora Gizlilik Politikası</h1><p>Son güncelleme: 24 Aralık 2026. İletişim: voxora.destek@gmail.com</p><ul><li>Voxora hesap açtırmaz. Uygulamada reklam veya kullanım izleme aracı bulunmaz.</li><li>Favoriler, ayarlar ve girdiğiniz IPTV bilgileri cihazınızda saklanır.</li><li>Konum: izin verirseniz yaklaşık konumunuz hava durumu ve şehir adı için Open-Meteo ve BigDataCloud hizmetlerine gönderilir.</li><li>Telefonla TV\'ye uzaktan ayar gönderildiğinde bilgiler şifrelenerek ntfy.sh aracı hizmeti üzerinden iletilir.</li><li>Yayın, görsel, haber ve kur bilgileri üçüncü taraf sunuculardan alınır. Bu sunucular IP adresiniz gibi bağlantı bilgilerini görebilir.</li><li>Cihazdaki verileri silmek için uygulamayı kaldırmanız veya uygulama verilerini temizlemeniz yeterlidir.</li></ul></body></html>')
     if PLAY:
         play_web()
     hls_get()
