@@ -2950,6 +2950,88 @@ public class ScreenKeeperPlugin extends Plugin {
         img = Image.new("RGBA", (w, h), NAVY); n = note_icon(int(min(w, h) * 0.28), 0.62)
         img.paste(n, ((w - n.width) // 2, (h - n.height) // 2)); img.convert("RGB").save(f)
 
+# ---- Windows (Electron) paketi ----
+WIN_MAIN = r"""const { app, BrowserWindow, Menu, shell, session } = require('electron');
+const http = require('http'), fs = require('fs'), path = require('path');
+const KOK = path.join(__dirname, 'www'), PORT = 47615;  // sabit kapi: ayarlar ve favoriler korunur
+const TUR = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
+  '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff' };
+let win = null;
+
+function sunucu(tamam) {
+  const s = http.createServer((q, r) => {
+    let p;
+    try { p = decodeURIComponent(q.url.split('?')[0]); } catch (e) { r.writeHead(400); return r.end(); }
+    const f = path.join(KOK, p === '/' ? 'index.html' : p);
+    if (!f.startsWith(KOK + path.sep)) { r.writeHead(403); return r.end(); }
+    fs.readFile(f, (e, b) => {
+      if (e) { r.writeHead(404); return r.end(); }
+      r.writeHead(200, { 'Content-Type': TUR[path.extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+      r.end(b);
+    });
+  });
+  s.on('error', () => s.listen(0, '127.0.0.1'));
+  s.on('listening', () => tamam('http://127.0.0.1:' + s.address().port + '/'));
+  s.listen(PORT, '127.0.0.1');
+}
+
+if (!app.requestSingleInstanceLock()) app.quit();
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
+app.whenReady().then(() => {
+  // IPTV sunuculari CORS izni vermez; Android surumundeki gibi listeler okunabilsin
+  session.defaultSession.webRequest.onHeadersReceived((d, cb) => {
+    if (d.resourceType !== 'xhr' && d.resourceType !== 'media') return cb({});
+    const h = d.responseHeaders || {};
+    for (const k of Object.keys(h)) if (/^access-control-allow-(origin|credentials)$/i.test(k)) delete h[k];
+    h['Access-Control-Allow-Origin'] = ['*'];
+    cb({ responseHeaders: h });
+  });
+  Menu.setApplicationMenu(null);
+  sunucu(adres => {
+    win = new BrowserWindow({ width: 1280, height: 800, minWidth: 380, minHeight: 600, backgroundColor: '#0d1118', title: 'Voxora',
+      icon: path.join(__dirname, 'icon.png'), webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true } });
+    const disari = u => { if (/^https?:/i.test(u)) shell.openExternal(u); };
+    win.webContents.setWindowOpenHandler(({ url }) => { disari(url); return { action: 'deny' }; });
+    win.webContents.on('will-navigate', (e, u) => { if (!u.startsWith(adres)) { e.preventDefault(); disari(u); } });
+    win.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); } });
+    win.loadURL(adres);
+  });
+});
+app.on('window-all-closed', () => app.quit());
+"""
+
+def win():
+    import shutil
+    from PIL import Image
+    n = int(os.environ.get("GITHUB_RUN_NUMBER", "1"))
+    shutil.rmtree("win", ignore_errors=True)
+    os.makedirs("win/app", exist_ok=True)
+    os.makedirs("win/build/appx", exist_ok=True)
+    shutil.copytree("www", "win/app/www")
+    open("win/app/main.js", "w", encoding="utf-8").write(WIN_MAIN)
+    ic = note_icon(512, 0.62).convert("RGBA")
+    ic.save("win/app/icon.png"); ic.save("win/build/icon.png")
+    for ad, k in [("StoreLogo", 50), ("Square44x44Logo", 44), ("Square150x150Logo", 150)]:
+        ic.resize((k, k), Image.LANCZOS).save("win/build/appx/%s.png" % ad)
+    g = Image.new("RGBA", (310, 150), NAVY); kk = ic.resize((124, 124), Image.LANCZOS); g.paste(kk, (93, 13), kk); g.save("win/build/appx/Wide310x150Logo.png")
+    build = {"appId": "com.dunyaradyo.app", "productName": "Voxora", "directories": {"output": "../out", "buildResources": "../build", "app": "app"},
+             "files": ["**/*"], "win": {"target": ["nsis"]},
+             "nsis": {"oneClick": True, "perMachine": False, "artifactName": "Voxora-Windows-Kur.exe"}}
+    # Microsoft Store paketi: Partner Center'daki uc kimlik degeri girilince uretilir
+    kim, yay, ad = [os.environ.get(x, "").strip() for x in ("VX_MS_ID", "VX_MS_PUB", "VX_MS_NAME")]
+    if kim and yay and ad:
+        build["win"]["target"].append("appx")
+        build["appx"] = {"identityName": kim, "publisher": yay, "publisherDisplayName": ad, "applicationId": "Voxora",
+                         "displayName": "Voxora", "backgroundColor": "#0d1118", "languages": ["tr-TR", "en-US"], "artifactName": "Voxora-Store.appx"}
+    json.dump({"name": "voxora", "version": "1.0.%d" % n, "description": "Radyo, TV ve film", "author": "Voxora", "main": "main.js"},
+              open("win/app/package.json", "w", encoding="utf-8"), indent=1)
+    json.dump({"name": "voxora-win", "version": "1.0.%d" % n, "private": True, "devDependencies": {"electron": "^33.0.0", "electron-builder": "^25.1.8"}},
+              open("win/package.json", "w", encoding="utf-8"), indent=1)
+    build["electronVersion"] = "33.4.11"
+    json.dump(build, open("win/electron-builder.json", "w", encoding="utf-8"), indent=1)
+
 if __name__ == "__main__":
-    {"web": web, "project": project, "patch": patch}[sys.argv[1]]()
+    {"web": web, "project": project, "patch": patch, "win": win}[sys.argv[1]]()
     print("tamam:", sys.argv[1])
