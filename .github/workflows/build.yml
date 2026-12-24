@@ -117,7 +117,8 @@ jobs:
 
   pages:
     name: Web bağlantısı (Chrome)
-    needs: apk
+    needs: [apk, windows]
+    if: always() && needs.apk.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -130,6 +131,12 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install pillow
       - run: python3 setup.py web
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: voxora-windows
+          path: winout
+      - run: cp winout/*.appx www/Voxora-Store.appx || true
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
