@@ -3016,7 +3016,7 @@ def win():
     for ad, k in [("StoreLogo", 50), ("Square44x44Logo", 44), ("Square150x150Logo", 150)]:
         ic.resize((k, k), Image.LANCZOS).save("win/build/appx/%s.png" % ad)
     g = Image.new("RGBA", (310, 150), NAVY); kk = ic.resize((124, 124), Image.LANCZOS); g.paste(kk, (93, 13), kk); g.save("win/build/appx/Wide310x150Logo.png")
-    build = {"appId": "com.dunyaradyo.app", "productName": "Voxora", "directories": {"output": "../out", "buildResources": "../build", "app": "app"},
+    build = {"appId": "com.dunyaradyo.app", "productName": "Voxora", "directories": {"output": "out", "buildResources": "build", "app": "app"},
              "files": ["**/*"], "win": {"target": ["nsis"]},
              "nsis": {"oneClick": True, "perMachine": False, "artifactName": "Voxora-Windows-Kur.exe"}}
     # Microsoft Store paketi: Partner Center'daki uc kimlik degeri girilince uretilir
