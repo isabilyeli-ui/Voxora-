@@ -4880,7 +4880,12 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
     }
     return fetch(url);
   }
-  async function fetchUser(l){
+  // Mağaza sürümleri (Microsoft Store, Google Play): yetişkin içerik hiç yüklenmez
+  window.vxStore=()=>!!(window.VX_STORE||window.VX_PLAY);
+  const AD18=/(^|[^a-z0-9])(xxx|xx|adults?|\+ ?18|18 ?\+|porn\w*|erotic\w*|erotik|yeti[sş]kin|playboy|hustler|brazzers|dorcel|redlight|vivid|private ?(tv|gold)|sexy?|hot ?tv)([^a-z0-9]|$)/i;
+  window.vxNo18=a=>window.vxStore()&&Array.isArray(a)?a.filter(c=>!AD18.test((c.grp||"")+" "+(c.name||""))):a;
+  async function fetchUser(l){ return window.vxNo18(await fetchUser0(l)); }
+  async function fetchUser0(l){
     if(l.type==="file") return l.channels;
     if(l.type==="portal"){ if(!window.vxPortalLoad){ const e=new Error("x"); e.vx="Portal desteği yüklenemedi."; throw e;} return await window.vxPortalLoad(l); }
     const urls=l.type==="xt"
@@ -8171,6 +8176,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
     const free = src === "free";
     for (const c of data.live) { if (c._g) continue; c._a = ADL.test((c.grp || "") + " " + (c.name || "")); c._cc = free ? A().cc() : langCC(c.grp) || (c.cc || "ZZ"); c._g = c._a ? ADLC : free ? (A().CATL[c.cat] || "Diğer") : catClean(c.grp); }
     for (const k of ["film", "dizi"]) for (const c of data[k]) { if (c._ac) continue; c._ac = 1; c._l = c._l || vodLang(c); if (ADL.test((c.grp || "") + " " + (c.name || "")) || /(^|[^a-z0-9])xx([^a-z0-9]|$)/i.test(c.grp || "")) { c._a = true; c._oc = c.cat; c.cat = ADLC; } }
+    if (window.vxStore && window.vxStore()) for (const k of ["live", "film", "dizi"]) if (data[k].some(c => c._a)) data[k] = data[k].filter(c => !c._a);
     pickLang();
   }
   // ---- arayüz iskeleti ----

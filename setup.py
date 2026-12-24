@@ -2967,6 +2967,8 @@ function sunucu(tamam) {
     fs.readFile(f, (e, b) => {
       if (e) { r.writeHead(404); return r.end(); }
       r.writeHead(200, { 'Content-Type': TUR[path.extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+      // Store paketi (appx) içinde çalışırken mağaza kurallarını uygula
+      if (process.windowsStore && path.extname(f) === '.html') b = b.toString('utf8').replace('<head>', '<head><script>window.VX_STORE=1</script>');
       r.end(b);
     });
   });
