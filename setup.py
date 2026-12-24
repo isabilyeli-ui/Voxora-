@@ -3024,7 +3024,7 @@ def win():
     if kim and yay and ad:
         build["win"]["target"].append("appx")
         build["appx"] = {"identityName": kim, "publisher": yay, "publisherDisplayName": ad, "applicationId": "Voxora",
-                         "displayName": "Voxora", "backgroundColor": "#0d1118", "languages": ["tr-TR", "en-US"], "artifactName": "Voxora-Store.appx"}
+                         "displayName": "Voxora TV", "backgroundColor": "#0d1118", "languages": ["tr-TR", "en-US"], "artifactName": "Voxora-Store.appx"}
     json.dump({"name": "voxora", "version": "1.0.%d" % n, "description": "Radyo, TV ve film", "author": "Voxora", "main": "main.js"},
               open("win/app/package.json", "w", encoding="utf-8"), indent=1)
     json.dump({"name": "voxora-win", "version": "1.0.%d" % n, "private": True, "devDependencies": {"electron": "^33.0.0", "electron-builder": "^25.1.8"}},
