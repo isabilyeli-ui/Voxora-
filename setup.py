@@ -2180,6 +2180,7 @@ public class MainActivity extends BridgeActivity {
         try {
             getBridge().getWebView().addJavascriptInterface(new Object() {
                 @android.webkit.JavascriptInterface public void set(boolean b) { pipOk = b; }
+                @android.webkit.JavascriptInterface public String kur(boolean ac) { return kurAc(ac); }
                 @android.webkit.JavascriptInterface public void enter() { runOnUiThread(new Runnable() { @Override public void run() { goPip(); } }); }
             }, "VxPip");
             getBridge().getWebView().addJavascriptInterface(new Object() {
@@ -2475,6 +2476,45 @@ public class MainActivity extends BridgeActivity {
                 r.insert(PP, v);
             }
         } catch (Throwable e) { }
+    }
+    // TV'me kur: ayni Wi-Fi'daki TV bu telefondan APK'yi indirir
+    private java.net.ServerSocket kurSs;
+    private synchronized String kurAc(boolean ac) {
+        try { if (kurSs != null) kurSs.close(); } catch (Exception e) { }
+        kurSs = null;
+        if (!ac) return "";
+        try {
+            String ip = VxShare.ip(); if (ip.length() == 0) return "";
+            final java.net.ServerSocket s = new java.net.ServerSocket(); s.setReuseAddress(true);
+            try { s.bind(new java.net.InetSocketAddress(ip, 8765)); } catch (java.io.IOException e) { s.bind(new java.net.InetSocketAddress(ip, 0)); }
+            kurSs = s;
+            new Thread(new Runnable() { @Override public void run() {
+                while (!s.isClosed()) {
+                    try { final java.net.Socket c = s.accept(); new Thread(new Runnable() { @Override public void run() { kurYanit(c); } }).start(); }
+                    catch (Exception e) { if (s.isClosed()) break; }
+                }
+            } }).start();
+            return ip + ":" + s.getLocalPort();
+        } catch (Exception e) { return ""; }
+    }
+    private void kurYanit(java.net.Socket c) {
+        try {
+            c.setSoTimeout(15000);
+            java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(), "US-ASCII"));
+            String ilk = in.readLine(), l; int n = 0;
+            while ((l = in.readLine()) != null && l.length() > 0 && n++ < 60) { }
+            java.io.OutputStream o = c.getOutputStream();
+            if (ilk != null && ilk.startsWith("GET /voxora.apk")) {
+                java.io.File f = new java.io.File(getApplicationInfo().sourceDir);
+                o.write(("HTTP/1.1 200 OK\\r\\nContent-Type: application/vnd.android.package-archive\\r\\nContent-Disposition: attachment; filename=\\"voxora.apk\\"\\r\\nContent-Length: " + f.length() + "\\r\\nConnection: close\\r\\n\\r\\n").getBytes("US-ASCII"));
+                java.io.InputStream a = new java.io.FileInputStream(f);
+                try { byte[] b = new byte[65536]; int k; while ((k = a.read(b)) > 0) o.write(b, 0, k); } finally { a.close(); }
+            } else {
+                byte[] h = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><body style='background:#0b1020;color:#fff;font-family:sans-serif;text-align:center;padding:8vh 16px'><h1>Voxora</h1><p><a href='/voxora.apk' style='display:inline-block;padding:20px 34px;border-radius:14px;background:#cfe0ff;color:#10203c;font-size:26px;text-decoration:none'>Voxora&#8217;y&#305; indir</a></p><p>&#304;nince Y&#252;kle&#8217;ye bas.</p>".getBytes("UTF-8");
+                o.write(("HTTP/1.1 200 OK\\r\\nContent-Type: text/html; charset=utf-8\\r\\nContent-Length: " + h.length + "\\r\\nConnection: close\\r\\n\\r\\n").getBytes("US-ASCII")); o.write(h);
+            }
+            o.flush();
+        } catch (Exception e) { } finally { try { c.close(); } catch (Exception e) { } }
     }
     private String kartIntent(String k) {
         return new android.content.Intent(this, MainActivity.class).setAction(android.content.Intent.ACTION_VIEW).setData(android.net.Uri.parse("voxora://devam?k=zz" + k)).toUri(android.content.Intent.URI_INTENT_SCHEME);
