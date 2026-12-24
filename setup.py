@@ -1587,6 +1587,56 @@ public class VxPlayerActivity extends Activity {
     private int empt = 0;
     // ---- canli TV: kanal listesi, yukari/asagi ile gecis ----
     static String[] LU, LN;
+    // ---- 89: saglik, yedek yayin, ses dengesi, reklam molasi, geri sarma ----
+    static String OPT = "";
+    static String[][] LY;
+    private int yd = 0, rkDk = 0, dpSes = 0;
+    private String rkU = "", rkN = "", bildirilen = "";
+    private android.media.audiofx.DynamicsProcessing dpx;
+    private android.app.AlertDialog menu;
+    private String[] yedek() { return LY != null && li < LY.length ? LY[li] : null; }
+    private boolean yedekVar() { String[] y = yedek(); return y != null && yd < y.length; }
+    private void yedegeGec() { yd++; lt = 0; alt = false; yazi(lad() + "   \u00b7   yedek yay\u0131n deneniyor\u2026", 4000); lyukle(); }
+    private final Runnable takil = new Runnable() { @Override public void run() { if (live && player != null && player.getPlaybackState() == Player.STATE_BUFFERING && yedekVar()) yedegeGec(); } };
+    private void saglik(boolean ok) {
+        try {
+            String k = LU[li] + (ok ? "1" : "0"); if (k.equals(bildirilen)) return; bildirilen = k;
+            MainActivity m = MainActivity.inst != null ? MainActivity.inst.get() : null;
+            if (m != null) m.natJs("if(window.vxHealth)window.vxHealth(" + org.json.JSONObject.quote(LU[li]) + "," + (ok ? 1 : 0) + ")");
+        } catch (Exception e) { }
+    }
+    private void denge() {
+        try {
+            if (android.os.Build.VERSION.SDK_INT < 28 || player == null || OPT.indexOf("\"bal\":true") < 0) return;
+            int s = player.getAudioSessionId(); if (s == 0 || (s == dpSes && dpx != null)) return;
+            if (dpx != null) dpx.release();
+            android.media.audiofx.DynamicsProcessing.Config cfg = new android.media.audiofx.DynamicsProcessing.Config.Builder(android.media.audiofx.DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION, 2, false, 0, true, 1, false, 0, true).build();
+            dpx = new android.media.audiofx.DynamicsProcessing(0, s, cfg); dpSes = s;
+            dpx.setMbcBandAllChannelsTo(0, new android.media.audiofx.DynamicsProcessing.MbcBand(true, 20000f, 10f, 250f, 4f, -30f, 8f, -80f, 1f, 0f, 9f));
+            dpx.setLimiterAllChannelsTo(new android.media.audiofx.DynamicsProcessing.Limiter(true, true, 0, 1f, 80f, 10f, -2f, 0f));
+            dpx.setEnabled(true);
+        } catch (Throwable e) { dpx = null; }
+    }
+    private void geri(long ms) {
+        if (player == null) return;
+        if (!player.isCurrentMediaItemSeekable()) { yazi("Bu yay\u0131n geri sarmaya izin vermiyor", 3500); return; }
+        long p = player.getCurrentPosition(); if (ms < 0 && p < 3000) { yazi("Yay\u0131n\u0131n sundu\u011fu en eski yerdesin", 3000); return; }
+        player.seekTo(Math.max(0, p + ms)); yazi(ms < 0 ? "\u23ea 30 sn geri" : "\u23e9 30 sn ileri", 2000);
+    }
+    private final Runnable molaBit = new Runnable() { @Override public void run() { if (rkDk == 0 || isFinishing()) return; rkDk = 0; if (!rkU.equals(LU[li])) git(rkU, rkN); yazi("Reklam molas\u0131 bitti: " + rkN, 4000); } };
+    private void mola(int dk) { rkU = LU[li]; rkN = LN[li]; rkDk = dk; title.removeCallbacks(molaBit); title.postDelayed(molaBit, dk * 60000L); yazi(dk + " dk sonra " + rkN + " kanal\u0131na d\u00f6nece\u011fim", 5000); }
+    private void kanalMenu() {
+        if (menu != null && menu.isShowing()) return;
+        final CharSequence[] o = { "\u23ea  30 saniye geri", "\u23e9  Canl\u0131ya d\u00f6n", rkDk > 0 ? "Reklam molas\u0131n\u0131 iptal et" : "Reklam molas\u0131: 3 dk sonra bu kanala d\u00f6n", "Reklam molas\u0131: 5 dk sonra bu kanala d\u00f6n" };
+        menu = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(LN[li]).setItems(o, new android.content.DialogInterface.OnClickListener() {
+            @Override public void onClick(android.content.DialogInterface d, int w) {
+                if (w == 0) geri(-30000);
+                else if (w == 1) { if (player != null) { player.seekToDefaultPosition(); player.play(); } }
+                else if (w == 2 && rkDk > 0) { rkDk = 0; title.removeCallbacks(molaBit); yazi("Reklam molas\u0131 iptal", 2500); }
+                else mola(w == 2 ? 3 : 5);
+            } }).create();
+        menu.show();
+    }
     static VxPlayerActivity acik;
     private boolean live = false;
     private int li = 0, lt = 0;
@@ -1600,7 +1650,7 @@ public class VxPlayerActivity extends Activity {
     private void git(String u, String n) {
         int k = bul(LU, u);
         if (k < 0) { k = LU.length; LU = java.util.Arrays.copyOf(LU, k + 1); LN = java.util.Arrays.copyOf(LN, k + 1); LU[k] = u; LN[k] = n; }
-        li = k; yazi(lad(), 4000); perdeAc(); title.removeCallbacks(lac); if (player != null) player.stop(); title.postDelayed(lac, 60);
+        li = k; yazi(lad(), 4000); perdeAc(); title.removeCallbacks(takil); title.removeCallbacks(lac); if (player != null) player.stop(); title.postDelayed(lac, 60);
     }
     private View msj;
     public void mesaj(String t) {
@@ -1621,9 +1671,9 @@ public class VxPlayerActivity extends Activity {
     private void yazi(String t, int ms) { title.setText(t); title.setVisibility(View.VISIBLE); title.removeCallbacks(lgiz); if (ms > 0) title.postDelayed(lgiz, ms); }
     private final Runnable lgiz = new Runnable() { @Override public void run() { title.setVisibility(View.GONE); } };
     private String lad() { int k = bul(MU, LU[li]); return ((k >= 0 ? k : li) + 1) + "   " + LN[li]; }
-    private final Runnable lac = new Runnable() { @Override public void run() { lt = 0; alt = false; isle(); lyukle(); } };
+    private final Runnable lac = new Runnable() { @Override public void run() { lt = 0; alt = false; yd = 0; bildirilen = ""; isle(); lyukle(); } };
     private final Runnable lsay = new Runnable() { @Override public void run() { try { int k = Integer.parseInt(num) - 1; num = ""; if (MU != null && MU.length > 0) { if (k >= 0 && k < MU.length) git(MU[k], MN[k]); else yazi((k + 1) + "   \u00b7   Kanallar\u0131m listende " + MU.length + " kanal var", 3000); } else if (k >= 0 && k < LU.length) { li = k; yazi(lad(), 4000); lac.run(); } else yazi(lad(), 2500); } catch (Exception e) { num = ""; } } };
-    private void lgec(int d) { li = (li + d + LU.length) % LU.length; yazi(lad(), 4000); perdeAc(); title.removeCallbacks(lac); if (player != null) player.stop(); title.postDelayed(lac, 380); }
+    private void lgec(int d) { li = (li + d + LU.length) % LU.length; yazi(lad(), 4000); perdeAc(); title.removeCallbacks(takil); title.removeCallbacks(lac); if (player != null) player.stop(); title.postDelayed(lac, 380); }
     // ---- kanal gecis perdesi: siyah ekran yerine Voxora V + kanal adi ----
     private FrameLayout perde; private TextView perdeV, perdeAd; private android.animation.ObjectAnimator perdeAn;
     private void perdeKur(FrameLayout root, float dp) {
@@ -1659,6 +1709,7 @@ public class VxPlayerActivity extends Activity {
     private void lyukle() {
         if (player == null || isFinishing()) return;
         String u = LU[li];
+        if (yd > 0 && yedek() != null && yd <= yedek().length) u = yedek()[yd - 1];
         if (alt) { if (u.matches("(?i).*\\.m3u8(\\?.*)?$")) u = u.replaceFirst("(?i)\\.m3u8", ".ts"); else if (u.matches("(?i).*\\.ts(\\?.*)?$")) u = u.replaceFirst("(?i)\\.ts", ".m3u8"); else u = u + ".m3u8"; }
         url = u;
         MediaItem.Builder m = new MediaItem.Builder().setUri(Uri.parse(u));
@@ -1670,8 +1721,9 @@ public class VxPlayerActivity extends Activity {
         lt++;
         String k = kind(e);
         if (lt == 1 || lt == 3) { if (LU[li].contains("/live/") || LU[li].matches("(?i).*\\.(ts|m3u8)(\\?.*)?$")) alt = !alt; }
-        if (lt <= 4) { yazi(lad() + "   \u00b7   ba\u011flan\u0131yor\u2026", 0); final int n = li; title.postDelayed(new Runnable() { @Override public void run() { if (n == li) lyukle(); } }, lt < 2 ? 300 : 2500); return; }
-        perdeKapat();
+        if (lt <= (yedekVar() ? 2 : 4)) { yazi(lad() + "   \u00b7   ba\u011flan\u0131yor\u2026", 0); final int n = li; title.postDelayed(new Runnable() { @Override public void run() { if (n == li) lyukle(); } }, lt < 2 ? 300 : 2500); return; }
+        if (yedekVar()) { final int n2 = li; title.postDelayed(new Runnable() { @Override public void run() { if (n2 == li) yedegeGec(); } }, 300); return; }
+        saglik(false); perdeKapat();
         yazi(lad() + "   \u00b7   a\u00e7\u0131lmad\u0131" + (k.startsWith("http") ? " (" + k.substring(4) + ")" : "") + "   \u00b7   \u25b2\u25bc ba\u015fka kanal", 0);
     }
     private boolean ltus(android.view.KeyEvent ev) {
@@ -1680,7 +1732,10 @@ public class VxPlayerActivity extends Activity {
         if (c == android.view.KeyEvent.KEYCODE_DPAD_DOWN || c == android.view.KeyEvent.KEYCODE_CHANNEL_DOWN || c == android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS) { if (dn && (ilk || ev.getRepeatCount() % 3 == 0)) lgec(-1); return true; }
         if (c == android.view.KeyEvent.KEYCODE_DPAD_LEFT || c == android.view.KeyEvent.KEYCODE_MEDIA_STOP) { if (!dn) { durdu = c == android.view.KeyEvent.KEYCODE_MEDIA_STOP; done(); } return true; }
         if (c == android.view.KeyEvent.KEYCODE_DPAD_RIGHT || c == android.view.KeyEvent.KEYCODE_PROG_RED || c == android.view.KeyEvent.KEYCODE_LAST_CHANNEL) { if (ilk) { if (onU.length() == 0) yazi("Hen\u00fcz \u00f6nceki kanal yok", 2500); else git(onU, onN); } return true; }
-        if (c == android.view.KeyEvent.KEYCODE_DPAD_CENTER || c == android.view.KeyEvent.KEYCODE_ENTER) { if (ilk) yazi(lad() + "   \u00b7   \u25b2\u25bc kanal   \u25c0 liste" + (onU.length() > 0 ? "   \u25b6 " + onN : ""), 5000); return true; }
+        if (c == android.view.KeyEvent.KEYCODE_MENU || c == android.view.KeyEvent.KEYCODE_PROG_YELLOW) { if (ilk) kanalMenu(); return true; }
+        if (c == android.view.KeyEvent.KEYCODE_MEDIA_REWIND) { if (ilk) geri(-30000); return true; }
+        if (c == android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) { if (ilk) geri(30000); return true; }
+        if (c == android.view.KeyEvent.KEYCODE_DPAD_CENTER || c == android.view.KeyEvent.KEYCODE_ENTER) { if (dn && ev.getRepeatCount() == 1) kanalMenu(); if (ilk) yazi(lad() + "   \u00b7   OK uzun: men\u00fc   \u00b7   \u25b2\u25bc kanal   \u25c0 liste" + (onU.length() > 0 ? "   \u25b6 " + onN : ""), 5000); return true; }
         if (c == android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) { if (ilk && player != null) { if (player.isPlaying()) player.pause(); else { player.seekToDefaultPosition(); player.play(); } } return true; }
         if (c >= android.view.KeyEvent.KEYCODE_0 && c <= android.view.KeyEvent.KEYCODE_9) { if (ilk && num.length() < 4) { num += (c - android.view.KeyEvent.KEYCODE_0); yazi(num, 0); title.removeCallbacks(lsay); title.postDelayed(lsay, 1500); } return true; }
         return false;
@@ -1742,7 +1797,7 @@ public class VxPlayerActivity extends Activity {
         }
         player.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int s) {
-                if (live) { if (s == Player.STATE_READY) { perdeKapat(); if (lt > 0) yazi(lad(), 3000); lt = 0; } else if (s == Player.STATE_ENDED) { final int n = li; title.postDelayed(new Runnable() { @Override public void run() { if (n == li) lyukle(); } }, 800); } return; }
+                if (live) { title.removeCallbacks(takil); if (s == Player.STATE_BUFFERING) title.postDelayed(takil, 15000); if (s == Player.STATE_READY) { saglik(true); denge(); perdeKapat(); if (lt > 0) yazi(lad(), 3000); lt = 0; } else if (s == Player.STATE_ENDED) { final int n = li; title.postDelayed(new Runnable() { @Override public void run() { if (n == li) lyukle(); } }, 800); } return; }
                 if (s == Player.STATE_ENDED) { ended = true; done(); }
             }
             @Override public void onPlayerError(PlaybackException e) {
@@ -2016,6 +2071,7 @@ public class VxPlayerActivity extends Activity {
     protected void onDestroy() {
         if (acik == this) acik = null;
         send();
+        try { if (title != null) { title.removeCallbacks(takil); title.removeCallbacks(molaBit); } if (dpx != null) { dpx.release(); dpx = null; } } catch (Throwable e) { }
         try { if (player != null) { player.release(); player = null; } } catch (Exception e) { }
         super.onDestroy();
     }
@@ -2113,6 +2169,7 @@ public class MainActivity extends BridgeActivity {
                 @android.webkit.JavascriptInterface public void myc(final String j) { try { org.json.JSONArray a = new org.json.JSONArray(j); int n = a.length(); String[] u = new String[n], t = new String[n]; for (int i = 0; i < n; i++) { u[i] = a.getJSONArray(i).getString(0); t[i] = a.getJSONArray(i).getString(1); } VxPlayerActivity.MU = u; VxPlayerActivity.MN = t; } catch (Exception e) { } }
                 @android.webkit.JavascriptInterface public void openX(final String j) { runOnUiThread(new Runnable() { @Override public void run() { natOpenX(j); } }); }
                 @android.webkit.JavascriptInterface public void live(final String j, final int i) { runOnUiThread(new Runnable() { @Override public void run() { natLive(j, i); } }); }
+                @android.webkit.JavascriptInterface public void opt(final String j) { VxPlayerActivity.OPT = j == null ? "" : j; }
             }, "VxPlay");
             getBridge().getWebView().addJavascriptInterface(new Object() {
                 @android.webkit.JavascriptInterface public boolean isTv() { return tvCihaz(); }
@@ -2192,7 +2249,7 @@ public class MainActivity extends BridgeActivity {
     }
     public void mesaj(final String t) {
         runOnUiThread(new Runnable() { @Override public void run() {
-            try { VxPlayerActivity v = VxPlayerActivity.acik; if (v != null) { v.mesaj(t.length() > 160 ? t.substring(0, 160) : t); tvSonuc("rmsgq", t); } else tvSonuc("rmsg", t); } catch (Exception e) { }
+            try { VxPlayerActivity v = VxPlayerActivity.acik; if (v != null && !t.startsWith("vxg:")) { v.mesaj(t.length() > 160 ? t.substring(0, 160) : t); tvSonuc("rmsgq", t); } else tvSonuc("rmsg", t); } catch (Exception e) { }
         } });
     }
     public void uzakYazi(final String t) {
@@ -2360,12 +2417,19 @@ public class MainActivity extends BridgeActivity {
             org.json.JSONArray a = new org.json.JSONArray(j); int n = a.length();
             String[] u = new String[n], t = new String[n];
             for (int i = 0; i < n; i++) { u[i] = a.getJSONArray(i).getString(0); t[i] = a.getJSONArray(i).getString(1); }
-            VxPlayerActivity.LU = u; VxPlayerActivity.LN = t;
+            String[][] yl = new String[n][];
+            for (int i = 0; i < n; i++) { org.json.JSONArray y = a.getJSONArray(i).optJSONArray(2); if (y == null) continue; yl[i] = new String[y.length()]; for (int q = 0; q < y.length(); q++) yl[i][q] = y.getString(q); }
+            VxPlayerActivity.LU = u; VxPlayerActivity.LN = t; VxPlayerActivity.LY = yl;
             VxPrev.kapat();
             android.content.Intent i = new android.content.Intent(this, VxPlayerActivity.class);
             i.putExtra("live", true); i.putExtra("li", k); i.putExtra("url", u[k]); i.putExtra("title", t[k]);
             startActivity(i);
         } catch (Exception e) { natEnd("{'live':true,'li':" + k + "}"); jsToast("Yayin acilamadi"); }
+    }
+    public void natJs(final String kod) {
+        runOnUiThread(new Runnable() { @Override public void run() {
+            try { getBridge().getWebView().evaluateJavascript(kod, null); } catch (Exception e) { }
+        } });
     }
     public void natEnd(final String json) {
         runOnUiThread(new Runnable() { @Override public void run() {
