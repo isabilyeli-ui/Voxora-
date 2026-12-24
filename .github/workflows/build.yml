@@ -137,6 +137,13 @@ jobs:
           name: voxora-windows
           path: winout
       - run: cp winout/*.appx www/Voxora-Store.appx || true
+      - name: Mağaza ekran görüntüleri
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          pip install playwright
+          python3 -m playwright install --with-deps chromium
+          timeout 240 python3 magaza-shots.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
