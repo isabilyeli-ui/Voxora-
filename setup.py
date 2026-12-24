@@ -1752,16 +1752,21 @@ public class VxPlayerActivity extends Activity {
     public void mesaj(String t) {
         try {
             final FrameLayout r = (FrameLayout) pv.getParent(); if (msj != null) r.removeView(msj);
-            final float dp = getResources().getDisplayMetrics().density; final int h = (int) (50 * dp), W = r.getWidth();
+            final float dp = getResources().getDisplayMetrics().density; final int h = (int) (68 * dp), W = r.getWidth();
             final FrameLayout b = new FrameLayout(this); msj = b; b.setBackgroundColor(0xFF1B2A47); b.setClipChildren(true);
-            final TextView m = new TextView(this); m.setText(t); m.setTextColor(Color.WHITE); m.setTextSize(22); m.setSingleLine(true); m.setTypeface(android.graphics.Typeface.DEFAULT_BOLD); m.setGravity(Gravity.CENTER_VERTICAL);
+            final TextView m = new TextView(this); m.setText(t); m.setTextColor(Color.WHITE); m.setTextSize(30); m.setSingleLine(true); m.setTypeface(android.graphics.Typeface.DEFAULT_BOLD); m.setGravity(Gravity.CENTER_VERTICAL);
             final int L = (int) m.getPaint().measureText(t) + (int) (24 * dp); b.addView(m, new FrameLayout.LayoutParams(L, h)); m.setTranslationX(W);
             TextView k = new TextView(this); k.setText("\u25cf  MESAJ"); k.setTextColor(0xFF10203C); k.setBackgroundColor(Color.WHITE); k.setTextSize(15); k.setTypeface(android.graphics.Typeface.DEFAULT_BOLD); k.setGravity(Gravity.CENTER); int a = (int) (18 * dp); k.setPadding(a, 0, a, 0);
             b.addView(k, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, h));
             r.addView(b, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, h, Gravity.BOTTOM)); b.setTranslationY(h); b.animate().translationY(0f).setDuration(420);
             final android.animation.ObjectAnimator o = android.animation.ObjectAnimator.ofFloat(m, "translationX", (float) W, (float) -L); long d = (long) ((W + L) / (120 * dp) * 1000);
-            o.setDuration(d); o.setRepeatCount(1); o.setInterpolator(new android.view.animation.LinearInterpolator()); o.setStartDelay(420); o.start();
-            b.postDelayed(new Runnable() { @Override public void run() { try { o.cancel(); r.removeView(b); if (msj == b) msj = null; } catch (Exception e) { } } }, d * 2 + 700);
+            o.setDuration(d); o.setRepeatCount(2); o.setInterpolator(new android.view.animation.LinearInterpolator()); o.setStartDelay(420); o.start();
+            b.postDelayed(new Runnable() { @Override public void run() { try { o.cancel(); r.removeView(b); if (msj == b) msj = null; } catch (Exception e) { } } }, d * 3 + 700);
+            final TextView z = new TextView(this); z.setText("\u2709  Yeni mesaj"); z.setTextColor(Color.WHITE); z.setTextSize(20); z.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            GradientDrawable zg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFF2563EB, 0xFF7C3AED}); zg.setCornerRadius(18 * dp); z.setBackground(zg); z.setPadding((int) (22 * dp), (int) (14 * dp), (int) (22 * dp), (int) (14 * dp));
+            FrameLayout.LayoutParams zp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END); zp.topMargin = (int) (24 * dp); zp.rightMargin = (int) (24 * dp); r.addView(z, zp);
+            z.setTranslationX(400 * dp); z.animate().translationX(0f).setInterpolator(new android.view.animation.OvershootInterpolator()).setDuration(600).start();
+            z.postDelayed(new Runnable() { @Override public void run() { z.animate().alpha(0f).setDuration(400).withEndAction(new Runnable() { @Override public void run() { r.removeView(z); } }).start(); } }, 4600);
         } catch (Exception e) { }
     }
     private void yazi(String t, int ms) { title.setText(t); title.setVisibility(View.VISIBLE); title.removeCallbacks(lgiz); if (ms > 0) title.postDelayed(lgiz, ms); }
@@ -1915,9 +1920,11 @@ public class VxPlayerActivity extends Activity {
             .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .build();
         pv.setPlayer(player);
+        if (cv != null) { try { player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon().setPreferredTextLanguage("en").build()); } catch (Exception e) { } }
         if (lang != null && lang.length() > 0) {
             try { player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon().setPreferredAudioLanguage(lang).build()); } catch (Exception e) { }
         }
+        kisik = false; ezanH.removeCallbacks(ezanR); ezanH.post(ezanR);
         player.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int s) {
                 if (live) { title.removeCallbacks(takil); if (s == Player.STATE_BUFFERING) title.postDelayed(takil, 15000); if (s == Player.STATE_READY) { if (hazirT == 0) hazirT = android.os.SystemClock.uptimeMillis(); saglik(true); denge(); perdeKapat(); if (lt > 0) yazi(lad(), 3000); lt = 0; } else if (s == Player.STATE_ENDED) { if (hak()) { final int n = li; title.postDelayed(new Runnable() { @Override public void run() { if (n == li) lyukle(); } }, 3000); } else { title.removeCallbacks(takil); player.stop(); title.setVisibility(View.GONE); perdeYaz("A\u00e7\u0131lmad\u0131. Ba\u011flant\u0131n\u0131 korumak i\u00e7in denemeyi durdurdum.\n\u25b2\u25bc ba\u015fka kanal   \u00b7   \u25c0 liste", true); } } return; }
@@ -1937,7 +1944,7 @@ public class VxPlayerActivity extends Activity {
             }
             @Override public void onTracksChanged(Tracks tr) { checkAudio(tr); }
             @Override public void onIsPlayingChanged(boolean b) { sOyn = b; }
-            @Override public void onCues(final androidx.media3.common.text.CueGroup c) { if (altG > 0 && altV != null) altV.postDelayed(new Runnable() { @Override public void run() { try { altV.setCues(c.cues); } catch (Exception e) { } } }, altG); }
+            @Override public void onCues(final androidx.media3.common.text.CueGroup c) { if (cv != null && altV != null) { cevirGoster(c); return; } if (altG > 0 && altV != null) altV.postDelayed(new Runnable() { @Override public void run() { try { altV.setCues(c.cues); } catch (Exception e) { } } }, altG); }
             @Override public void onPositionDiscontinuity(Player.PositionInfo a, Player.PositionInfo b, int r) { if (r == Player.DISCONTINUITY_REASON_SEEK && atT > 0 && android.os.SystemClock.elapsedRealtime() - atT > 1500 && Math.abs(b.positionMs - skt) < 120000) { skt = Math.max(1000, b.positionMs); atT = android.os.SystemClock.elapsedRealtime(); } }
         });
         MediaItem.Builder mb = new MediaItem.Builder().setUri(Uri.parse(url));
@@ -2078,6 +2085,33 @@ public class VxPlayerActivity extends Activity {
     } catch (Exception e) { } } }); }
     private TextView atB; private long skf = 0, skt = 0, atT = 0, oge = 0; private boolean skB = false, skA = false, nxB = false, nxG = false, atO = false, skD = false; private float altB = .06f; private int altG = 0;
     private androidx.media3.ui.SubtitleView altV;
+    public static volatile long[] EZAN = new long[0];
+    public static volatile boolean CEVIR = false;
+    private boolean kisik = false;
+    private final android.os.Handler ezanH = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable ezanR = new Runnable() { @Override public void run() {
+        try { long n = System.currentTimeMillis(); boolean v = false; for (long t : EZAN) if (n >= t && n < t + 240000L) v = true;
+            if (player != null && v != kisik) { player.setVolume(v ? 0.12f : 1f); kisik = v; } } catch (Exception e) { }
+        ezanH.postDelayed(this, 5000);
+    } };
+    private com.google.mlkit.nl.translate.Translator cv; private int cvSira = 0;
+    private void cevirKur() {
+        if (!CEVIR || cv != null) return;
+        try {
+            cv = com.google.mlkit.nl.translate.Translation.getClient(new com.google.mlkit.nl.translate.TranslatorOptions.Builder().setSourceLanguage("en").setTargetLanguage("tr").build());
+            cv.downloadModelIfNeeded();
+        } catch (Throwable e) { cv = null; }
+    }
+    private void cevirGoster(androidx.media3.common.text.CueGroup c) {
+        final int s = ++cvSira; StringBuilder b = new StringBuilder();
+        for (androidx.media3.common.text.Cue q : c.cues) if (q.text != null) b.append(q.text).append(' ');
+        final String t = b.toString().replace('\n', ' ').trim();
+        if (t.length() == 0) { altV.setCues(c.cues); return; }
+        final java.util.List<androidx.media3.common.text.Cue> asil = c.cues;
+        cv.translate(t)
+          .addOnSuccessListener(this, new com.google.android.gms.tasks.OnSuccessListener<String>() { @Override public void onSuccess(String r) { if (s == cvSira && altV != null) altV.setCues(java.util.Collections.singletonList(new androidx.media3.common.text.Cue.Builder().setText(r).build())); } })
+          .addOnFailureListener(this, new com.google.android.gms.tasks.OnFailureListener() { @Override public void onFailure(Exception e) { if (s == cvSira && altV != null) altV.setCues(asil); } });
+    }
     private void ekKur(FrameLayout root, float dp) {
         ek = EK; EK = null; if (live) return;
         if (ek == null) ek = new org.json.JSONObject();
@@ -2092,7 +2126,7 @@ public class VxPlayerActivity extends Activity {
             altB = (float) a.optDouble("b", .06); altG = a.optInt("g", 0); String z = a.optString("z", "yok"); int r = Color.WHITE; try { r = Color.parseColor(a.optString("r", "#ffffff")); } catch (Exception e) { }
             int bg = z.equals("kutu") ? Color.BLACK : z.equals("yari") ? 0x8C000000 : 0;
             androidx.media3.ui.SubtitleView s0 = pv.getSubtitleView(); altV = s0;
-            if (altG > 0) { altV = new androidx.media3.ui.SubtitleView(this); root.addView(altV, 1, new FrameLayout.LayoutParams(-1, -1)); if (s0 != null) s0.setAlpha(0f); }
+            cevirKur(); if (altG > 0 || cv != null) { altV = new androidx.media3.ui.SubtitleView(this); root.addView(altV, 1, new FrameLayout.LayoutParams(-1, -1)); if (s0 != null) s0.setAlpha(0f); }
             if (altV != null) { altV.setApplyEmbeddedStyles(false); altV.setApplyEmbeddedFontSizes(false); altV.setStyle(new androidx.media3.ui.CaptionStyleCompat(r, bg, 0, androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_OUTLINE, Color.BLACK, android.graphics.Typeface.DEFAULT_BOLD)); altV.setFractionalTextSize(altB); }
         } catch (Throwable e) { }
         title.post(sny);
@@ -2195,6 +2229,7 @@ public class VxPlayerActivity extends Activity {
         if (acik == this) acik = null;
         send();
         try { if (title != null) { title.removeCallbacks(takil); title.removeCallbacks(molaBit); } if (dpx != null) { dpx.release(); dpx = null; } } catch (Throwable e) { }
+        try { ezanH.removeCallbacks(ezanR); if (cv != null) { cv.close(); cv = null; } } catch (Throwable e) { }
         try { if (player != null) { player.release(); player = null; } } catch (Exception e) { }
         super.onDestroy();
     }
@@ -2271,6 +2306,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(VxSchedPlugin.class);
         registerPlugin(VxDlPlugin.class);
         super.onCreate(savedInstanceState);
+        try { android.webkit.WebSettings ws = getBridge().getWebView().getSettings(); if (ws.getTextZoom() > 115) ws.setTextZoom(115); } catch (Exception e) { }
         inst = new java.lang.ref.WeakReference<MainActivity>(this);
         handleCmd(getIntent());
         new Thread(new Runnable() { @Override public void run() { anaKanal(); } }).start();
@@ -2283,6 +2319,8 @@ public class MainActivity extends BridgeActivity {
             getBridge().getWebView().addJavascriptInterface(new Object() {
                 @android.webkit.JavascriptInterface public void open(final String u, final String m) { runOnUiThread(new Runnable() { @Override public void run() { extOpen(u, m); } }); }
                 @android.webkit.JavascriptInterface public void cast() { runOnUiThread(new Runnable() { @Override public void run() { castOpen(); } }); }
+                @android.webkit.JavascriptInterface public void ezan(final String s) { try { String[] a = s.length() == 0 ? new String[0] : s.split(","); long[] t = new long[a.length]; for (int i = 0; i < a.length; i++) t[i] = Long.parseLong(a[i]); VxPlayerActivity.EZAN = t; } catch (Exception e) { } }
+                @android.webkit.JavascriptInterface public void ceviri(final boolean b) { VxPlayerActivity.CEVIR = b; }
             }, "VxExt");
             getBridge().getWebView().addJavascriptInterface(new Object() {
                 @android.webkit.JavascriptInterface public void set(boolean on) { afSet(on); }
@@ -2890,7 +2928,7 @@ public class ScreenKeeperPlugin extends Plugin {
         gq = "android/app/build.gradle"
         gx = open(gq, encoding="utf-8").read()
         if "media3-exoplayer" not in gx:
-            gx = re.sub(r"(\ndependencies\s*\{\n)", lambda m: m.group(1) + "    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')\n    implementation 'androidx.media3:media3-exoplayer:1.4.1'\n    implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'\n    implementation 'androidx.media3:media3-ui:1.4.1'\n", gx, count=1)
+            gx = re.sub(r"(\ndependencies\s*\{\n)", lambda m: m.group(1) + "    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')\n    implementation 'com.google.mlkit:translate:17.0.3'\n    implementation 'androidx.media3:media3-exoplayer:1.4.1'\n    implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'\n    implementation 'androidx.media3:media3-ui:1.4.1'\n", gx, count=1)
             open(gq, "w", encoding="utf-8").write(gx)
         print("dahili oynatici:", "media3-exoplayer" in open(gq, encoding="utf-8").read(), "VxPlayerActivity" in open(mp, encoding="utf-8").read())
     try:
