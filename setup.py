@@ -6,6 +6,8 @@
 """
 import glob, json, os, re, shutil, sys
 
+# Play Store surumu (VX_PLAY=1): kendini guncelleme ve APK paylasimi yok, hedef Android 36
+PLAY = os.environ.get("VX_PLAY") == "1"
 NAVY = (13, 17, 24, 255)
 GOLD = (215, 181, 116, 255)
 
@@ -93,6 +95,8 @@ def earth_get():
 def web():
     os.makedirs("www", exist_ok=True)
     shutil.copy("index.html", "www/index.html")
+    if PLAY:
+        play_web()
     hls_get()
     try:
         mpegts_get()
@@ -118,6 +122,93 @@ def web():
     open("www/sw.js", "w").write("self.addEventListener('install',()=>self.skipWaiting());\nself.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));\nself.addEventListener('fetch',()=>{});\n")
     open("www/.nojekyll", "w").write("")
     json.dump({"v": int(os.environ.get("GITHUB_RUN_NUMBER", "0")) + 100}, open("www/surum.json", "w"))
+
+def play_web():
+    h = open("www/index.html", encoding="utf-8").read()
+    for a, b in [("<head>", "<head><script>window.VX_PLAY=1</script>"),
+                 ("hasU = () => !!(NT && NT.ver && NT.upd && nat());", "hasU = () => false;"),
+                 ("if (!NT || !NT.ver) return 0;", "return 0;"),
+                 ('SETS.push({ id: "vxkur"', 'window.VX_PLAY || SETS.push({ id: "vxkur"'),
+                 ('"Bu sürüm uygulama içinden güncellenemiyor, bir kez bağlantıdan kur."', '"Güncellemeler Play Store’dan gelir."'),
+                 ("github.com/isabilyeli-ui/Voxora-/releases/latest/download/voxora.apk", "")]:
+        assert h.count(a) >= 1, "Play: index.html icinde bulunamadi: " + a
+        h = h.replace(a, b, 1)
+    open("www/index.html", "w", encoding="utf-8").write(h)
+
+VXUPDATE_PLAY = r"""package PKG;
+
+import android.content.Context;
+
+// Play surumu: guncellemeyi magaza yapar, APK indirme ve kurma yok
+public class VxUpdate {
+    public static int ver(Context c) {
+        try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode; } catch (Exception e) { return 0; }
+    }
+    public static boolean izin(Context c) { return false; }
+    public static void izinAc(MainActivity m) { }
+    public static void indir(MainActivity m) { }
+    public static String yer(Context c) { return ""; }
+    public static void temizle(Context c) { }
+}
+"""
+
+def play_patch(res):
+    mf = "android/app/src/main/AndroidManifest.xml"
+    m = open(mf, encoding="utf-8").read()
+    for p in ["REQUEST_INSTALL_PACKAGES", "USE_EXACT_ALARM", "USE_FULL_SCREEN_INTENT"]:
+        m = re.sub(r'\s*<uses-permission android:name="android\.permission\.%s"\s*/>' % p, "", m)
+    # Android 16'da geri tusunun eskisi gibi calismasi icin
+    m = m.replace("<application", '<application android:enableOnBackInvokedCallback="false"', 1)
+    open(mf, "w", encoding="utf-8").write(m)
+    v = open("android/variables.gradle").read()
+    for k in ["compileSdkVersion", "targetSdkVersion"]:
+        v, n = re.subn(k + r"\s*=\s*\d+", k + " = 36", v)
+        assert n == 1, k
+    open("android/variables.gradle", "w").write(v)
+    b = open("android/build.gradle").read()
+    b, n = re.subn(r"com\.android\.tools\.build:gradle:[\d.]+", "com.android.tools.build:gradle:8.9.1", b)
+    assert n == 1, "gradle eklentisi"
+    open("android/build.gradle", "w").write(b)
+    wp = "android/gradle/wrapper/gradle-wrapper.properties"
+    w = re.sub(r"gradle-[\d.]+-(all|bin)\.zip", "gradle-8.11.1-all.zip", open(wp).read())
+    open(wp, "w").write(w)
+    for f in glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True):
+        j = open(f, encoding="utf-8").read()
+        a, z = j.index("    // TV'me kur"), j.index("    private String kartIntent")
+        j = j[:a] + '    private String kurAc(boolean ac) { return ""; }\n' + j[z:]
+        # Android 15+ ekranin kenarlarina tasmasin: sistem cubuklari kadar bosluk birak
+        x = "super.onCreate(savedInstanceState);\n"
+        assert j.count(x) >= 1
+        j = j.replace(x, x + """        if (android.os.Build.VERSION.SDK_INT >= 35) {
+            final android.view.View kok = findViewById(android.R.id.content);
+            kok.setBackgroundColor(0xFF0D1118);
+            kok.setOnApplyWindowInsetsListener(new android.view.View.OnApplyWindowInsetsListener() {
+                @Override public android.view.WindowInsets onApplyWindowInsets(android.view.View v, android.view.WindowInsets i) {
+                    android.graphics.Insets s = i.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout() | android.view.WindowInsets.Type.ime());
+                    v.setPadding(s.left, s.top, s.right, s.bottom);
+                    return android.view.WindowInsets.CONSUMED;
+                }
+            });
+        }
+""", 1)
+        open(f, "w", encoding="utf-8").write(j)
+    # yukleme imzasi: anahtar depoda DEGIL, GitHub gizli degiskenlerinden gelir
+    gp = "android/app/build.gradle"
+    g = open(gp, encoding="utf-8").read()
+    ks = os.environ.get("VX_PLAY_KS", "").strip()
+    pw = os.environ.get("VX_PLAY_PW", "")
+    if ks and pw:
+        import base64
+        open("android/app/play.keystore", "wb").write(base64.b64decode(ks))
+        sc = "    signingConfigs {\n        play {\n            storeFile file('play.keystore')\n            storePassword System.getenv('VX_PLAY_PW')\n            keyAlias 'voxora-play'\n            keyPassword System.getenv('VX_PLAY_PW')\n        }\n    }\n"
+        g = re.sub(r"(\nandroid\s*\{\n)", lambda m: m.group(1) + sc, g, count=1)
+        g = re.sub(r"(\n\s*release\s*\{\n)", lambda m: m.group(1) + "            signingConfig signingConfigs.play\n", g, count=1)
+        print("play imzasi hazir")
+    else:
+        print("UYARI: play anahtari yok, AAB imzasiz cikacak (Play'e yuklenemez)")
+    g = re.sub(r"versionCode\s+\d+", "versionCode %d" % (int(os.environ.get("GITHUB_RUN_NUMBER", "1")) + 100), g, count=1)
+    g = re.sub(r'versionName\s+"[^"]*"', 'versionName "%d"' % (int(os.environ.get("GITHUB_RUN_NUMBER", "1"))), g, count=1)
+    open(gp, "w", encoding="utf-8").write(g)
 
 def project():
     json.dump({"name": "dunya-radyo", "version": "1.0.0", "private": True,
@@ -2780,7 +2871,7 @@ public class ScreenKeeperPlugin extends Plugin {
         open(os.path.join(d2, "VxRemote.java"), "w", encoding="utf-8").write(VXREMOTE.replace("PKG", pkg2).replace('"@SAYFA@"', json.dumps(KUMANDA)))
         open(os.path.join(d2, "VxKumanda.java"), "w", encoding="utf-8").write(VXKUMANDA.replace("PKG", pkg2))
         open(os.path.join(d2, "VxRec.java"), "w", encoding="utf-8").write(VXREC.replace("PKG", pkg2))
-        open(os.path.join(d2, "VxUpdate.java"), "w", encoding="utf-8").write(VXUPDATE.replace("PKG", pkg2))
+        open(os.path.join(d2, "VxUpdate.java"), "w", encoding="utf-8").write((VXUPDATE_PLAY if PLAY else VXUPDATE).replace("PKG", pkg2))
         open(os.path.join(d2, "VxPrev.java"), "w", encoding="utf-8").write(VXPREV.replace("PKG", pkg2))
         open(os.path.join(d2, "VxPlayerActivity.java"), "w", encoding="utf-8").write(VXPLAYER.replace("PKG", pkg2))
         mx = open(mp, encoding="utf-8").read()
@@ -2822,6 +2913,7 @@ public class ScreenKeeperPlugin extends Plugin {
     # 3c) sabit imza anahtarı: her derleme aynı imzayla çıksın, APK silmeden üstüne kurulabilsin
     import base64
     try:
+        if PLAY: raise StopIteration("play surumu kendi anahtarini kullanir")
         kp = "android/app/voxora.keystore"
         open(kp, "wb").write(base64.b64decode(VOXORA_KS))
         gp = "android/app/build.gradle"
@@ -2850,6 +2942,8 @@ public class ScreenKeeperPlugin extends Plugin {
         tv_banner(res)
     except Exception as e:
         print("tv afisi yapilamadi:", e)
+    if PLAY:
+        play_patch(res)
     from PIL import Image
     for f in glob.glob(res + "/drawable*/splash.png"):
         w, h = Image.open(f).size
