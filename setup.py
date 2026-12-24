@@ -2176,6 +2176,7 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         inst = new java.lang.ref.WeakReference<MainActivity>(this);
         handleCmd(getIntent());
+        new Thread(new Runnable() { @Override public void run() { anaKanal(); } }).start();
         try {
             getBridge().getWebView().addJavascriptInterface(new Object() {
                 @android.webkit.JavascriptInterface public void set(boolean b) { pipOk = b; }
@@ -2438,6 +2439,46 @@ public class MainActivity extends BridgeActivity {
             }
         } catch (Throwable e) { }
     }
+    // TV ana ekrani: Voxora satiri (Radyo, Canli TV, Film, Dizi, Podcast, Dunya)
+    private void anaKanal() {
+        if (android.os.Build.VERSION.SDK_INT < 26 || !tvCihaz()) return;
+        try {
+            android.content.ContentResolver r = getContentResolver();
+            android.net.Uri CH = android.net.Uri.parse("content://android.media.tv/channel"), PP = android.net.Uri.parse("content://android.media.tv/preview_program");
+            long id = -1;
+            android.database.Cursor c = r.query(CH, new String[]{"_id", "internal_provider_id"}, null, null, null);
+            if (c != null) { try { while (c.moveToNext()) if ("voxora_ana".equals(c.getString(1))) { id = c.getLong(0); break; } } finally { c.close(); } }
+            if (id < 0) {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put("type", "TYPE_PREVIEW"); v.put("display_name", "Voxora"); v.put("internal_provider_id", "voxora_ana");
+                v.put("app_link_intent_uri", kartIntent("home"));
+                android.net.Uri u = r.insert(CH, v); if (u == null) return; id = android.content.ContentUris.parseId(u);
+                try {
+                    android.graphics.drawable.Drawable d = getPackageManager().getApplicationIcon(getPackageName());
+                    android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(160, 160, android.graphics.Bitmap.Config.ARGB_8888);
+                    d.setBounds(0, 0, 160, 160); d.draw(new android.graphics.Canvas(b));
+                    java.io.OutputStream o = r.openOutputStream(android.net.Uri.parse("content://android.media.tv/channel/" + id + "/logo"));
+                    if (o != null) { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o); o.close(); }
+                } catch (Throwable e) { }
+                try { android.media.tv.TvContract.requestChannelBrowsable(this, id); } catch (Throwable e) { }
+            }
+            android.database.Cursor p = r.query(PP, new String[]{"_id", "channel_id"}, null, null, null);
+            if (p != null) { try { while (p.moveToNext()) if (p.getLong(1) == id) r.delete(android.content.ContentUris.withAppendedId(PP, p.getLong(0)), null, null); } finally { p.close(); } }
+            String[][] K = {
+                {"live", "Canl\u0131 TV", "1762541693135-fb989de961e1"}, {"film", "Filmler", "1578166658131-b4dd7490b85e"}, {"dizi", "Diziler", "1648221350871-e3ae3c8d0f58"},
+                {"radyo", "M\u00fczik ve radyo", "1692188071339-2825a8a997f1"}, {"pod", "Podcast", "1562537218-26057ef20502"}, {"dunya", "D\u00fcnya", "1506744038136-46273834b3fb"}};
+            for (int i = 0; i < K.length; i++) {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put("channel_id", id); v.put("type", 6); v.put("title", K[i][1]); v.put("short_description", "Voxora"); v.put("internal_provider_id", K[i][0]); v.put("weight", K.length - i);
+                v.put("poster_art_uri", "https://images.unsplash.com/photo-" + K[i][2] + "?w=640&h=360&fit=crop&auto=format&q=72"); v.put("poster_art_aspect_ratio", 0);
+                v.put("intent_uri", kartIntent(K[i][0]));
+                r.insert(PP, v);
+            }
+        } catch (Throwable e) { }
+    }
+    private String kartIntent(String k) {
+        return new android.content.Intent(this, MainActivity.class).setAction(android.content.Intent.ACTION_VIEW).setData(android.net.Uri.parse("voxora://devam?k=zz" + k)).toUri(android.content.Intent.URI_INTENT_SCHEME);
+    }
     public void natLive(String j, int k) {
         try {
             org.json.JSONArray a = new org.json.JSONArray(j); int n = a.length();
@@ -2536,7 +2577,7 @@ public class MainActivity extends BridgeActivity {
             android.net.Uri du = i.getData();
             if (du != null && "voxora".equals(du.getScheme())) {
                 final String u = du.getQueryParameter("u"); final String dk = du.getQueryParameter("k"); i.setData(null);
-                if ("devam".equals(du.getHost())) { if (dk != null && dk.matches("[a-z0-9]{1,12}")) new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() { @Override public void run() { runCmd("dvm:" + dk); } }, 1500); return; }
+                if ("devam".equals(du.getHost())) { if (dk != null && dk.matches("[a-z0-9]{1,12}")) new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() { @Override public void run() { runCmd(dk.startsWith("zz") ? "kart:" + dk.substring(2) : "dvm:" + dk); } }, 1500); return; }
                 if ("pin".equals(du.getHost())) { VxKumanda.sabitle(this, u); return; }
                 if (u != null && u.length() < 200) new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() { @Override public void run() {
                     try { String q = org.json.JSONObject.quote(u); getBridge().getWebView().evaluateJavascript("window.vxTvSend?window.vxTvSend(" + q + "):(window.__vxSend=" + q + ")", null); } catch (Exception e) { }
