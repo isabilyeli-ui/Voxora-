@@ -6161,8 +6161,10 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
       document.documentElement.toggleAttribute("data-lt", l > 0.62);
     } catch (e) {}
   }
-  lt(); setInterval(lt, 1500);
-  try { new MutationObserver(lt).observe(document.documentElement, { attributes: true }); new MutationObserver(lt).observe(document.body, { attributes: true }); } catch (e) {}
+  lt(); setInterval(lt, 12000);
+  /* art arda gelen degisikliklerde bir kez olc (TV Box'ta her degisiklikte stil hesabi yapilmasin) */
+  let ltT = 0; const ltG = () => { if (!ltT) ltT = setTimeout(() => { ltT = 0; lt(); }, 300); };
+  try { new MutationObserver(ltG).observe(document.documentElement, { attributes: true }); new MutationObserver(ltG).observe(document.body, { attributes: true }); } catch (e) {}
   // Tüm ayarlar Kontrol Merkezi'nin en üstünde
   try { const g = document.getElementById("allSetBtn").closest(".drawer-group"), f = document.querySelector("#settingsDrawer .drawer-group"); if (g && f && g !== f) f.parentNode.insertBefore(g, f); } catch (e) {}
 
