@@ -1397,6 +1397,100 @@ html.vxtv #intro .ac-v{animation:acNb 2.4s ease-in-out infinite!important}html.v
 <body>
 <style>i.vxL,.brand i.vxL,#xTv .x-rail .xlogo i.vxL{position:relative;flex:none;display:block;width:42px;height:42px;border-radius:14px;overflow:hidden;background:radial-gradient(120% 120% at 20% 0,#1b2350,#090b1a 70%)!important;box-shadow:0 0 0 1.5px rgba(96,200,255,.75),0 0 14px rgba(72,190,255,.55),0 0 26px rgba(160,100,255,.35)!important;animation:none!important}.vxL svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 3px rgba(90,200,255,.9))}.vxL .w1,.vxL .w2{animation:vxLw 3.2s linear infinite}.vxL .w2{animation-duration:4.6s;animation-direction:reverse}.vxL .nt{animation:vxLn 1.6s ease-in-out infinite;transform-origin:22px 22px}body.playing .vxL .w1{animation-duration:1.3s}body.playing .vxL .w2{animation-duration:1.9s}body.playing .vxL .nt{animation-duration:.8s}@keyframes vxLw{to{transform:translateX(44px)}}@keyframes vxLn{0%,100%{transform:translateY(1.6px) rotate(-5deg)}50%{transform:translateY(-2.4px) rotate(5deg)}}.brand .vxW,.xlogo .vxW{font:italic 700 27px/1 VxSerif,Georgia,serif!important;letter-spacing:.01em!important;text-transform:none!important;text-shadow:none!important;padding:0 3px 2px 0;color:transparent!important;-webkit-text-fill-color:transparent;background:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.98) 50%,transparent 58%) 0 0/260% 100% no-repeat,linear-gradient(95deg,#35e9ff,#8b8dff 55%,#d27bff);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 7px rgba(110,150,255,.55));animation:vxWs 3.4s ease-in-out infinite alternate}@keyframes vxWs{0%,12%{background-position:100% 0,0 0}88%,100%{background-position:0 0,0 0}}[data-lt] .brand .vxW,[data-theme=sun] .brand .vxW{background-image:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%),linear-gradient(95deg,#0077b8,#4b3fd6 55%,#8d2fc4);filter:none}.brand .bt-s{color:#8fb4ff!important}#xTv .x-rail .xlogo i.vxL{width:38px;height:38px;border-radius:12px;display:block}html.vxtv #xTv:not(.ro) .vxW{animation:none}html.vxtv .vxL .w2{animation:none}@media (prefers-reduced-motion:reduce){.vxL *,.brand .vxW{animation:none!important}}</style>
 <script>(function(){var m="auto",f="",on=false;try{f=new URLSearchParams(location.search).get("tv")||"";m=JSON.parse(localStorage.getItem("dr-set")||"{}").tvmode||"auto"}catch(e){}if(f==="1")on=true;else if(f==="0")on=false;else if(m==="on")on=true;else if(m!=="off"){try{on=!!(window.VxTv&&window.VxTv.isTv())}catch(e){}if(!on)on=/Android TV|Google ?TV|BRAVIA|\bAFT[A-Z]|MiTV|MIBOX|SMART-TV|SmartTV|Tizen.*TV|Web0S/i.test(navigator.userAgent)}if(!on)return;window.vxTvOn=true;document.documentElement.classList.add("vxtv");if(/Web0S/i.test(navigator.userAgent)&&!window.VxTv){try{localStorage.setItem("vx82-onb","1");var w0=JSON.parse(localStorage.getItem("dr-set")||"{}");if(!("tvwel" in w0)){w0.tvwel="off";localStorage.setItem("dr-set",JSON.stringify(w0))}}catch(e){}}var s=document.createElement("style");s.textContent="html.vxtv *,html.vxtv *::before,html.vxtv *::after{animation:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html.vxtv main.wrap,html.vxtv header.top,html.vxtv nav.bnav,html.vxtv .player{display:none!important}html.vxtv #thTn .rl span{animation:tnR 1.25s linear infinite!important}";document.head.appendChild(s);var ra=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=function(c){return c&&c.name==="frame"?0:ra(c)};var si=window.setInterval.bind(window);window.setInterval=function(c,t){if(!window.vxTvReady&&t<1000)t=3000;return si.apply(null,[c,t].concat([].slice.call(arguments,2)))}})();</script>
+<style id="vxSineCss">#intro.sine{background:#000}
+#intro .sn-cv{position:absolute;inset:0;width:100%;height:100%}
+#intro.sine #vxAc .ac-p,#intro.sine #vxAc .ac-l,#intro.sine #vxAc .ac-d,#intro.sine #vxAc .ac-t{opacity:0;transition:opacity .8s}
+#intro.sine.bilgi #vxAc .ac-p,#intro.sine.bilgi #vxAc .ac-l,#intro.sine.bilgi #vxAc .ac-d,#intro.sine.bilgi #vxAc .ac-t{opacity:1}
+#intro .sn-b{position:absolute;left:0;right:0;top:50%;transform:translateY(-10%);z-index:2;text-align:center;color:#fff;text-shadow:0 2px 14px #000,0 0 6px #000;transition:opacity .7s,transform .7s;padding:0 16px}
+#intro .sn-m{font:300 clamp(34px,11vmin,90px) system-ui,sans-serif;letter-spacing:.42em;margin-right:-.42em}
+#intro .sn-s{font-size:clamp(14px,4vmin,24px);letter-spacing:.06em;margin:6px 0 18px}
+#intro .sn-t{display:flex;gap:5px;max-width:560px;margin:auto}
+#intro .sn-t div{flex:1;font-size:11px;color:#fff8;border-top:2px solid #fff3;padding-top:7px;transition:.4s}
+#intro .sn-t div.ok{color:#fff;border-color:#46c8ff;box-shadow:0 -6px 12px -6px #46c8ff}
+#intro .sn-t div.no{color:#ffd18a;border-color:#ffb648}
+#intro.sine.bilgi .sn-t{opacity:0}
+#intro.sine.bilgi .sn-b{transform:translateY(-46%) scale(.62)}
+#intro.sine.bilgi .sn-s{opacity:0}
+#intro.sine.ac.bilgi .sn-b{opacity:0}
+@media(max-height:700px){#intro.sine.bilgi .sn-b{opacity:0}}
+html.vxtv #intro.sine #vxAc .ac-l,html.vxtv #intro.sine #vxAc .ac-d{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+</style>
+<script>
+/* sinematik acilis: Dunya / Gece sehri + gercek baglanti bilgileri */
+(function(){
+var FS=`precision highp float;uniform vec2 R;uniform float T;uniform int S;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*n3(p);p*=2.03;a*=.5;}return s;}
+vec3 dunya(vec2 u){vec3 c=vec3(0);vec2 g=floor(gl_FragCoord.xy/2.);c+=step(.9975,h(g))*h(g+3.)*(.6+.4*sin(T*2.+h(g)*40.));
+bool yatay=R.x>R.y;vec2 p=(u-(yatay?vec2(.22,-1.12):vec2(.2,-.52)))/(yatay?1.5:1.08);float r=length(p);vec3 L=normalize(vec3(-.85,.35,.25));
+if(r<1.){vec3 n=vec3(p,sqrt(1.-r*r));float a=T*.06;vec3 q=vec3(n.x*cos(a)+n.z*sin(a),n.y,-n.x*sin(a)+n.z*cos(a));
+float k=fbm(q*2.3+4.);float kara=smoothstep(.5,.52,k);float d=max(dot(n,L),0.);
+vec3 y=mix(vec3(.01,.07,.2),mix(vec3(.06,.2,.08),vec3(.35,.27,.15),smoothstep(.55,.66,k)),kara);
+float bulut=smoothstep(.5,.75,fbm(q*4.+vec3(T*.02,0,0)));y=mix(y,vec3(.9),bulut*.7);c=y*d*1.5;
+float isik=kara*smoothstep(.55,.8,n3(q*14.))*smoothstep(.45,.9,n3(q*70.));c+=vec3(1.,.65,.25)*isik*3.*(1.-smoothstep(0.,.25,d))*(1.-bulut*.6);
+c+=vec3(.2,.5,1.)*pow(1.-n.z,2.5)*(.3+d*1.6);c+=vec3(.01,.02,.05);}
+else c+=vec3(.2,.5,1.)*exp(-(r-1.)*22.)*(.35+.9*max(dot(normalize(vec3(p,0)),L),0.));
+for(int i=0;i<3;i++){float f=float(i);float a=.5+f*1.1;mat2 m=mat2(cos(a),-sin(a),sin(a),cos(a));vec2 e=m*p;e.y*=3.4+f;float d=abs(length(e)-1.32-f*.08);
+float ak=fract(atan(e.y,e.x)/6.283-T*(.12+f*.04));float on=(r<1.&&e.y>0.)?0.:1.;c+=on*vec3(.3,.85,1.)*(.0022/(d+.002))*(.1+pow(ak,12.)*2.5);}
+return c;}
+vec3 sehir(vec2 u){vec3 c=mix(vec3(.16,.06,.18),vec3(.01,.02,.07),clamp(u.y*1.4+.4,0.,1.));
+c+=vec3(.25,.12,.3)*fbm(vec3(u*2.5+vec2(T*.03,0),1.))*.6;
+for(int i=0;i<3;i++){float f=float(i);float w=.075-f*.012;float x=(u.x+T*.004*f+f*7.)/w;float id=floor(x);float H=-.32-f*.09+h(vec2(id,f))*(.34-f*.06);
+if(u.y<H){c=vec3(.012,.015,.04)*(3.-f);vec2 gp=vec2(fract(x)*5.,u.y/w*5.);vec2 ci=floor(gp)+vec2(id*9.,f);float yan=step(.72,h(ci));vec2 fp=fract(gp);
+c+=yan*step(.25,fp.x)*step(fp.x,.75)*step(.3,fp.y)*step(fp.y,.7)*mix(vec3(1.,.7,.3),vec3(.4,.8,1.),step(.7,h(ci+5.)))*(.45+f*.25);}}
+vec2 a=u-vec2(0,.22);float tw=abs(a.x)-(-a.y)*.13;if(a.y<0.&&u.y>-.45){float k=smoothstep(.004,.0,abs(tw));k+=smoothstep(.003,0.,abs(a.x-(-a.y)*.13*(abs(fract(-a.y*14.)-.5)*4.-1.)))*step(tw,0.);c=mix(c,vec3(.75,.8,.95),clamp(k,0.,1.));}
+float d=length(a);c+=vec3(1.,.45,.15)*(.0045/(d*d+.004))*(.8+.2*sin(T*5.))*.5;
+float dal=fract(d*5.-T*.9);c+=vec3(.25,.8,1.)*smoothstep(.12,0.,abs(dal-.5))*exp(-d*3.2)*.8*step(.05,d);
+for(int i=0;i<22;i++){float f=float(i);vec2 b=vec2((h(vec2(f,1.))-.5)*1.3,-.55+h(vec2(f,2.))*.5+sin(T*.3+f)*.02);float s=.012+h(vec2(f,3.))*.028;
+c+=(.5+.5*cos(vec3(0,2,4)+f))*smoothstep(s,s*.6,length(u-b))*.16;}
+vec2 y=vec2(u.x*90.+u.y*9.,u.y*3.+T*2.6);y.y+=h(vec2(floor(y.x),0.));c+=vec3(.5,.6,.8)*step(.93,h(vec2(floor(y.x),floor(y.y))))*smoothstep(0.,1.,fract(y.y))*.2;
+return c;}
+void main(){vec2 u=(gl_FragCoord.xy-.5*R)/min(R.x,R.y);if(R.x>R.y)u*=1.15;
+vec3 c=S==0?dunya(u):sehir(u);
+c=c/(1.+c*.45)*1.25;c=pow(c,vec3(.92));c*=1.-.3*dot(u,u);c+=(h(gl_FragCoord.xy+fract(T))-.5)*.035;gl_FragColor=vec4(c,1);}`;
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-tvs]");if(a&&a.dataset.tvs.indexOf("vxsahne|")===0){try{localStorage.setItem("vx-sahne",a.dataset.tvs.split("|")[1]);}catch(x){}}},true);
+window.vxSine=function(it,acil,temizle){
+ var cv=document.createElement("canvas"),gl=null;try{gl=cv.getContext("webgl",{antialias:false,powerPreference:"high-performance"});}catch(e){}
+ if(!gl)return false;
+ function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return gl.getShaderParameter(o,gl.COMPILE_STATUS)?o:null;}
+ var v=sh(gl.VERTEX_SHADER,"attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}"),f=sh(gl.FRAGMENT_SHADER,FS);if(!v||!f)return false;
+ var pr=gl.createProgram();gl.attachShader(pr,v);gl.attachShader(pr,f);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return false;gl.useProgram(pr);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ var l=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+ var uR=gl.getUniformLocation(pr,"R"),uT=gl.getUniformLocation(pr,"T"),uS=gl.getUniformLocation(pr,"S");
+ var S=0;try{S=localStorage.getItem("vx-sahne")==="sehir"?1:0;}catch(e){}
+ var tv=!!window.vxTvOn,genis=tv||(innerWidth>innerHeight&&innerHeight>=400);
+ temizle();it.innerHTML="";it.classList.add("sine");if(genis)it.classList.add("ac");
+ cv.className="sn-cv";it.appendChild(cv);
+ var ad=["İnternet","Sunucu","Hesap","Hat","Liste"];
+ it.insertAdjacentHTML("beforeend",'<div class="sn-b"><div class="sn-m">VOXORA</div><div class="sn-s">Radyo · Canlı TV · Film · Dizi</div><div class="sn-t">'+ad.map(function(n){return"<div>"+n+"</div>";}).join("")+'</div></div><button id="introSkip" type="button">Geç ›</button>');
+ acil();it.hidden=false;
+ /* acilis boyunca tam ekran: sistem cubuklari gizli */
+ function tam(on){try{var C=window.Capacitor,K=C&&C.isNativePlatform&&C.isNativePlatform()&&((C.Plugins&&C.Plugins.ScreenKeeper)||C.registerPlugin("ScreenKeeper"));if(K&&K.immersive)K.immersive({on:on});}catch(e){}}
+ tam(true);
+ var t0=Date.now(),bitti=false,sk=it.querySelector("#introSkip"),satir=it.querySelectorAll(".sn-t div"),z=[];
+ function kapat(){if(bitti)return;bitti=true;z.forEach(clearTimeout);var hep=false;try{hep=!!vxs("fsall",false);}catch(e){}tam(hep);document.removeEventListener("keydown",key,true);try{sessionStorage.setItem("vx-intro","1");}catch(e){}it.classList.add("out");setTimeout(function(){it.remove();var x=gl.getExtension("WEBGL_lose_context");if(x)x.loseContext();},500);}
+ function key(e){if(/^(Escape|Enter|Backspace|GoBack|BrowserBack| )$/.test(e.key)){e.preventDefault();kapat();}}
+ document.addEventListener("keydown",key,true);sk.onclick=kapat;
+ window.vxAcilT0=t0;window.vxAcilGec=kapat;
+ /* kontroller bitince en az 10 sn goster, sonra kapat */
+ window.vxAcilBit=function(){z.push(setTimeout(kapat,Math.max(0,10500-(Date.now()-t0))));};
+ z.push(setTimeout(kapat,15000));
+ z.push(setTimeout(function(){it.classList.add("bilgi");sk.textContent="Başla ›";},3600));
+ (function bak(){if(bitti)return;for(var i=0;i<5;i++){var r=it.querySelector('#vxAc [data-ac="'+i+'"]');if(r&&Date.now()-t0>700+i*450){if(/ ok/.test(r.className))satir[i].className="ok";else if(/ no/.test(r.className))satir[i].className="no";}}setTimeout(bak,150);})();
+ /* cizim: TV kutusunda dusuk cozunurluk, zorlanirsa daha da duser */
+ var en=Math.min(devicePixelRatio||1,2),oran=tv?Math.min(1,540/innerHeight):en,son=0,yavas=0,cizildi=0;
+ function ciz(ms){if(!cv.isConnected||gl.isContextLost())return;requestAnimationFrame(ciz);
+  if(tv&&ms-cizildi<32)return;if(cizildi&&ms-cizildi>(tv?70:45)){if(++yavas>8&&oran>.35){oran*=.75;yavas=0;}}cizildi=ms;if(!son)son=ms;
+  var w=Math.max(2,Math.round(innerWidth*oran)),h=Math.max(2,Math.round(innerHeight*oran));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h);}
+  gl.uniform2f(uR,w,h);gl.uniform1f(uT,(ms-son)/1000+3);gl.uniform1i(uS,S);gl.drawArrays(gl.TRIANGLES,0,3);}
+ requestAnimationFrame(ciz);return true;
+};
+})();
+</script>
 <div id="intro" hidden><video id="introBg" playsinline muted preload="auto" aria-hidden="true" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video><video id="introV" playsinline preload="auto" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video><div class="intro-logo" id="introLogo">Voxora</div><button id="introSkip" type="button">Geç ›</button><button id="introSnd" type="button" hidden>🔊 Sesi aç</button></div>
 <script>
 window.vxTablet=function(){ try{ const m=(JSON.parse(localStorage.getItem("dr-set")||"{}").tab)||"auto"; if(m==="on") return true; if(m==="off") return false; const w=innerWidth,h=innerHeight; return Math.max(w,h)>=900&&Math.min(w,h)>=560; }catch(e){ return false; } };
@@ -1422,6 +1516,7 @@ window.vxTablet=function(){ try{ const m=(JSON.parse(localStorage.getItem("dr-se
  else if(!seen&&!upd){try{var nn=+(localStorage.getItem("vx-n")||0);localStorage.setItem("vx-n",String(nn+1));if(nn%mm!==0){sessionStorage.setItem("vx-intro","1");seen=true;}}catch(e){}}
  if(seen){drop();return;}
  try{localStorage.setItem("vx-intro-ver",VV);}catch(e){}
+ if(window.vxSine&&window.vxSine(it,acil,function(){rawP.remove();if(rawL)rawL.remove();}))return;
  if(window.vxTvOn){rawP.remove();if(rawL)rawL.remove();it.innerHTML='<div class="ac-v"><svg viewBox="0 0 512 512"><path d="M103 113 256 408 409 113" fill="none" stroke="#9ed8ff" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/><g fill="none" stroke="#ff8f50" stroke-width="17" stroke-linecap="round"><path d="M171 158Q256 58 341 158"/><path d="M205 176Q256 120 307 176"/><circle cx="256" cy="204" r="26" fill="#ff8055" stroke="none"/></g></svg></div>';it.classList.add("ac");acil();it.hidden=false;var t0=Date.now(),bt=false;window.vxAcilBit=function(){if(bt)return;bt=true;try{sessionStorage.setItem("vx-intro","1");}catch(e){}it.classList.add("out");setTimeout(function(){it.remove();},500);};window.vxAcilT0=t0;setTimeout(window.vxAcilBit,12000);return;}
  var land=!!rawL&&innerWidth>innerHeight,raw=land?rawL:rawP,done=false;var cbg=null;if(!land&&innerWidth>innerHeight&&bg){bg.remove();bg=null;cbg=document.createElement("canvas");cbg.width=320;cbg.height=180;cbg.style.cssText="position:absolute;inset:0;width:100%;height:100%;filter:blur(22px) brightness(.5) saturate(1.3);transform:scale(1.15)";it.insertBefore(cbg,v);}
  function end(){if(done)return;done=true;try{sessionStorage.setItem("vx-intro","1");}catch(e){}document.removeEventListener("keydown",key,true);it.classList.add("out");try{v.pause();if(bg)bg.pause();}catch(e){}setTimeout(function(){it.remove();},500);}
@@ -4525,7 +4620,8 @@ const SETS = [
     { type: "select", k: "chc", t: "Varsayılan ülke", get: () => chC, opts: CC, custom: "chc" },
     { type: "act", a: "chref", t: "Listeleri şimdi yenile", d: "Güncel Spotify sıralamasını tekrar çek" } ] },
   { id: "start", ic: "🚀", t: "Açılış", d: "Giriş videosu", items: [
-    { type: "choice", k: "intro", t: "Açılış videosu", get: () => { const m = localStorage.getItem("vx-introm"); return m === null ? 10 : +m; }, opts: [[1, "Her açılışta"], [10, "10 açılışta bir"], [0, "Hiç"]], custom: "intro" },
+    { type: "choice", k: "sahne", t: "Açılış ekranı", get: () => localStorage.getItem("vx-sahne") || "dunya", opts: [["dunya", "Dünya"], ["sehir", "Gece şehri"]], custom: "sahne" },
+    { type: "choice", k: "intro", t: "Açılış ne sıklıkla", get: () => { const m = localStorage.getItem("vx-introm"); return m === null ? 10 : +m; }, opts: [[1, "Her açılışta"], [10, "10 açılışta bir"], [0, "Hiç"]], custom: "intro" },
     { type: "switch", k: "ipbilgi", t: "Açılışta internet bilgisi", d: "Sağlayıcı, şehir ve hız. IP adresin sorgu servisine (ipwho.is) gider", def: true } ] },
   { id: "data", ic: "💾", t: "Veri ve yedek", d: "Yedekle, geri yükle, temizle", items: [
     { type: "act", a: "bak", t: "Ayarlarımı yedekle", d: "Favoriler, listeler ve ayarlar tek dosyada" },
@@ -4767,7 +4863,8 @@ document.addEventListener("click", e => {
     else if (key === "djfade" || key === "djret") { vxsSet(key, key === "djfade" ? +v : v); }
     else if (key === "lang") { setLang(v); }
     else if (key === "tab") { vxsSet("tab", v); toast(v === "on" ? "Tablet düzeni açık: kanal listesi yanda" : v === "off" ? "Tablet düzeni kapalı" : "Tablet düzeni otomatik"); }
-    else if (key === "intro") { try { localStorage.setItem("vx-introm", v); } catch (er) {} toast(+v === 0 ? "Açılış videosu kapalı" : +v === 1 ? "Video her açılışta oynayacak" : "Video 10 açılışta bir oynayacak"); }
+    else if (key === "sahne") { try { localStorage.setItem("vx-sahne", v); } catch (er) {} toast("Sonraki açılışta: " + (v === "sehir" ? "Gece şehri" : "Dünya")); }
+    else if (key === "intro") { try { localStorage.setItem("vx-introm", v); } catch (er) {} toast(+v === 0 ? "Açılış ekranı kapalı" : +v === 1 ? "Açılış ekranı her açılışta gelecek" : "Açılış ekranı 10 açılışta bir gelecek"); }
     else { let it0 = null; SETS.forEach(g => g.items.forEach(x => { if (x.k === key) it0 = x; })); const op = it0 && it0.opts.find(q => String(q[0]) === v); vxsSet(key, op ? op[0] : v); if (key === "lvth") toast("Yatay ekran: " + (op ? op[1] : v)); }
   }
 });
@@ -11305,7 +11402,7 @@ if (typeof module !== "undefined") module.exports = { get: function () { return 
       var bs=by("bas"), pl=by("play"), mo=by("more");
       if(bs&&lk){ var m1=take(bs,has(["Büyük yazı","Basit mod","Ana sayfayı düzenle","Görsel kalitesi","Çerçeve kenarı"])); if(m1) lk.body+=h.HD("Okuma ve hız")+m1; lk.d="Tema, dil, büyük yazı, hız, geçiş efekti"; }
       if(bs&&pl){ var m2=take(bs,has(["Kanal önizleme","Küçük pencerede devam (deneme)","Film bitince puan sor"])); if(m2) pl.body+=h.HD("İzlerken")+m2; }
-      if(bs){ bs.body=SEG("Açılış videosu","Uygulama açılırken oynayan Voxora videosu","vxintro",[["1","Her sefer"],["10","Ara sıra"],["0","Kapalı"]],"10")+bs.body; bs.d="Açılış videosu, karşılama, hava durumu"; }
+      if(bs){ bs.body=SEG("Açılış ekranı","Uygulama açılırken gelen görüntü","vxsahne",[["dunya","Dünya"],["sehir","Gece şehri"]],"dunya")+SEG("Açılış ekranı ne sıklıkla","Bağlantı bilgileriyle birlikte","vxintro",[["1","Her sefer"],["10","Ara sıra"],["0","Kapalı"]],"10")+bs.body; bs.d="Açılış ekranı, karşılama, hava durumu"; }
       if(mo){ take(mo,function(t,dd){ return KEYS.some(function(k){ return k[1]===dd; }); }); mo.body=mo.body.replace('<div class="shead">Kumanda</div>','<div class="shead">Kumanda</div>'+h.ROW("Kumanda tuşları","Hangi tuş ne yapar? Tek sayfada",GO("Göster"),'data-vxh="keys"')); }
       r.forEach(function(x){ x.body='<div class="vxph"><b>'+x.t+'</b><small>'+x.d+'</small></div>'+x.body; });
     }catch(e){} return r; };
@@ -12463,7 +12560,7 @@ html.vxhnoff #xTv .hn{opacity:0;visibility:hidden;transition:opacity 1s,visibili
       ara=Math.min(ara+1000,8000); setTimeout(bak,ara); }); })(); return true; };
   window.addEventListener("popstate",iptal);
   /* kumanda: acilis ekrani ve bekleme penceresi tuslari kendine alir */
-  var ok=window.vxKey; if(ok) window.vxKey=function(k){ if(document.getElementById("vxHat")){ if(k==="ok"||k==="back") iptal(); return; } var it=document.getElementById("intro"); if(it&&!it.classList.contains("out")&&window.vxAcilBit){ if(k==="ok"||k==="back") window.vxAcilBit(); return; } ok(k); };
+  var ok=window.vxKey; if(ok) window.vxKey=function(k){ if(document.getElementById("vxHat")){ if(k==="ok"||k==="back") iptal(); return; } var it=document.getElementById("intro"); if(it&&!it.classList.contains("out")&&window.vxAcilBit){ if(k==="ok"||k==="back") (window.vxAcilGec||window.vxAcilBit)(); return; } ok(k); };
   /* acilis kontrolleri */
   if(!document.getElementById("vxAc")) return;
   var bitti={}, t1=window.vxAcilT0||Date.now();
