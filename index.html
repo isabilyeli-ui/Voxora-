@@ -8897,8 +8897,8 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   }
   function ctlDraw() { if (!ctl) return; ctlTop(); const st = ctl.querySelector(".tc-body").scrollTop; ctl.querySelector(".tc-body").innerHTML = ctlGroups().map(g => '<section class="xa' + (g.id === ctlOpen ? " open" : "") + '" data-cg="' + g.id + '"><button type="button" class="xa-h" aria-expanded="' + (g.id === ctlOpen) + '"><span class="xa-i">' + g.ic + '</span><span class="xa-t"><b>' + g.t + "</b><small>" + g.d + '</small></span><i class="xa-c">▾</i></button><div class="xa-b"><div class="xa-in">' + g.body + "</div></div></section>").join(""); ctl.querySelector(".tc-body").scrollTop = st; }
   function openCtl() {
-    if (ctl) return; ctl = document.createElement("div"); ctl.id = "thCtl"; ctl.setAttribute("role", "dialog");
-    ctl.innerHTML = '<div class="tc-hd"><div><small>VOXORA TV</small><h2>Ayarlar</h2></div><button type="button" class="th-ib" data-cx aria-label="Kapat">✕</button></div><div class="tc-top"></div><div class="tc-body"></div>';
+    if (ctl) return; ctlOpen = ""; ctl = document.createElement("div"); ctl.id = "thCtl"; ctl.setAttribute("role", "dialog");
+    ctl.innerHTML = '<div class="tc-hd"><div><small>VOXORA TV</small><h2>TV Ayarları</h2></div><button type="button" class="th-ib" data-cx aria-label="Kapat">✕</button></div><div class="tc-top"></div><div class="tc-body"></div>';
     document.body.appendChild(ctl); ctlDraw(); requestAnimationFrame(() => requestAnimationFrame(() => ctl && ctl.classList.add("on")));
     try { history.pushState({ thc: 1 }, ""); } catch (e) {}
     ctl.addEventListener("click", ctlClick); ctl.addEventListener("change", ctlChange);
@@ -12501,6 +12501,31 @@ html.vxhnoff #xTv .hn{opacity:0;visibility:hidden;transition:opacity 1s,visibili
     var g=Date.now()-t1; if(window.vxAcilBit&&((bitti[4]&&bitti[3]&&((dd>=6&&g>4500)||g>7000))||g>9000)){ setTimeout(window.vxAcilBit,900); return; }
     setTimeout(don,200); })();
 })();
+</script>
+<style id="vxBoxCss">
+/* ayarlar: IPTV kutusu gibi ikonlu kareler */
+#thCtl .tc-body,#ayarBody{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-content:start}
+#thCtl .tc-body>:not(.xa),#ayarBody>:not(.xa){grid-column:1/-1}
+#thCtl .tc-body>.xa,#ayarBody>.xa{margin:0!important;min-width:0}
+#thCtl .xa:not(.open)>.xa-h,#ayarBody>.xa:not(.open)>.xa-h{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;width:100%;height:100%;min-height:108px;padding:12px 6px}
+#thCtl .xa:not(.open)>.xa-h small,#thCtl .xa:not(.open)>.xa-h .xa-c,#ayarBody>.xa:not(.open)>.xa-h small,#ayarBody>.xa:not(.open)>.xa-h .xa-c{display:none}
+#thCtl .xa:not(.open) .xa-t,#ayarBody>.xa:not(.open) .xa-t{flex:none;text-align:center;font-size:13px;line-height:1.25}
+#thCtl .xa:not(.open) .xa-i,#ayarBody>.xa:not(.open) .xa-i{transform:scale(1.2)}
+#thCtl .xa:not(.open) .xa-i,#ayarBody>.xa:not(.open)>.xa-h>.xa-i{position:static!important;inset:auto!important;margin:0!important;flex:none!important;display:grid!important;place-items:center;width:46px!important;height:46px!important;transform:none!important}
+/* bir kutu acilinca yalniz o gorunur; basligina basinca kutulara donulur */
+#thCtl .tc-body:has(>.xa.open)>.xa:not(.open),#ayarBody:has(>.xa.open)>.xa:not(.open){display:none}
+#thCtl .xa.open,#ayarBody>.xa.open{grid-column:1/-1}
+#thCtl .xa.open>.xa-h .xa-c,#ayarBody>.xa.open>.xa-h .xa-c{font-size:0;transform:none!important}
+#thCtl .xa.open>.xa-h .xa-c::after,#ayarBody>.xa.open>.xa-h .xa-c::after{content:"✕";font-size:18px}
+/* bos oynatici ekrani yer kaplamasin */
+#tv.bos .tv-center{display:none!important}
+/* tam ekranda goruntu ekrani doldursun */
+#tvStage.pfs video,#tvStage:fullscreen video{object-fit:fill!important}
+</style>
+<script>
+(function(){ var tv=document.getElementById("tv"), m=document.getElementById("tvMsg"), v=document.getElementById("tvVideo"); if(!tv||!m||!v) return;
+  function bak(){ tv.classList.toggle("bos", m.textContent==="Bir kanal seç ↓" && !v.getAttribute("src")); }
+  new MutationObserver(bak).observe(m,{childList:true,characterData:true,subtree:true}); new MutationObserver(bak).observe(v,{attributes:true,attributeFilter:["src"]}); bak(); })();
 </script>
 </body>
 </html>

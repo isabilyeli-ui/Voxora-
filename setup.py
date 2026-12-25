@@ -2066,6 +2066,8 @@ public class VxPlayerActivity extends Activity {
         });
         ekKur(root, dp);
         perdeKur(root, dp);
+        if (android.os.Build.VERSION.SDK_INT >= 28) { WindowManager.LayoutParams wl = getWindow().getAttributes(); wl.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES; getWindow().setAttributes(wl); }
+        if (live) pv.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL);
         if (live) { perdeAc(); isle(); pv.setUseController(false); pv.setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING); title.setTextSize(24); yazi(lad(), 4500); }
         pv.setShowSubtitleButton(true);
         pv.setKeepScreenOn(true);
