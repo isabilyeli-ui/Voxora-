@@ -1748,7 +1748,7 @@ public class VxPlayerActivity extends Activity {
     private void git(String u, String n) {
         int k = bul(LU, u);
         if (k < 0) { k = LU.length; LU = java.util.Arrays.copyOf(LU, k + 1); LN = java.util.Arrays.copyOf(LN, k + 1); LU[k] = u; LN[k] = n; }
-        li = k; yazi(lad(), 4000); perdeAc(); istek++; title.removeCallbacks(takil); title.removeCallbacks(lac); if (player != null) player.stop(); title.postDelayed(lac, tekHat() ? 1500 : 60);
+        li = k; yazi(lad(), 4000); perdeAc(); istek++; title.removeCallbacks(takil); title.removeCallbacks(lac); if (player != null) player.stop(); title.postDelayed(lac, tekHat() ? 500 : 60);
     }
     private View msj;
     public void mesaj(String t) {
@@ -1774,9 +1774,9 @@ public class VxPlayerActivity extends Activity {
     private void yazi(String t, int ms) { title.setText(t); title.setVisibility(View.VISIBLE); title.removeCallbacks(lgiz); if (ms > 0) title.postDelayed(lgiz, ms); }
     private final Runnable lgiz = new Runnable() { @Override public void run() { title.setVisibility(View.GONE); } };
     private String lad() { int k = bul(MU, LU[li]); return ((k >= 0 ? k : li) + 1) + "   " + LN[li]; }
-    private final Runnable lac = new Runnable() { @Override public void run() { lt = 0; den = 0; hazirT = 0; gecmis = ""; soruldu = false; istek++; alt = false; yd = 0; bildirilen = ""; isle(); lyukle(); } };
+    private final Runnable lac = new Runnable() { @Override public void run() { lt = 0; den = 0; hazirT = 0; gecmis = ""; soruldu = false; oto = 0; istek++; alt = false; yd = 0; bildirilen = ""; isle(); lyukle(); } };
     private final Runnable lsay = new Runnable() { @Override public void run() { try { int k = Integer.parseInt(num) - 1; num = ""; if (MU != null && MU.length > 0) { if (k >= 0 && k < MU.length) git(MU[k], MN[k]); else yazi((k + 1) + "   \u00b7   Kanallar\u0131m listende " + MU.length + " kanal var", 3000); } else if (k >= 0 && k < LU.length) { li = k; yazi(lad(), 4000); lac.run(); } else yazi(lad(), 2500); } catch (Exception e) { num = ""; } } };
-    private void lgec(int d) { li = (li + d + LU.length) % LU.length; yazi(lad(), 4000); perdeAc(); istek++; title.removeCallbacks(takil); title.removeCallbacks(lac); if (player != null) player.stop(); title.postDelayed(lac, tekHat() ? 1500 : 380); }
+    private void lgec(int d) { li = (li + d + LU.length) % LU.length; yazi(lad(), 4000); perdeAc(); istek++; title.removeCallbacks(takil); title.removeCallbacks(lac); if (player != null) player.stop(); title.postDelayed(lac, tekHat() ? 500 : 380); }
     // ---- kanal gecis perdesi: sinyal veren Voxora V + durum yazisi ----
     static class SinyalV extends View {
         private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
@@ -1837,7 +1837,7 @@ public class VxPlayerActivity extends Activity {
     }
     private void lyukle() {
         if (player == null || isFinishing()) return;
-        long bekle = 1500 - (android.os.SystemClock.uptimeMillis() - sonKapat);
+        long bekle = 500 - (android.os.SystemClock.uptimeMillis() - sonKapat);
         if (tekHat() && bekle > 0) { final int n = li; title.postDelayed(new Runnable() { @Override public void run() { if (n == li) lyukle(); } }, bekle); return; }
         if (tekHat() && !soruldu) { hakBekle(); return; }
         soruldu = false;
@@ -1851,7 +1851,7 @@ public class VxPlayerActivity extends Activity {
         player.setMediaItem(m.build()); player.setPlayWhenReady(true); player.prepare();
     }
     // tek baglantili hesap: saglayici onceki yayini birakmadan yenisine baglanma
-    private boolean soruldu = false; private volatile int istek = 0; private int beklenen = 0; private String gecmis = "";
+    private boolean soruldu = false; private volatile int istek = 0; private int beklenen = 0, oto = 0; private String gecmis = "";
     private org.json.JSONObject hesap(String u) {
         try {
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)^(https?://[^/]+)/(?:live/)?([^/]+)/([^/]+)/[0-9]+([.](ts|m3u8))?([?].*)?$").matcher(u);
@@ -1868,14 +1868,20 @@ public class VxPlayerActivity extends Activity {
     private void hakBekle() {
         final String u = LU[li]; final int n = li, no = ++istek; beklenen = 0;
         new Thread(new Runnable() { @Override public void run() {
-            final long t0 = android.os.SystemClock.uptimeMillis();
-            while (no == istek && dolu(hesap(u)) && android.os.SystemClock.uptimeMillis() - t0 < 20000) {
+            final long t0 = android.os.SystemClock.uptimeMillis(); boolean d = dolu(hesap(u));
+            while (no == istek && d && android.os.SystemClock.uptimeMillis() - t0 < 90000) {
                 final int sn = (int) ((android.os.SystemClock.uptimeMillis() - t0) / 1000);
-                title.post(new Runnable() { @Override public void run() { if (no == istek && n == li && !isFinishing()) perdeYaz("\u00d6nceki ba\u011flant\u0131n\u0131n kapanmas\u0131 bekleniyor\u2026 " + sn + " sn", false); } });
-                try { Thread.sleep(2000); } catch (InterruptedException x) { return; }
+                title.post(new Runnable() { @Override public void run() { if (no == istek && n == li && !isFinishing()) perdeYaz("\u00d6nceki ba\u011flant\u0131n\u0131n kapanmas\u0131 bekleniyor\u2026 " + sn + " sn" + (sn >= 20 ? "\nBo\u015fal\u0131nca kanal kendili\u011finden a\u00e7\u0131lacak" : ""), false); } });
+                try { Thread.sleep(sn < 15 ? 1000 : 2500); } catch (InterruptedException x) { return; }
+                if (no != istek) return;
+                d = dolu(hesap(u));
             }
-            final int sure = (int) ((android.os.SystemClock.uptimeMillis() - t0) / 1000);
-            title.post(new Runnable() { @Override public void run() { if (no == istek && n == li && !isFinishing() && player != null) { beklenen = sure; soruldu = true; lyukle(); } } });
+            final int sure = (int) ((android.os.SystemClock.uptimeMillis() - t0) / 1000); final boolean hala = d;
+            title.post(new Runnable() { @Override public void run() {
+                if (no != istek || n != li || isFinishing() || player == null) return;
+                if (hala) { title.setVisibility(View.GONE); perdeYaz("Hat 90 saniyedir dolu.\nHesab\u0131n ba\u015fka bir cihazda a\u00e7\u0131k olabilir.\nOray\u0131 kapat\u0131p kanal\u0131 yeniden a\u00e7.", true); return; }
+                beklenen = sure; soruldu = true; lyukle();
+            } });
         } }).start();
     }
     private String kisa(PlaybackException e) {
@@ -1886,32 +1892,6 @@ public class VxPlayerActivity extends Activity {
         if (c != null) k += " " + ((androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) c).responseCode;
         return k;
     }
-    // okunamayan yayinda sunucunun gercekte ne gonderdigi (kullanici adi ve sifre gizlenir)
-    private String yanit(String u) {
-        java.net.HttpURLConnection q = null;
-        try {
-            u = u.replaceFirst("(?i)[.]m3u8($|[?])", ".ts$1");
-            String a = u; int kod = 0, yon = 0;
-            for (; yon < 5; yon++) {
-                q = (java.net.HttpURLConnection) new java.net.URL(a).openConnection(); q.setInstanceFollowRedirects(false);
-                q.setConnectTimeout(6000); q.setReadTimeout(6000); q.setRequestProperty("User-Agent", "VLC/3.0.18 LibVLC/3.0.18");
-                kod = q.getResponseCode(); String l = q.getHeaderField("Location");
-                if (kod < 300 || kod >= 400 || l == null) break;
-                a = new java.net.URL(new java.net.URL(a), l).toString(); q.disconnect();
-            }
-            java.io.InputStream in = kod >= 400 ? q.getErrorStream() : q.getInputStream(); byte[] b = new byte[24576]; int n = 0, r;
-            while (in != null && n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
-            String h = "Sunucu " + new java.net.URL(a).getHost() + " \u00b7 HTTP " + kod + (yon > 0 ? " (y\u00f6nlendirildi)" : "");
-            if (n > 0 && b[0] == 0x47) h += " \u00b7 video (TS)";
-            else if (n > 0) {
-                String t = new String(b, 0, n, "UTF-8").replaceAll("(?is)<(style|script)[^>]*>.*?(</\\1>|$)", " ").replaceAll("<[^>]*>", " ").replace("&nbsp;", " ").replaceAll("[^\\p{L}\\p{N}\\p{P} ]+", " ").replaceAll(" +", " ").trim();
-                String[] p = u.split("[/?]"); if (p.length > 4) { t = t.replace(p[p.length - 2], "***").replace(p[p.length - 3], "***"); }
-                h += "\n\u201c" + (t.length() > 230 ? t.substring(0, 230) : t) + "\u201d";
-            }
-            return h;
-        } catch (Exception x) { return "Sunucu: " + x.getClass().getSimpleName(); }
-        finally { if (q != null) q.disconnect(); }
-    }
     // hata ekrani: her denemenin nedeni + hakkin ne zaman bosaldigi (sifre hicbir yerde gosterilmez)
     private void teshis(final String temel, PlaybackException e) {
         final String u = LU[li]; final int n = li, no = ++istek;
@@ -1920,13 +1900,15 @@ public class VxPlayerActivity extends Activity {
         perdeYaz(bilgi + "\nHesap soruluyor\u2026", true);
         new Thread(new Runnable() { @Override public void run() {
             final long t0 = android.os.SystemClock.uptimeMillis();
-            final String sy = bilgi.contains("PARSING") ? "\n" + yanit(u) : "";
+            boolean gd = false;
             while (no == istek) {
                 org.json.JSONObject j = hesap(u);
                 final int sn = (int) ((android.os.SystemClock.uptimeMillis() - t0) / 1000);
                 final boolean d = dolu(j), son = !d || sn >= 40;
                 final String h = j == null ? "Hesap bilgisi al\u0131namad\u0131" : d ? "Ba\u011flant\u0131 hakk\u0131 " + sn + " sn sonra h\u00e2l\u00e2 DOLU (" + j.optString("active_cons") + "/" + j.optString("max_connections") + ")" : "Ba\u011flant\u0131 hakk\u0131 " + sn + " sn sonra BO\u015e (" + j.optString("active_cons") + "/" + j.optString("max_connections") + ")";
-                title.post(new Runnable() { @Override public void run() { if (no == istek && n == li && !isFinishing()) perdeYaz((sy.length() > 0 ? temel + sy : bilgi) + "\n" + h, true); } });
+                title.post(new Runnable() { @Override public void run() { if (no == istek && n == li && !isFinishing()) perdeYaz(bilgi + "\n" + h, true); } });
+                if (d) gd = true;
+                else if (gd && j != null) { title.postDelayed(new Runnable() { @Override public void run() { if (no == istek && n == li && !isFinishing() && player != null && oto < 2) { oto++; den = 0; lt = 0; gecmis = ""; lyukle(); } } }, 1500); return; }
                 if (son) return;
                 try { Thread.sleep(4000); } catch (InterruptedException x) { return; }
             }
@@ -2312,6 +2294,7 @@ public class VxPlayerActivity extends Activity {
     private void done() {
         if (acik == this) acik = null;
         send();
+        try { istek++; title.removeCallbacks(takil); title.removeCallbacks(lac); if (player != null) { if (live) sonKapat = android.os.SystemClock.uptimeMillis(); player.stop(); } } catch (Exception e) { }
         finish();
     }
 
