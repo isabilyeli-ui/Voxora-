@@ -2334,6 +2334,7 @@ public class VxPlayerActivity extends Activity {
     }
     // Kumanda: panel kapaliyken sag/sol 10 sn sarar, OK durdurur ve paneli acar
     private float dokX, dokY;
+    private static long sonKapat = -10000;
     // ---- telefon/tablet: orta = kanal, sol = parlaklik, sag = ses, sol kenarda kanal listesi ----
     private android.widget.ListView kList; private View kTut;
     private int dokBol = 1, dokSes; private float dokIsik; private boolean dokAyar, dokYut;
