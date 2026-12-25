@@ -291,6 +291,8 @@ public class StreamProxy {
             }
             if (t == null || !t.equals(token) || u == null || !(u.startsWith("http://") || u.startsWith("https://"))) { reply(out, "403 Forbidden", "Content-Length: 0\r\n"); return; }
             String url = u; int code = 0; String ct = null; InputStream up = null;
+            // canli TV kanali: filmlerle ayni oynatici kimligi (bazi saglayicilar digerlerini reddeder)
+            String ua = u.matches("(?i).*/[0-9]+[.](ts|m3u8)([?].*)?$") ? "VLC/3.0.18 LibVLC/3.0.18" : "Mozilla/5.0 Voxora";
             for (int hop = 0; hop < 6; hop++) {
                 String loc = null;
                 if (url.startsWith("http://")) {
@@ -299,7 +301,7 @@ public class StreamProxy {
                     int port = uu.getPort() > 0 ? uu.getPort() : 80;
                     up0 = new Socket(); up0.connect(new InetSocketAddress(uu.getHost(), port), 8000); up0.setSoTimeout(20000);
                     String pq = uu.getFile().length() == 0 ? "/" : uu.getFile();
-                    String req = "GET " + pq + " HTTP/1.0\r\nHost: " + uu.getHost() + (uu.getPort() > 0 ? ":" + uu.getPort() : "") + "\r\nUser-Agent: Mozilla/5.0 Voxora\r\nIcy-MetaData: 0\r\nAccept: */*\r\nConnection: close\r\n\r\n";
+                    String req = "GET " + pq + " HTTP/1.0\r\nHost: " + uu.getHost() + (uu.getPort() > 0 ? ":" + uu.getPort() : "") + "\r\nUser-Agent: " + ua + "\r\nIcy-MetaData: 0\r\nAccept: */*\r\nConnection: close\r\n\r\n";
                     up0.getOutputStream().write(req.getBytes("UTF-8")); up0.getOutputStream().flush();
                     InputStream ri = up0.getInputStream();
                     String hd = readHead(ri);
@@ -318,7 +320,7 @@ public class StreamProxy {
                     conn = (HttpURLConnection) new URL(url).openConnection();
                     conn.setInstanceFollowRedirects(false);
                     conn.setConnectTimeout(8000); conn.setReadTimeout(20000);
-                    conn.setRequestProperty("User-Agent", "Mozilla/5.0 Voxora");
+                    conn.setRequestProperty("User-Agent", ua);
                     conn.setRequestProperty("Icy-MetaData", "0");
                     conn.setRequestProperty("Accept", "*/*");
                     code = conn.getResponseCode();
