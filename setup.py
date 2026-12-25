@@ -838,6 +838,7 @@ public class VxPrev {
         pl = null; tv = null; return v;
     }
     private static void yukle(ExoPlayer p, String u) {
+        if (u.matches("(?i).*//[^/]+/(live/)?[^/]+/[^/]+/\\d+[.]m3u8([?].*)?$")) u = u.replaceFirst("(?i)[.]m3u8($|[?])", ".ts$1");
         MediaItem.Builder b = new MediaItem.Builder().setUri(Uri.parse(u));
         if (u.matches("(?i).*\\.m3u8?(\\?.*)?$")) b.setMimeType(MimeTypes.APPLICATION_M3U8);
         p.setMediaItem(b.build()); p.prepare();
@@ -1776,7 +1777,7 @@ public class VxPlayerActivity extends Activity {
     private String lad() { int k = bul(MU, LU[li]); return ((k >= 0 ? k : li) + 1) + "   " + LN[li]; }
     private final Runnable lac = new Runnable() { @Override public void run() { lt = 0; den = 0; hazirT = 0; gecmis = ""; soruldu = false; oto = 0; sayfaN = 0; yol = IYI; istek++; alt = false; yd = 0; bildirilen = ""; isle(); lyukle(); } };
     private final Runnable lsay = new Runnable() { @Override public void run() { try { int k = Integer.parseInt(num) - 1; num = ""; if (MU != null && MU.length > 0) { if (k >= 0 && k < MU.length) git(MU[k], MN[k]); else yazi((k + 1) + "   \u00b7   Kanallar\u0131m listende " + MU.length + " kanal var", 3000); } else if (k >= 0 && k < LU.length) { li = k; yazi(lad(), 4000); lac.run(); } else yazi(lad(), 2500); } catch (Exception e) { num = ""; } } };
-    private void lgec(int d) { li = (li + d + LU.length) % LU.length; yazi(lad(), 4000); perdeAc(); istek++; title.removeCallbacks(takil); title.removeCallbacks(lac); if (player != null) player.stop(); kopar(); gecT = android.os.SystemClock.uptimeMillis(); title.postDelayed(lac, tekHat() ? 250 : 380); }
+    private void lgec(int d) { li = (li + d + LU.length) % LU.length; yazi(lad(), 4000); perdeAc(); istek++; title.removeCallbacks(takil); title.removeCallbacks(lac); if (player != null) player.stop(); kopar(); gecT = android.os.SystemClock.uptimeMillis(); title.postDelayed(lac, tekHat() ? 120 : 200); }
     // ---- kanal gecis perdesi: sinyal veren Voxora V + durum yazisi ----
     static class SinyalV extends View {
         private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
@@ -1833,7 +1834,7 @@ public class VxPlayerActivity extends Activity {
     }
     private void perdeKapat() {
         if (perde == null || perde.getVisibility() != View.VISIBLE) return;
-        try { perde.animate().cancel(); perde.animate().alpha(0f).setDuration(380).withEndAction(new Runnable() { @Override public void run() { perde.setVisibility(View.GONE); } }).start(); } catch (Exception e) { }
+        try { perde.animate().cancel(); perde.animate().alpha(0f).setDuration(160).withEndAction(new Runnable() { @Override public void run() { perde.setVisibility(View.GONE); } }).start(); } catch (Exception e) { }
     }
     private void lyukle() {
         if (player == null || isFinishing()) return;
@@ -2084,7 +2085,7 @@ public class VxPlayerActivity extends Activity {
         } };
         DefaultRenderersFactory rf = new DefaultRenderersFactory(this).setEnableDecoderFallback(true);
         player = new ExoPlayer.Builder(this, rf)
-            .setLoadControl(new androidx.media3.exoplayer.DefaultLoadControl.Builder().setBufferDurationsMs(15000, 50000, 900, 2000).build())
+            .setLoadControl(new androidx.media3.exoplayer.DefaultLoadControl.Builder().setBufferDurationsMs(15000, 50000, 500, 2000).build())
             .setMediaSourceFactory(new DefaultMediaSourceFactory(this).setDataSourceFactory(kf).setLoadErrorHandlingPolicy(live && tekHat() ? new androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy(0) : new androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy()))
             .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .build();
