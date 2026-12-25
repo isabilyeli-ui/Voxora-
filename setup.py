@@ -2156,6 +2156,18 @@ public class VxPlayerActivity extends Activity {
         return (h > 0 ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (s < 10 ? "0" : "") + s;
     }
     // Kumanda: panel kapaliyken sag/sol 10 sn sarar, OK durdurur ve paneli acar
+    private float dokX, dokY;
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        if (live) {
+            if (ev.getAction() == android.view.MotionEvent.ACTION_DOWN) { dokX = ev.getRawX(); dokY = ev.getRawY(); }
+            else if (ev.getAction() == android.view.MotionEvent.ACTION_UP) {
+                float dy = ev.getRawY() - dokY, dx = ev.getRawX() - dokX;
+                if (Math.abs(dy) > 70 * getResources().getDisplayMetrics().density && Math.abs(dy) > 2 * Math.abs(dx)) { lgec(dy < 0 ? 1 : -1); return true; }
+            }
+        }
+        return super.dispatchTouchEvent(ev);
+    }
     @Override
     public boolean dispatchKeyEvent(android.view.KeyEvent ev) {
         int c = ev.getKeyCode();
