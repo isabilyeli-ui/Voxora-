@@ -1899,14 +1899,14 @@ public class VxPlayerActivity extends Activity {
                 if (kod < 300 || kod >= 400 || l == null) break;
                 a = new java.net.URL(new java.net.URL(a), l).toString(); q.disconnect();
             }
-            java.io.InputStream in = kod >= 400 ? q.getErrorStream() : q.getInputStream(); byte[] b = new byte[600]; int n = 0, r;
+            java.io.InputStream in = kod >= 400 ? q.getErrorStream() : q.getInputStream(); byte[] b = new byte[24576]; int n = 0, r;
             while (in != null && n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
-            String h = "Sunucu: HTTP " + kod + (yon > 0 ? " (y\u00f6nlendirildi)" : "") + " \u00b7 " + q.getContentType() + " \u00b7 " + n + " bayt";
+            String h = "Sunucu " + new java.net.URL(a).getHost() + " \u00b7 HTTP " + kod + (yon > 0 ? " (y\u00f6nlendirildi)" : "");
             if (n > 0 && b[0] == 0x47) h += " \u00b7 video (TS)";
             else if (n > 0) {
-                String t = new String(b, 0, n, "UTF-8").replaceAll("<[^>]*>", " ").replaceAll("[^\\p{L}\\p{N}\\p{P} ]+", " ").replaceAll(" +", " ").trim();
+                String t = new String(b, 0, n, "UTF-8").replaceAll("(?is)<(style|script)[^>]*>.*?(</\\1>|$)", " ").replaceAll("<[^>]*>", " ").replace("&nbsp;", " ").replaceAll("[^\\p{L}\\p{N}\\p{P} ]+", " ").replaceAll(" +", " ").trim();
                 String[] p = u.split("[/?]"); if (p.length > 4) { t = t.replace(p[p.length - 2], "***").replace(p[p.length - 3], "***"); }
-                h += "\n\u201c" + (t.length() > 90 ? t.substring(0, 90) : t) + "\u201d";
+                h += "\n\u201c" + (t.length() > 230 ? t.substring(0, 230) : t) + "\u201d";
             }
             return h;
         } catch (Exception x) { return "Sunucu: " + x.getClass().getSimpleName(); }
@@ -1926,7 +1926,7 @@ public class VxPlayerActivity extends Activity {
                 final int sn = (int) ((android.os.SystemClock.uptimeMillis() - t0) / 1000);
                 final boolean d = dolu(j), son = !d || sn >= 40;
                 final String h = j == null ? "Hesap bilgisi al\u0131namad\u0131" : d ? "Ba\u011flant\u0131 hakk\u0131 " + sn + " sn sonra h\u00e2l\u00e2 DOLU (" + j.optString("active_cons") + "/" + j.optString("max_connections") + ")" : "Ba\u011flant\u0131 hakk\u0131 " + sn + " sn sonra BO\u015e (" + j.optString("active_cons") + "/" + j.optString("max_connections") + ")";
-                title.post(new Runnable() { @Override public void run() { if (no == istek && n == li && !isFinishing()) perdeYaz(bilgi + sy + "\n" + h, true); } });
+                title.post(new Runnable() { @Override public void run() { if (no == istek && n == li && !isFinishing()) perdeYaz((sy.length() > 0 ? temel + sy : bilgi) + "\n" + h, true); } });
                 if (son) return;
                 try { Thread.sleep(4000); } catch (InterruptedException x) { return; }
             }
