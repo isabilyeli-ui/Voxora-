@@ -8957,8 +8957,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   let natW = 0;
   function natPlay(c, hazir) {
     // canlı yayın açıksa önce bırak, sunucu bağlantıyı düşürsün, sonra filmi aç
-    clearTimeout(natW); try { if (window.vxBirak && window.vxBirak()) { toastS("Canlı yayın kapatılıyor…"); natW = setTimeout(() => natPlay(c), 700); return true; } } catch (e) {}
-    if (!hazir && window.vxHatBekle && window.vxHatBekle(String(c.url), () => natPlay(c, 1))) return true;
+    clearTimeout(natW); try { if (window.vxBirak && window.vxBirak()) { toastS("Canlı yayın kapatılıyor…"); natW = setTimeout(() => natPlay(c), 150); return true; } } catch (e) {}
     try { A().exitFs(); } catch (e) {} try { A().stop(); } catch (e) {} try { userPause(); } catch (e) {}
     hideErr(); hideNext(); if (det) det.classList.remove("vodon"); TV.classList.remove("tvplay");
     const t = c._sn ? c._sn + " · S" + (c.se || "?") + " · " + (c.ep || "?") + ". Bölüm" : String(c.name || "Video");
@@ -12467,8 +12466,7 @@ html.vxhnoff #xTv .hn{opacity:0;visibility:hidden;transition:opacity 1s,visibili
   else hesap(L[0],L[1],L[2]).then(function(h){ var acik=!!document.getElementById("vxAc");
     if(!h){ yaz(1,false,"yanıt vermedi"); yaz(2,false,"okunamadı"); yaz(3,false,"bilinmiyor"); if(!acik) say("IPTV sunucusu yanıt vermedi"); return; }
     var iyi=/^active$/i.test(h.st)&&!(h.exp&&h.exp<Date.now()), g=h.exp?new Date(h.exp).toLocaleDateString("tr"):"süresiz";
-    yaz(1,true,h.ms+" ms"); yaz(2,iyi,iyi?"etkin · bitiş "+g:"etkin değil ("+(h.st||"?")+")"); yaz(3,!h.dolu,h.dolu?"dolu "+h.ac+"/"+h.mx+" · başka cihaz açık olabilir":"boş "+h.ac+"/"+(h.mx||"∞"));
-    if(!acik&&h.dolu) say("Hat dolu ("+h.ac+"/"+h.mx+"). Hesap başka bir cihazda açık olabilir"); });
+    yaz(1,true,h.ms+" ms"); yaz(2,iyi,iyi?"etkin · bitiş "+g:"etkin değil ("+(h.st||"?")+")"); yaz(3,!h.dolu,h.dolu?"kullanımda görünüyor "+h.ac+"/"+h.mx:"boş "+h.ac+"/"+(h.mx||"∞")); });
   /* baglanti dedektoru */
   var dd=0; function dy(i,iyi,t){ dd++; yaz("d"+i,iyi,t); }
   function sr(p,ms){ return Promise.race([p,new Promise(function(_,no){ setTimeout(no,ms); })]); }
