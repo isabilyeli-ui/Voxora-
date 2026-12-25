@@ -1886,19 +1886,47 @@ public class VxPlayerActivity extends Activity {
         if (c != null) k += " " + ((androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) c).responseCode;
         return k;
     }
+    // okunamayan yayinda sunucunun gercekte ne gonderdigi (kullanici adi ve sifre gizlenir)
+    private String yanit(String u) {
+        java.net.HttpURLConnection q = null;
+        try {
+            u = u.replaceFirst("(?i)[.]m3u8($|[?])", ".ts$1");
+            String a = u; int kod = 0, yon = 0;
+            for (; yon < 5; yon++) {
+                q = (java.net.HttpURLConnection) new java.net.URL(a).openConnection(); q.setInstanceFollowRedirects(false);
+                q.setConnectTimeout(6000); q.setReadTimeout(6000); q.setRequestProperty("User-Agent", "VLC/3.0.18 LibVLC/3.0.18");
+                kod = q.getResponseCode(); String l = q.getHeaderField("Location");
+                if (kod < 300 || kod >= 400 || l == null) break;
+                a = new java.net.URL(new java.net.URL(a), l).toString(); q.disconnect();
+            }
+            java.io.InputStream in = kod >= 400 ? q.getErrorStream() : q.getInputStream(); byte[] b = new byte[600]; int n = 0, r;
+            while (in != null && n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
+            String h = "Sunucu: HTTP " + kod + (yon > 0 ? " (y\u00f6nlendirildi)" : "") + " \u00b7 " + q.getContentType() + " \u00b7 " + n + " bayt";
+            if (n > 0 && b[0] == 0x47) h += " \u00b7 video (TS)";
+            else if (n > 0) {
+                String t = new String(b, 0, n, "UTF-8").replaceAll("<[^>]*>", " ").replaceAll("[^\\p{L}\\p{N}\\p{P} ]+", " ").replaceAll(" +", " ").trim();
+                String[] p = u.split("[/?]"); if (p.length > 4) { t = t.replace(p[p.length - 2], "***").replace(p[p.length - 3], "***"); }
+                h += "\n\u201c" + (t.length() > 90 ? t.substring(0, 90) : t) + "\u201d";
+            }
+            return h;
+        } catch (Exception x) { return "Sunucu: " + x.getClass().getSimpleName(); }
+        finally { if (q != null) q.disconnect(); }
+    }
     // hata ekrani: her denemenin nedeni + hakkin ne zaman bosaldigi (sifre hicbir yerde gosterilmez)
     private void teshis(final String temel, PlaybackException e) {
         final String u = LU[li]; final int n = li, no = ++istek;
-        final String bilgi = temel + "\n\n" + (gecmis.length() > 0 ? gecmis : "Neden: " + kisa(e)) + (beklenen > 0 ? "\n\u00d6nce " + beklenen + " sn beklendi" : "");
+        final String[] d0 = gecmis.split("\n"); final boolean ayni = d0.length > 1 && new java.util.HashSet<String>(java.util.Arrays.asList(d0)).size() == 1;
+        final String bilgi = temel + "\n\n" + (gecmis.length() == 0 ? "Neden: " + kisa(e) : ayni ? d0.length + " deneme: " + d0[0].replace("Deneme: ", "") : gecmis) + (beklenen > 0 ? "\n\u00d6nce " + beklenen + " sn beklendi" : "");
         perdeYaz(bilgi + "\nHesap soruluyor\u2026", true);
         new Thread(new Runnable() { @Override public void run() {
             final long t0 = android.os.SystemClock.uptimeMillis();
+            final String sy = bilgi.contains("PARSING") ? "\n" + yanit(u) : "";
             while (no == istek) {
                 org.json.JSONObject j = hesap(u);
                 final int sn = (int) ((android.os.SystemClock.uptimeMillis() - t0) / 1000);
                 final boolean d = dolu(j), son = !d || sn >= 40;
                 final String h = j == null ? "Hesap bilgisi al\u0131namad\u0131" : d ? "Ba\u011flant\u0131 hakk\u0131 " + sn + " sn sonra h\u00e2l\u00e2 DOLU (" + j.optString("active_cons") + "/" + j.optString("max_connections") + ")" : "Ba\u011flant\u0131 hakk\u0131 " + sn + " sn sonra BO\u015e (" + j.optString("active_cons") + "/" + j.optString("max_connections") + ")";
-                title.post(new Runnable() { @Override public void run() { if (no == istek && n == li && !isFinishing()) perdeYaz(bilgi + "\n" + h, true); } });
+                title.post(new Runnable() { @Override public void run() { if (no == istek && n == li && !isFinishing()) perdeYaz(bilgi + sy + "\n" + h, true); } });
                 if (son) return;
                 try { Thread.sleep(4000); } catch (InterruptedException x) { return; }
             }
@@ -2296,7 +2324,7 @@ public class VxPlayerActivity extends Activity {
     protected void onStop() {
         super.onStop();
         try { if (player != null) player.pause(); } catch (Exception e) { }
-        try { if (!isFinishing() && getPackageManager().hasSystemFeature("android.software.leanback")) { durdu = true; done(); } } catch (Exception e) { }
+        try { if (!isFinishing() && !isChangingConfigurations() && (live || getPackageManager().hasSystemFeature("android.software.leanback"))) { durdu = true; done(); } } catch (Exception e) { }
     }
 
     @Override
