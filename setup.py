@@ -2303,10 +2303,17 @@ public class VxPlayerActivity extends Activity {
         done();
     }
 
+    private boolean durduruldu = false;
+    @Override
+    protected void onStart() {
+        super.onStart();
+        try { if (durduruldu && !live && player != null && !isFinishing()) { durduruldu = false; player.prepare(); } } catch (Exception e) { }
+    }
+
     @Override
     protected void onStop() {
         super.onStop();
-        try { if (player != null) player.pause(); } catch (Exception e) { }
+        try { if (player != null) { player.pause(); player.stop(); durduruldu = true; } } catch (Exception e) { }
         try { if (!isFinishing() && !isChangingConfigurations() && (live || getPackageManager().hasSystemFeature("android.software.leanback"))) { durdu = true; done(); } } catch (Exception e) { }
     }
 
@@ -2903,6 +2910,7 @@ public class MainActivity extends BridgeActivity {
     @Override public void onStart() { super.onStart(); onde = true; }
     @Override public void onStop() {
         super.onStop(); onde = false; keepAlive();
+        try { getBridge().getWebView().evaluateJavascript("window.vxArka&&window.vxArka()", null); } catch (Exception e) { }
         try {
             if (tvCihaz() && VxPlayerActivity.acik == null) { boolean ac = ((android.os.PowerManager) getSystemService(POWER_SERVICE)).isInteractive(); getBridge().getWebView().evaluateJavascript("window.vxTvHome&&window.vxTvHome(" + (ac ? "false" : "true") + ")", null); }
         } catch (Exception e) { }
