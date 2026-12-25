@@ -1695,7 +1695,7 @@ public class VxPlayerActivity extends Activity {
     private boolean hak() { long n = android.os.SystemClock.uptimeMillis(); if (hazirT > 0 && n - hazirT > 30000) den = 0; hazirT = 0; return ++den <= 2; }
     private boolean yedekVar() { String[] y = yedek(); return !tekHat() && y != null && yd < y.length; }
     private void yedegeGec() { yd++; den = 0; lt = 0; alt = false; yazi(lad() + "   \u00b7   yedek yay\u0131n deneniyor\u2026", 4000); lyukle(); }
-    private final Runnable takil = new Runnable() { @Override public void run() { if (live && player != null && player.getPlaybackState() == Player.STATE_BUFFERING && yedekVar()) yedegeGec(); } };
+    private final Runnable takil = new Runnable() { @Override public void run() { if (live && player != null && player.getPlaybackState() == Player.STATE_BUFFERING) { if (yedekVar()) yedegeGec(); else { player.stop(); title.setVisibility(View.GONE); teshis("A\u00e7\u0131lmad\u0131: 15 saniyedir g\u00f6r\u00fcnt\u00fc gelmedi.", null); } } } };
     private void saglik(boolean ok) {
         try {
             String k = LU[li] + (ok ? "1" : "0"); if (k.equals(bildirilen)) return; bildirilen = k;
@@ -1848,15 +1848,46 @@ public class VxPlayerActivity extends Activity {
         if (u.matches("(?i).*\\.m3u8?(\\?.*)?$")) m.setMimeType(MimeTypes.APPLICATION_M3U8);
         player.setMediaItem(m.build()); player.setPlayWhenReady(true); player.prepare();
     }
+    // hata ekrani: gercek neden + saglayicinin bildirdigi baglanti hakki (sifre hicbir yerde gosterilmez)
+    private void teshis(final String temel, PlaybackException e) {
+        final String u = LU[li]; final int n = li;
+        String k = "yan\u0131t yok";
+        if (e != null) {
+            k = e.getErrorCodeName().replace("ERROR_CODE_", "");
+            Throwable c = e.getCause();
+            while (c != null && !(c instanceof androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)) c = c.getCause();
+            if (c != null) k += " \u00b7 HTTP " + ((androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) c).responseCode;
+        }
+        final String bilgi = temel + "\n\nNeden: " + k + " \u00b7 " + (url != null && url.contains(".m3u8") ? "HLS" : "TS");
+        perdeYaz(bilgi + "\nHesap soruluyor\u2026", true);
+        new Thread(new Runnable() { @Override public void run() {
+            String h = "Hesap bilgisi yok (adres Xtream bi\u00e7iminde de\u011fil)";
+            try {
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)^(https?://[^/]+)/(?:live/)?([^/]+)/([^/]+)/[0-9]+([.](ts|m3u8))?([?].*)?$").matcher(u);
+                if (m.matches()) {
+                    Thread.sleep(3000);
+                    java.net.HttpURLConnection q = (java.net.HttpURLConnection) new java.net.URL(m.group(1) + "/player_api.php?username=" + m.group(2) + "&password=" + m.group(3)).openConnection();
+                    q.setConnectTimeout(8000); q.setReadTimeout(8000); q.setRequestProperty("User-Agent", "VLC/3.0.18 LibVLC/3.0.18");
+                    java.io.InputStream in = q.getInputStream(); java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[4096]; int r;
+                    while ((r = in.read(b)) > 0 && o.size() < 65536) o.write(b, 0, r);
+                    in.close(); q.disconnect();
+                    org.json.JSONObject j = new org.json.JSONObject(o.toString("UTF-8")).getJSONObject("user_info");
+                    h = "Ba\u011flant\u0131 hakk\u0131: " + j.optString("active_cons", "?") + " dolu / " + j.optString("max_connections", "?") + " \u00b7 Hesap: " + j.optString("status", "?");
+                }
+            } catch (Exception x) { h = "Hesap bilgisi al\u0131namad\u0131 (" + x.getClass().getSimpleName() + ")"; }
+            final String son = h;
+            title.post(new Runnable() { @Override public void run() { if (n == li && !isFinishing() && player != null && player.getPlaybackState() != Player.STATE_READY) perdeYaz(bilgi + "\n" + son, true); } });
+        } }).start();
+    }
     private void lhata(PlaybackException e) {
         if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) { player.seekToDefaultPosition(); player.prepare(); return; }
-        if (!hak()) { if (yedekVar()) { yedegeGec(); return; } saglik(false); title.removeCallbacks(takil); player.stop(); title.setVisibility(View.GONE); perdeYaz("A\u00e7\u0131lmad\u0131. Ba\u011flant\u0131n\u0131 korumak i\u00e7in denemeyi durdurdum.\n\u25b2\u25bc ba\u015fka kanal   \u00b7   \u25c0 liste", true); return; }
+        if (!hak()) { if (yedekVar()) { yedegeGec(); return; } saglik(false); title.removeCallbacks(takil); player.stop(); title.setVisibility(View.GONE); teshis("A\u00e7\u0131lmad\u0131. Denemeyi durdurdum.", e); return; }
         lt++;
         String k = kind(e);
         if (tekHat() ? lt == 2 : (lt == 1 || lt == 3)) { if (LU[li].contains("/live/") || LU[li].matches("(?i).*\\.(ts|m3u8)(\\?.*)?$")) alt = !alt; }
         if (lt <= (yedekVar() ? 2 : 4)) { yazi(lad() + "   \u00b7   ba\u011flan\u0131yor\u2026", 0); final int n = li; title.postDelayed(new Runnable() { @Override public void run() { if (n == li) lyukle(); } }, tekHat() ? 5000 * lt : (lt < 2 ? 3000 : 6000)); perdeYaz("Yeniden ba\u011flan\u0131yor\u2026 (" + lt + ")", false); return; }
         if (yedekVar()) { final int n2 = li; title.postDelayed(new Runnable() { @Override public void run() { if (n2 == li) yedegeGec(); } }, 300); return; }
-        saglik(false); title.setVisibility(View.GONE); perdeYaz("A\u00e7\u0131lmad\u0131" + (k.startsWith("http") ? " (" + k.substring(4) + ")" : "") + "\n\u25b2\u25bc ba\u015fka kanal   \u00b7   \u25c0 liste", true);
+        saglik(false); title.setVisibility(View.GONE); teshis("A\u00e7\u0131lmad\u0131", e);
     }
     private boolean ltus(android.view.KeyEvent ev) {
         int c = ev.getKeyCode(); boolean dn = ev.getAction() == android.view.KeyEvent.ACTION_DOWN, ilk = dn && ev.getRepeatCount() == 0;
