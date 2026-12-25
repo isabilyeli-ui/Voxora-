@@ -2000,13 +2000,12 @@ public class VxPlayerActivity extends Activity {
     private void lhata(PlaybackException e) {
         if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) { player.seekToDefaultPosition(); player.prepare(); return; }
         kopar();
-        if (tekHat() && mesgul(e) && sayfaN < ARA.length) {
-            int ms = ARA[sayfaN]; sayfaN++; yol = (IYI + sayfaN / 2) % 2; title.removeCallbacks(takil); player.stop(); final int n0 = li, no0 = ++istek;
-            perdeYaz(sayfaN < 4 ? "Ba\u011flan\u0131yor\u2026" : "Sa\u011flay\u0131c\u0131 hatt\u0131 hen\u00fcz b\u0131rakmad\u0131, yeniden deneniyor\u2026 (" + sayfaN + ")" + gecisler(), false);
-            title.postDelayed(new Runnable() { @Override public void run() { if (n0 == li && no0 == istek) lyukle(); } }, ms); return;
-        }
         gecmis += (gecmis.length() > 0 ? "\n" : "") + "Deneme: " + kisa(e) + (url != null && url.contains(".m3u8") ? " (HLS)" : " (TS)");
         if (!hak()) { if (yedekVar()) { yedegeGec(); return; } saglik(false); title.removeCallbacks(takil); player.stop(); title.setVisibility(View.GONE); teshis("A\u00e7\u0131lmad\u0131. Denemeyi durdurdum.", e); return; }
+        if (tekHat()) {
+            if (lt < 1) { lt++; title.removeCallbacks(takil); player.stop(); final int n3 = li, no3 = ++istek; perdeYaz("Yeniden ba\u011flan\u0131yor\u2026", false); title.postDelayed(new Runnable() { @Override public void run() { if (n3 == li && no3 == istek) lyukle(); } }, 3000); return; }
+            saglik(false); title.removeCallbacks(takil); player.stop(); title.setVisibility(View.GONE); teshis("A\u00e7\u0131lmad\u0131", e); return;
+        }
         lt++;
         String k = kind(e);
         if (!tekHat() && (lt == 1 || lt == 3)) { if (LU[li].contains("/live/") || LU[li].matches("(?i).*\\.(ts|m3u8)(\\?.*)?$")) alt = !alt; }
@@ -2077,9 +2076,11 @@ public class VxPlayerActivity extends Activity {
         final DefaultDataSource.Factory df = new DefaultDataSource.Factory(this, hf); final String ua9 = ua; final boolean ham = live && tekHat();
         final boolean film = !live && String.valueOf(url).matches("(?i)https?://.*/(movie|series)/[^/]+/[^/]+/[^/]+$") && (it.getStringExtra("ua") == null || it.getStringExtra("ua").length() == 0);
         final DefaultDataSource.Factory of = new DefaultDataSource.Factory(this, new androidx.media3.datasource.okhttp.OkHttpDataSource.Factory(CAGRI).setUserAgent(KIMLIK));
+        final DefaultDataSource.Factory cf = new DefaultDataSource.Factory(this, new androidx.media3.datasource.okhttp.OkHttpDataSource.Factory(CAGRI).setUserAgent(ua9));
         androidx.media3.datasource.DataSource.Factory kf = new androidx.media3.datasource.DataSource.Factory() { @Override public androidx.media3.datasource.DataSource createDataSource() {
-            if ((ham || film) && yol == 0) return of.createDataSource();
-            androidx.media3.datasource.DataSource d = df.createDataSource(); return ham ? new HamKaynak(d, ua9) : d;
+            if (ham) return cf.createDataSource();
+            if (film && yol == 0) return of.createDataSource();
+            return df.createDataSource();
         } };
         DefaultRenderersFactory rf = new DefaultRenderersFactory(this).setEnableDecoderFallback(true);
         player = new ExoPlayer.Builder(this, rf)
@@ -2120,6 +2121,7 @@ public class VxPlayerActivity extends Activity {
             @Override public void onCues(final androidx.media3.common.text.CueGroup c) { if (cv != null && altV != null) { cevirGoster(c); return; } if (altG > 0 && altV != null) altV.postDelayed(new Runnable() { @Override public void run() { try { altV.setCues(c.cues); } catch (Exception e) { } } }, altG); }
             @Override public void onPositionDiscontinuity(Player.PositionInfo a, Player.PositionInfo b, int r) { if (r == Player.DISCONTINUITY_REASON_SEEK && atT > 0 && android.os.SystemClock.elapsedRealtime() - atT > 1500 && Math.abs(b.positionMs - skt) < 120000) { skt = Math.max(1000, b.positionMs); atT = android.os.SystemClock.elapsedRealtime(); } }
         });
+        if (ham) url = url.replaceFirst("(?i)[.]m3u8($|[?])", ".ts$1");
         MediaItem.Builder mb = new MediaItem.Builder().setUri(Uri.parse(url));
         if (url.matches("(?i).*\\.m3u8?(\\?.*)?$")) mb.setMimeType(MimeTypes.APPLICATION_M3U8);
         player.setMediaItem(mb.build(), Math.max(0, pos));
