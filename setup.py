@@ -1748,7 +1748,7 @@ public class VxPlayerActivity extends Activity {
     private void git(String u, String n) {
         int k = bul(LU, u);
         if (k < 0) { k = LU.length; LU = java.util.Arrays.copyOf(LU, k + 1); LN = java.util.Arrays.copyOf(LN, k + 1); LU[k] = u; LN[k] = n; }
-        li = k; yazi(lad(), 4000); perdeAc(); istek++; title.removeCallbacks(takil); title.removeCallbacks(lac); if (player != null) player.stop(); title.postDelayed(lac, tekHat() ? 500 : 60);
+        li = k; yazi(lad(), 4000); perdeAc(); istek++; title.removeCallbacks(takil); title.removeCallbacks(lac); if (player != null) player.stop(); HamYayin.kes(); gecT = android.os.SystemClock.uptimeMillis(); title.postDelayed(lac, tekHat() ? 500 : 60);
     }
     private View msj;
     public void mesaj(String t) {
@@ -1774,9 +1774,9 @@ public class VxPlayerActivity extends Activity {
     private void yazi(String t, int ms) { title.setText(t); title.setVisibility(View.VISIBLE); title.removeCallbacks(lgiz); if (ms > 0) title.postDelayed(lgiz, ms); }
     private final Runnable lgiz = new Runnable() { @Override public void run() { title.setVisibility(View.GONE); } };
     private String lad() { int k = bul(MU, LU[li]); return ((k >= 0 ? k : li) + 1) + "   " + LN[li]; }
-    private final Runnable lac = new Runnable() { @Override public void run() { lt = 0; den = 0; hazirT = 0; gecmis = ""; soruldu = false; oto = 0; istek++; alt = false; yd = 0; bildirilen = ""; isle(); lyukle(); } };
+    private final Runnable lac = new Runnable() { @Override public void run() { lt = 0; den = 0; hazirT = 0; gecmis = ""; soruldu = false; oto = 0; sayfaN = 0; istek++; alt = false; yd = 0; bildirilen = ""; isle(); lyukle(); } };
     private final Runnable lsay = new Runnable() { @Override public void run() { try { int k = Integer.parseInt(num) - 1; num = ""; if (MU != null && MU.length > 0) { if (k >= 0 && k < MU.length) git(MU[k], MN[k]); else yazi((k + 1) + "   \u00b7   Kanallar\u0131m listende " + MU.length + " kanal var", 3000); } else if (k >= 0 && k < LU.length) { li = k; yazi(lad(), 4000); lac.run(); } else yazi(lad(), 2500); } catch (Exception e) { num = ""; } } };
-    private void lgec(int d) { li = (li + d + LU.length) % LU.length; yazi(lad(), 4000); perdeAc(); istek++; title.removeCallbacks(takil); title.removeCallbacks(lac); if (player != null) player.stop(); title.postDelayed(lac, tekHat() ? 500 : 380); }
+    private void lgec(int d) { li = (li + d + LU.length) % LU.length; yazi(lad(), 4000); perdeAc(); istek++; title.removeCallbacks(takil); title.removeCallbacks(lac); if (player != null) player.stop(); HamYayin.kes(); gecT = android.os.SystemClock.uptimeMillis(); title.postDelayed(lac, tekHat() ? 500 : 380); }
     // ---- kanal gecis perdesi: sinyal veren Voxora V + durum yazisi ----
     static class SinyalV extends View {
         private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
@@ -1850,6 +1850,70 @@ public class VxPlayerActivity extends Activity {
         if (u.matches("(?i).*\\.m3u8?(\\?.*)?$")) m.setMimeType(MimeTypes.APPLICATION_M3U8);
         player.setMediaItem(m.build()); player.setPlayWhenReady(true); player.prepare();
     }
+    /** Canli kanal icin dogrudan soket: tek baglanti, kapatinca aninda kopar (RST), sunucu hatti beklemeden dusurur. */
+    static final class HamYayin {
+        private static HamYayin acikYayin;
+        private final java.net.Socket s = new java.net.Socket(); private java.io.InputStream in; private boolean parca = false; private long kalan = 0; int kod = 0; String tur = "";
+        private boolean kapandi = false;
+        static void kes() { HamYayin y; synchronized (HamYayin.class) { y = acikYayin; acikYayin = null; } if (y != null) y.kapat(); }
+        void kapat() { synchronized (HamYayin.class) { if (kapandi) return; kapandi = true; if (acikYayin == this) acikYayin = null; } try { s.setSoLinger(true, 0); } catch (Exception e) { } try { s.close(); } catch (Exception e) { } }
+        private String satir() throws java.io.IOException { StringBuilder b = new StringBuilder(); int c; while ((c = in.read()) >= 0 && c != '\n') { if (c != '\r') b.append((char) c); if (b.length() > 8192) throw new java.io.IOException("baslik uzun"); } if (c < 0 && b.length() == 0) throw new java.io.EOFException(); return b.toString(); }
+        static HamYayin ac(String url, String ua) throws java.io.IOException {
+            for (int k = 0; k < 6; k++) {
+                java.net.URL u = new java.net.URL(url); if (!u.getProtocol().equalsIgnoreCase("http")) throw new java.io.IOException("https");
+                kes(); HamYayin y = new HamYayin(); synchronized (HamYayin.class) { acikYayin = y; }
+                try {
+                    int port = u.getPort() > 0 ? u.getPort() : 80;
+                    y.s.setTcpNoDelay(true); y.s.connect(new java.net.InetSocketAddress(u.getHost(), port), 8000); y.s.setSoTimeout(12000);
+                    y.s.getOutputStream().write(("GET " + (u.getFile().length() == 0 ? "/" : u.getFile()) + " HTTP/1.1\r\nHost: " + u.getHost() + (u.getPort() > 0 ? ":" + u.getPort() : "") + "\r\nUser-Agent: " + ua + "\r\nAccept: */*\r\nConnection: close\r\n\r\n").getBytes("UTF-8")); y.s.getOutputStream().flush();
+                    y.in = new java.io.BufferedInputStream(y.s.getInputStream(), 65536);
+                    String[] ilk = y.satir().split(" "); try { y.kod = Integer.parseInt(ilk[1].trim()); } catch (Exception e) { y.kod = 0; }
+                    String loc = null, l; while ((l = y.satir()).length() > 0) { int i = l.indexOf(':'); if (i <= 0) continue; String a = l.substring(0, i).trim().toLowerCase(java.util.Locale.US), v = l.substring(i + 1).trim(); if (a.equals("location")) loc = v; else if (a.equals("content-type")) y.tur = v.toLowerCase(java.util.Locale.US); else if (a.equals("transfer-encoding") && v.toLowerCase(java.util.Locale.US).contains("chunked")) y.parca = true; }
+                    if (y.kod >= 300 && y.kod < 400 && loc != null) { y.kapat(); url = new java.net.URL(u, loc).toString(); continue; }
+                    return y;
+                } catch (java.io.IOException e) { y.kapat(); throw e; }
+            }
+            throw new java.io.IOException("cok yonlendirme");
+        }
+        private int bekleyen = -1;
+        /** ilk bayt: video mu (0x47) yoksa saglayicinin sayfasi mi */
+        boolean video() throws java.io.IOException { byte[] b = new byte[1]; if (oku(b, 0, 1) != 1) return false; bekleyen = b[0] & 255; return bekleyen == 0x47; }
+        int oku(byte[] b, int o, int n) throws java.io.IOException {
+            if (n == 0) return 0; if (bekleyen >= 0) { b[o] = (byte) bekleyen; bekleyen = -1; return 1; } if (!parca) return in.read(b, o, n);
+            if (kalan < 0) return -1;
+            if (kalan == 0) { String l = satir(); if (l.length() == 0) l = satir(); int i = l.indexOf(';'); kalan = Long.parseLong((i > 0 ? l.substring(0, i) : l).trim(), 16); if (kalan == 0) { kalan = -1; return -1; } }
+            int r = in.read(b, o, (int) Math.min(n, kalan)); if (r > 0) kalan -= r; return r;
+        }
+    }
+    /** ExoPlayer icin: canli .ts yayinini HamYayin ile okur, digerlerini eski yola birakir. */
+    static final class HamKaynak extends androidx.media3.datasource.BaseDataSource {
+        private final androidx.media3.datasource.DataSource ic; private final String ua; private HamYayin y; private Uri adr; private boolean basladi = false, disarda = false;
+        HamKaynak(androidx.media3.datasource.DataSource ic, String ua) { super(true); this.ic = ic; this.ua = ua; }
+        @Override public long open(androidx.media3.datasource.DataSpec d) throws java.io.IOException {
+            adr = d.uri; String u = d.uri.toString(); disarda = !u.matches("(?i)http://.*/[0-9]+([.]ts)?([?].*)?$");
+            if (!disarda) {
+                try { y = HamYayin.ac(u, ua); } catch (java.io.IOException e) { if (!"https".equals(e.getMessage())) throw e; disarda = true; }
+            }
+            if (disarda) return ic.open(d);
+            transferInitializing(d);
+            int k = y.kod;
+            if (k == 0 || k >= 400) { y.kapat(); throw new androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException(k, null, null, java.util.Collections.<String, java.util.List<String>>emptyMap(), d, new byte[0]); }
+            if (y.tur.startsWith("text/") && !y.video()) { y.kapat(); throw new java.io.IOException("SAYFA"); }
+            basladi = true; transferStarted(d); return C.LENGTH_UNSET;
+        }
+        @Override public int read(byte[] b, int o, int n) throws java.io.IOException {
+            if (disarda) return ic.read(b, o, n);
+            int r = y.oku(b, o, n); if (r < 0) return C.RESULT_END_OF_INPUT; bytesTransferred(r); return r;
+        }
+        @Override public Uri getUri() { return disarda ? ic.getUri() : adr; }
+        @Override public void close() throws java.io.IOException {
+            if (disarda) { disarda = false; ic.close(); return; }
+            if (y != null) { y.kapat(); y = null; } if (basladi) { basladi = false; transferEnded(); }
+        }
+    }
+    private int sayfaN = 0; private long gecT = 0; private static String GEC = "";
+    private static boolean sayfaMi(Throwable e) { for (int i = 0; e != null && i < 8; i++, e = e.getCause()) if ("SAYFA".equals(e.getMessage())) return true; return false; }
+    private String gecisler() { return GEC.length() > 0 ? "\nSon ge\u00e7i\u015fler: " + GEC + " sn" : ""; }
     // tek baglantili hesap: saglayici onceki yayini birakmadan yenisine baglanma
     private boolean soruldu = false; private volatile int istek = 0; private int beklenen = 0, oto = 0; private String gecmis = "";
     private org.json.JSONObject hesap(String u) {
@@ -1868,24 +1932,27 @@ public class VxPlayerActivity extends Activity {
     private void hakBekle() {
         final String u = LU[li]; final int n = li, no = ++istek; beklenen = 0;
         new Thread(new Runnable() { @Override public void run() {
-            final long t0 = android.os.SystemClock.uptimeMillis(); boolean d = dolu(hesap(u));
+            HamYayin.kes();
+            final long t0 = android.os.SystemClock.uptimeMillis(); boolean d = dolu(hesap(u)); int ara = 2, say = 0;
+            // hatti seyrek sor: 2, 3, 4... en cok 8 saniyede bir
             while (no == istek && d && android.os.SystemClock.uptimeMillis() - t0 < 90000) {
                 final int sn = (int) ((android.os.SystemClock.uptimeMillis() - t0) / 1000);
-                title.post(new Runnable() { @Override public void run() { if (no == istek && n == li && !isFinishing()) perdeYaz("\u00d6nceki ba\u011flant\u0131n\u0131n kapanmas\u0131 bekleniyor\u2026 " + sn + " sn" + (sn >= 20 ? "\nBo\u015fal\u0131nca kanal kendili\u011finden a\u00e7\u0131lacak" : ""), false); } });
-                try { Thread.sleep(sn < 15 ? 1000 : 2500); } catch (InterruptedException x) { return; }
+                title.post(new Runnable() { @Override public void run() { if (no == istek && n == li && !isFinishing()) perdeYaz("\u00d6nceki ba\u011flant\u0131n\u0131n kapanmas\u0131 bekleniyor\u2026 " + sn + " sn" + gecisler(), false); } });
+                try { Thread.sleep(1000); } catch (InterruptedException x) { return; }
                 if (no != istek) return;
-                d = dolu(hesap(u));
+                if (++say >= ara) { say = 0; if (ara < 8) ara++; d = dolu(hesap(u)); }
             }
             final int sure = (int) ((android.os.SystemClock.uptimeMillis() - t0) / 1000); final boolean hala = d;
             title.post(new Runnable() { @Override public void run() {
                 if (no != istek || n != li || isFinishing() || player == null) return;
-                if (hala) { title.setVisibility(View.GONE); perdeYaz("Hat 90 saniyedir dolu.\nHesab\u0131n ba\u015fka bir cihazda a\u00e7\u0131k olabilir.\nOray\u0131 kapat\u0131p kanal\u0131 yeniden a\u00e7.", true); return; }
+                if (hala) { title.setVisibility(View.GONE); perdeYaz("Hat 90 saniyedir dolu.\nVoxora'n\u0131n a\u00e7\u0131k yay\u0131n\u0131 yok; hatt\u0131 sa\u011flay\u0131c\u0131 ya da ba\u015fka bir cihaz tutuyor." + gecisler(), true); return; }
                 beklenen = sure; soruldu = true; lyukle();
             } });
         } }).start();
     }
     private String kisa(PlaybackException e) {
         if (e == null) return "yan\u0131t yok";
+        if (sayfaMi(e)) return "sunucu yay\u0131n yerine sayfa g\u00f6nderdi";
         String k = e.getErrorCodeName().replace("ERROR_CODE_", "");
         Throwable c = e.getCause();
         while (c != null && !(c instanceof androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)) c = c.getCause();
@@ -1916,6 +1983,12 @@ public class VxPlayerActivity extends Activity {
     }
     private void lhata(PlaybackException e) {
         if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) { player.seekToDefaultPosition(); player.prepare(); return; }
+        HamYayin.kes();
+        if (tekHat() && sayfaMi(e) && sayfaN < 8) {
+            sayfaN++; title.removeCallbacks(takil); player.stop(); final int n0 = li, no0 = ++istek;
+            perdeYaz("Sa\u011flay\u0131c\u0131 hatt\u0131 hen\u00fcz b\u0131rakmad\u0131, bekleniyor\u2026" + gecisler(), false);
+            title.postDelayed(new Runnable() { @Override public void run() { if (n0 == li && no0 == istek) lyukle(); } }, Math.min(3000 * sayfaN, 15000)); return;
+        }
         gecmis += (gecmis.length() > 0 ? "\n" : "") + "Deneme: " + kisa(e) + (url != null && url.contains(".m3u8") ? " (HLS)" : " (TS)");
         if (!hak()) { if (yedekVar()) { yedegeGec(); return; } saglik(false); title.removeCallbacks(takil); player.stop(); title.setVisibility(View.GONE); teshis("A\u00e7\u0131lmad\u0131. Denemeyi durdurdum.", e); return; }
         lt++;
@@ -1984,11 +2057,13 @@ public class VxPlayerActivity extends Activity {
             .setUserAgent(ua)
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(20000)
-            .setReadTimeoutMs(30000);
+            .setReadTimeoutMs(30000).setDefaultRequestProperties(java.util.Collections.singletonMap("Connection", "close"));
+        final DefaultDataSource.Factory df = new DefaultDataSource.Factory(this, hf); final String ua9 = ua; final boolean ham = live && tekHat();
+        androidx.media3.datasource.DataSource.Factory kf = new androidx.media3.datasource.DataSource.Factory() { @Override public androidx.media3.datasource.DataSource createDataSource() { androidx.media3.datasource.DataSource d = df.createDataSource(); return ham ? new HamKaynak(d, ua9) : d; } };
         DefaultRenderersFactory rf = new DefaultRenderersFactory(this).setEnableDecoderFallback(true);
         player = new ExoPlayer.Builder(this, rf)
             .setLoadControl(new androidx.media3.exoplayer.DefaultLoadControl.Builder().setBufferDurationsMs(15000, 50000, 900, 2000).build())
-            .setMediaSourceFactory(new DefaultMediaSourceFactory(this).setDataSourceFactory(new DefaultDataSource.Factory(this, hf)).setLoadErrorHandlingPolicy(live && tekHat() ? new androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy(0) : new androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy()))
+            .setMediaSourceFactory(new DefaultMediaSourceFactory(this).setDataSourceFactory(kf).setLoadErrorHandlingPolicy(live && tekHat() ? new androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy(0) : new androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy()))
             .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .build();
         pv.setPlayer(player);
@@ -1999,7 +2074,7 @@ public class VxPlayerActivity extends Activity {
         kisik = false; ezanH.removeCallbacks(ezanR); ezanH.post(ezanR);
         player.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int s) {
-                if (live) { title.removeCallbacks(takil); if (s == Player.STATE_BUFFERING) title.postDelayed(takil, 15000); if (s == Player.STATE_READY) { gecmis = ""; if (hazirT == 0) hazirT = android.os.SystemClock.uptimeMillis(); saglik(true); denge(); perdeKapat(); if (lt > 0) yazi(lad(), 3000); lt = 0; } else if (s == Player.STATE_ENDED) { if (hak()) { final int n = li; title.postDelayed(new Runnable() { @Override public void run() { if (n == li) lyukle(); } }, 3000); } else { title.removeCallbacks(takil); player.stop(); title.setVisibility(View.GONE); perdeYaz("A\u00e7\u0131lmad\u0131. Ba\u011flant\u0131n\u0131 korumak i\u00e7in denemeyi durdurdum.\n\u25b2\u25bc ba\u015fka kanal   \u00b7   \u25c0 liste", true); } } return; }
+                if (live) { title.removeCallbacks(takil); if (s == Player.STATE_BUFFERING) title.postDelayed(takil, 15000); if (s == Player.STATE_READY) { gecmis = ""; sayfaN = 0; if (gecT > 0) { GEC = (GEC.length() > 0 ? GEC + " \u00b7 " : "") + ((android.os.SystemClock.uptimeMillis() - gecT + 500) / 1000); String[] g9 = GEC.split(" \u00b7 "); if (g9.length > 6) GEC = GEC.substring(g9[0].length() + 3); gecT = 0; } if (hazirT == 0) hazirT = android.os.SystemClock.uptimeMillis(); saglik(true); denge(); perdeKapat(); if (lt > 0) yazi(lad(), 3000); lt = 0; } else if (s == Player.STATE_ENDED) { if (hak()) { final int n = li; title.postDelayed(new Runnable() { @Override public void run() { if (n == li) lyukle(); } }, 3000); } else { title.removeCallbacks(takil); player.stop(); title.setVisibility(View.GONE); perdeYaz("A\u00e7\u0131lmad\u0131. Ba\u011flant\u0131n\u0131 korumak i\u00e7in denemeyi durdurdum.\n\u25b2\u25bc ba\u015fka kanal   \u00b7   \u25c0 liste", true); } } return; }
                 if (s == Player.STATE_ENDED) { ended = true; done(); }
             }
             @Override public void onPlayerError(PlaybackException e) {
@@ -2294,7 +2369,7 @@ public class VxPlayerActivity extends Activity {
     private void done() {
         if (acik == this) acik = null;
         send();
-        try { istek++; title.removeCallbacks(takil); title.removeCallbacks(lac); if (player != null) { if (live) sonKapat = android.os.SystemClock.uptimeMillis(); player.stop(); } } catch (Exception e) { }
+        try { istek++; title.removeCallbacks(takil); title.removeCallbacks(lac); if (player != null) { if (live) sonKapat = android.os.SystemClock.uptimeMillis(); player.stop(); } if (live) HamYayin.kes(); } catch (Exception e) { }
         finish();
     }
 

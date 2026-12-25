@@ -12448,11 +12448,11 @@ html.vxhnoff #xTv .hn{opacity:0;visibility:hidden;transition:opacity 1s,visibili
   var no=0;
   function iptal(){ no++; var h=document.getElementById("vxHat"); if(h) h.remove(); }
   window.vxHatBekle=function(url,ac){ var m=url.match(RX); if(!m) return false; iptal(); var n=no, t0=Date.now(), srv=m[1], u=m[2], p=m[3]; try{ u=decodeURIComponent(u); p=decodeURIComponent(p); }catch(e){}
-    (function bak(){ hesap(srv,u,p).then(function(h){ if(n!==no) return; var sn=Math.round((Date.now()-t0)/1000);
+    var ara=1000; (function bak(){ hesap(srv,u,p).then(function(h){ if(n!==no) return; var sn=Math.round((Date.now()-t0)/1000);
       if(!h||!h.dolu||sn>=60){ iptal(); ac(); return; }
       var k=document.getElementById("vxHat"); if(!k){ k=document.createElement("div"); k.id="vxHat"; k.innerHTML='<div><h3>Hat boşalıyor…</h3><p></p><button type="button">Vazgeç</button></div>'; k.querySelector("button").onclick=iptal; document.body.appendChild(k); }
-      k.querySelector("p").textContent=sn<15?"Önceki yayın kapanıyor, birazdan açılacak · "+sn+" sn":"Hat hâlâ dolu. Hesap başka bir cihazda açık olabilir · "+sn+" sn";
-      setTimeout(bak,1000); }); })(); return true; };
+      k.querySelector("p").textContent=sn<15?"Önceki yayın kapanıyor, birazdan kendiliğinden açılacak":"Hat hâlâ dolu. Hesap başka bir cihazda açık olabilir · "+sn+" sn";
+      ara=Math.min(ara+1000,8000); setTimeout(bak,ara); }); })(); return true; };
   window.addEventListener("popstate",iptal);
   /* kumanda: acilis ekrani ve bekleme penceresi tuslari kendine alir */
   var ok=window.vxKey; if(ok) window.vxKey=function(k){ if(document.getElementById("vxHat")){ if(k==="ok"||k==="back") iptal(); return; } var it=document.getElementById("intro"); if(it&&!it.classList.contains("out")&&window.vxAcilBit){ if(k==="ok"||k==="back") window.vxAcilBit(); return; } ok(k); };
