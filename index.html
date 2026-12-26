@@ -5236,7 +5236,7 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
   const TSK="dr-tvtsp"; let TSP=load(TSK,{});
   const hostOf=u=>{ try{ return new URL(u).host; }catch(e){ return ""; } };
   const tsPref=c=>!!(c&&c.xt&&TSP[hostOf(c.url)]);
-  const tsOk=c=>!!(c&&c.xt&&c.kind==="canli"&&typeof PX!=="undefined"&&PX&&PX.port&&/\/\d+(\.ts|\.m3u8)?(\?.*)?$/i.test(c.url));
+  const tsOk=c=>!!(c&&c.xt&&c.kind==="canli"&&((typeof PX!=="undefined"&&PX&&PX.port)||window.__vxAktar||/Electron\//.test(navigator.userAgent))&&/\/\d+(\.ts|\.m3u8)?(\?.*)?$/i.test(c.url));
   window.vxTvTsPref=(u,on)=>{ const h=hostOf(u)||u; if(!h) return; if(on) TSP[h]=1; else delete TSP[h]; try{ save(TSK,TSP); }catch(e){} };
   function loadMpg(){ if(window.mpegts) return Promise.resolve(); if(mpgP) return mpgP;
     return mpgP=new Promise((ok,no)=>{ const add=(src,next)=>{ const sc=document.createElement("script"); sc.src=src; sc.onload=()=>{ window.mpegts?ok():next(); }; sc.onerror=next; document.head.appendChild(sc); }; add("mpegts.js",()=>add("https://cdn.jsdelivr.net/npm/mpegts.js@1.8.0/dist/mpegts.js",()=>{mpgP=null;no();})); }); }
@@ -5416,7 +5416,7 @@ token++; try{ tvSession(null,"paused"); }catch(x){} try{recStop();}catch(e){} st
       const ts=async()=>{ let t=u.replace(/\.m3u8(\?.*)?$/i,""); if(!/\.ts(\?.*)?$/i.test(t)) t+=".ts"; try{ await loadMpg(); }catch(e){} if(!window.mpegts||!mpegts.getFeatureList().mseLivePlayback){ err&&err(); return ()=>{}; }
         const src=(typeof PX!=="undefined"&&PX&&PX.port)?"http://127.0.0.1:"+PX.port+"/s?t="+PX.token+"&u="+encodeURIComponent(t):t, m=mpegts.createPlayer({type:"mpegts",isLive:true,url:src},{enableWorker:false,enableStashBuffer:false,lazyLoad:false,autoCleanupSourceBuffer:true}); m.on(mpegts.Events.ERROR,()=>err&&err()); m.attachMediaElement(el); m.load(); const q=m.play(); if(q&&q.catch) q.catch(()=>{}); return ()=>{ try{ m.destroy(); }catch(x){} }; };
       if(/Web0S|Tizen/i.test(navigator.userAgent)){ el.onerror=()=>err&&err(); el.src=u.replace(/^(ts|hls):/,""); const q9=el.play(); if(q9&&q9.catch) q9.catch(()=>{}); return ()=>{ try{ el.onerror=null; el.pause(); el.removeAttribute("src"); el.load(); }catch(x){} }; }
-      if(/^ts:/.test(u)||/\.ts(\?.*)?$/i.test(u)||(c.xt&&tsPref(c))){ u=u.replace(/^ts:/,""); return ts(); }
+      if(/^ts:/.test(u)||/\.ts(\?.*)?$/i.test(u)||(c.xt&&(tsPref(c)||((window.__vxAktar||/Electron\//.test(navigator.userAgent))&&c.kind==="canli")))){ u=u.replace(/^ts:/,""); return ts(); }
       if(/\.m3u8?(\?|$)/i.test(u)){ try{ await loadHls(); }catch(e){} if(window.Hls&&Hls.isSupported()){ let lx=null; try{ lx=vxLoader(); }catch(e){} const h=new Hls({...(lx?{loader:lx}:{}),capLevelToPlayerSize:true,startLevel:0,maxBufferLength:10,backBufferLength:0}); h.on(Hls.Events.ERROR,(ev,d)=>{ if(d&&d.fatal){ err&&err(); try{ h.destroy(); }catch(x){} } }); h.loadSource(u); h.attachMedia(el); el.play().catch(()=>{}); return ()=>{ try{ h.destroy(); }catch(x){} }; } }
       el.onerror=()=>err&&err(); el.src=u; el.play().catch(()=>{}); return ()=>{ try{ el.onerror=null; el.pause(); el.removeAttribute("src"); el.load(); }catch(x){} }; }};
   window.voxTv={miniClose:()=>miniClose(),mini:()=>miniOpen,active:()=>open&&cur>=0,close:()=>closeTv(false),back:()=>tvBack(false),play:()=>{ v().play().catch(()=>{}); tvSession(shown[cur],"playing"); },pause:()=>{ v().pause(); tvSession(shown[cur],"paused"); },next:()=>step(1),prev:()=>step(-1)};
@@ -5446,7 +5446,7 @@ token++; try{ tvSession(null,"paused"); }catch(x){} try{recStop();}catch(e){} st
       else { const f=$("#tvaFile").files[0]; if(!f) return toast("Bir dosya seç."); const ch=parse(await f.text()); if(!ch.length) return toast("Dosyada kanal bulunamadı."); l.channels=ch.map(c=>({name:c.name,logo:c.logo,grp:c.grp,url:c.url,geo:false})); l.type="file"; }
     }catch(e){ return toast("Eklenemedi."); }
     myLists.push(l); try{ save("dr-tvlists",myLists); }catch(e){ myLists.pop(); return toast("Telefonda yer yok, liste kaydedilemedi."); }
-    $("#tvAdd").hidden=true; toast("Liste eklendi ✓"); setMode({t:"u",v:"u"});
+    $("#tvAdd").hidden=true; toast("Liste eklendi ✓"); setMode({t:"l",v:l.id}); if(window.vxHubSec) window.vxHubSec(l.id);
   }
   $("#tvAddSeg").addEventListener("click",e=>{const b=e.target.closest("button"); if(b) setSeg(b.dataset.k);});
   $("#tvaCancel").addEventListener("click",()=>{$("#tvAdd").hidden=true;}); $("#tvaSave").addEventListener("click",addSave);
@@ -8275,6 +8275,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   let res = ld(RES, {}), vfav = ld(VF, []), lrec = ld(LR, []).filter(x => !(x && x.src === "free" && vxPaid(x.name)));
   const lists = () => (A().lists() || []);
   const curList = () => lists().find(l => l.id === src);
+  window.vxHubSec = function (id) { src = id; sv("dr-tvhsrc", src); vodMeta = serMeta = null; lvCat = ""; gCat = { film: "", dizi: "" }; loadedFor = ""; magC = null; try { ctlDraw(); render(true).then(ctlDraw, () => {}); } catch (e) {} };
   function pickSrc() { if (src === "free" && !(window.vxStore&&window.vxStore())) return; if (!curList()) { const l = lists()[0]; src = l ? l.id : "free"; } }
   // ---- Xtream ek bilgiler (puan, konu, eklenme tarihi) ----
   const XT = {};
@@ -8571,7 +8572,7 @@ setInterval(() => { try { document.body.dataset.live = current && !current.local
   let magC = null, magI = 0, magT = 0;
   function magPick(VF, VD, sl) {
     const k = src + "|" + vLang + "|" + VF.length + "|" + VD.length; if (magC && magC.k === k) return magC;
-    const pf = VF.filter(c => c.logo), pd = VD.filter(c => c.logo), used = new Set();
+    let pf = VF.filter(c => c.logo), pd = VD.filter(c => c.logo); if (!pf.length && !pd.length) { pf = VF; pd = VD; } const used = new Set();
     const take = (a, n) => { const o = []; for (const c of a) { if (o.length >= n) break; if (used.has(c.url)) continue; used.add(c.url); o.push(c); } return o; };
     const fresh = shuf(newest(pf).slice(0, 60)), mood = shuf(pf.concat(pd).filter(c => sl.re.test(c.cat || ""))), any = shuf(pf.concat(pd)), good = shuf(pf.concat(pd).filter(c => +c._r >= 7));
     const cov = take(fresh.slice(0, 3).concat(good.slice(0, 2), mood, any), 5), feat = take(mood.concat(good, any), 2), sp = take(good.slice(0, 4).concat(any), 4), ser = take(shuf(pd), 9), neu = take(newest(pf), 14);
@@ -13581,6 +13582,96 @@ window.addEventListener("load",function(){ try{ var c0=closeTop; closeTop=functi
   function calis(){ if(navigator.onLine===false||document.hidden) return; var d=new Date(), ay=d.getFullYear()+"-"+iki(d.getMonth()+1), gun=ay+"-"+iki(d.getDate());
     say("toplam","vx-say-ilk","1"); say("gun-"+gun,"vx-say-gun",gun); say("ay-"+ay,"vx-say-ay",ay); }
   setTimeout(calis,6000); document.addEventListener("visibilitychange",function(){ setTimeout(calis,1500); });
+})();
+</script>
+<style>.mg-sl .in{bottom:88px}</style>
+<style id="vxPcCss">
+@media(min-width:900px){
+html.vxpc body{padding-left:210px}
+html.vxpc #bnav,html.vxpc #tvNav{position:fixed!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;width:210px!important;max-width:none!important;height:auto!important;transform:none!important;margin:0!important;border-radius:0!important;border:0!important;border-right:1px solid rgba(255,255,255,.09)!important;background:linear-gradient(180deg,#17130f,#0d0b09)!important;padding:20px 12px 16px!important;box-shadow:none!important;border-top-left-radius:0!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:6px!important}
+html.vxpc #bnav{z-index:31!important}html.vxpc #tvNav{z-index:95!important}
+html.vxpc #bnav::before,html.vxpc #bnav::after,html.vxpc #tvNav::before,html.vxpc #tvNav::after,html.vxpc #bnav>*::before,html.vxpc #bnav>*::after,html.vxpc #tvNav>*::before,html.vxpc #tvNav>*::after{display:none!important}
+html.vxpc #bnav>*,html.vxpc #tvNav>*{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;width:100%!important;height:auto!important;background:transparent!important;border:0!important;padding:0!important;grid-template-columns:none!important;justify-content:flex-start!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;flex:none!important}
+html.vxpc body nav#bnav#bnav button::after{font-size:14px!important}
+html.vxpc body nav#bnav#bnav button span{font-size:14px!important;line-height:1.2!important}
+html.vxpc #tvNav button span.pcad{display:inline!important;font:700 14px system-ui,sans-serif}
+html.vxpc #bnav button,html.vxpc #tvNav button{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;width:100%!important;height:46px!important;min-height:46px!important;flex:none!important;padding:0 14px!important;margin:0!important;border-radius:12px!important;font-size:14px!important;position:relative!important;transform:none!important;overflow:hidden!important;top:auto!important}
+html.vxpc #bnav .vxDunya::after,html.vxpc #bnav .vxDunya::before{display:none!important}
+html.vxpc #bnav .vxDunya canvas{width:30px!important;height:30px!important;position:static!important;transform:none!important;margin:0!important}
+html.vxpc #bnav .vxDunya::after{content:none!important}
+html.vxpc .player{left:210px!important;bottom:0!important}
+html.vxpc #vxBant{left:210px!important}
+html.vxpc #tv{padding-left:210px!important;box-sizing:border-box!important}
+html.vxpc #thCtl{left:210px!important}
+html.vxpc #vxPcMarka{display:block}
+}
+#vxPcUp{position:fixed;right:18px;top:70px;z-index:4000;display:flex;gap:12px;align-items:center;background:#17130f;color:#f6f1e6;border:1px solid #e8a24a;border-radius:14px;padding:12px 14px;box-shadow:0 10px 40px #0009;font:600 14px system-ui,sans-serif}
+#vxPcUp button{border:0;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer;background:#ff9a2e;color:#1a1204}
+#vxPcUp button.x{background:transparent;color:#b8c2da;padding:6px 8px}
+</style>
+<script>/* vx-pc: yalniz Windows programi */
+(function(){ if(!/Electron\//.test(navigator.userAgent)) return; document.documentElement.classList.add("vxpc");
+  function ad(){ [].forEach.call(document.querySelectorAll("#tvNav button[aria-label]"),function(b){ if(!b.querySelector(".pcad")){ var x=document.createElement("span"); x.className="pcad"; x.textContent=b.getAttribute("title")||b.getAttribute("aria-label"); b.appendChild(x); } }); var w=document.querySelector("#bnav .vxDunya"); if(w&&!w.querySelector(".pcad")){ var y=document.createElement("span"); y.className="pcad"; y.textContent="Dünya radyoları"; w.appendChild(y); } }
+  setTimeout(ad,1500); setInterval(ad,4000);
+  function bak(){ var al=function(u){ return fetch(u+"?t="+Date.now(),{cache:"no-store"}).then(function(r){ return r.json(); }); };
+    Promise.all([al("surum.json"),al("https://isabilyeli-ui.github.io/Voxora-/surum.json")]).then(function(a){ if(!(+a[1].v>+a[0].v)||document.getElementById("vxPcUp")) return;
+      var d=document.createElement("div"); d.id="vxPcUp"; d.innerHTML='<span>Voxora’nın yeni sürümü hazır</span><button type="button">Güncelle</button><button type="button" class="x" aria-label="Kapat">✕</button>';
+      document.body.appendChild(d);
+      d.addEventListener("click",function(e){ e.stopPropagation(); var b=e.target.closest("button"); if(!b) return; if(b.className!=="x"){ window.open("https://github.com/isabilyeli-ui/Voxora-/releases/latest/download/Voxora-Windows-Kur.exe"); d.firstChild.textContent="İndirilen dosyayı açın; üstüne kurulur."; b.remove(); } else d.remove(); }); }).catch(function(){}); }
+  setTimeout(bak,5000); setInterval(bak,3*3600e3);
+})();
+</script>
+<style id="vxEvCss">
+#vxEvB{position:fixed;left:12px;bottom:14px;z-index:96;width:186px;padding:12px;border-radius:12px;border:1px solid #ff9f2f;background:#1c160f;color:#ffd9a3;font:700 13.5px system-ui;cursor:pointer;text-align:left}
+#vxEvB.tel{position:static;display:block;width:100%;margin:12px 0;text-align:center;font-size:15px}
+#vxEvB.tel span{display:inline!important}
+#vxEvB.on{background:#173a22;border-color:#3ecf6d;color:#d9ffe4}
+@media(max-width:899px){#vxEvB{left:8px;bottom:150px;width:auto}#vxEvB span{display:none}}
+#vxEvP{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+#vxEvP .k{width:min(460px,100%);background:#1b1712;border:1px solid #4a3a26;border-radius:18px;padding:22px;color:#f3e9da;font:15px/1.5 system-ui}
+#vxEvP h2{margin:0 0 8px;font-size:20px}
+#vxEvP .a{margin:10px 0;padding:14px;border-radius:12px;background:#0f0c09;font:700 19px ui-monospace,Consolas,monospace;overflow-wrap:anywhere;text-align:center;user-select:all;color:#ffb14a}
+#vxEvP button{margin:12px 8px 0 0;padding:12px 18px;border-radius:12px;border:0;font:700 15px system-ui;cursor:pointer;background:#ff9f2f;color:#1b1204}
+#vxEvP button.s{background:#332b21;color:#f3e9da}
+#vxEvP small{display:block;text-transform:none!important;letter-spacing:0!important;font-size:13.5px!important;margin-top:14px;color:#b9a88f}
+</style>
+<script>
+(function(){
+  if(window.VX_STORE) return;
+  var C=window.Capacitor, P=null, tel=false;
+  try{ if(!window.vxEvde&&C&&C.isNativePlatform&&C.isNativePlatform()) P=(C.Plugins&&C.Plugins.VxEvde)||(C.registerPlugin&&C.registerPlugin("VxEvde")); }catch(e){}
+  if(P){ tel=true; window.vxEvde={durum:function(){return P.durum();},ac:function(){return P.ac();},kapat:function(){return P.kapat();}}; }
+  if(!window.vxEvde) return;
+  var D=document, b=D.createElement("button"), d={acik:false,adres:[]};
+  b.id="vxEvB"; b.type="button";
+  function dugme(){ b.className=(d.acik?"on":"")+(tel?" tel":""); b.innerHTML="📱 <span>"+(d.acik?"Diğer cihazlar: açık":"Başka cihazdan izle")+"</span>"; }
+  function el(t,m,c){ var e=D.createElement(t); if(m) e.textContent=m; if(c) e.className=c; return e; }
+  function ciz(){
+    var p=D.getElementById("vxEvP"); if(!p) return; var k=p.firstChild; k.textContent="";
+    k.appendChild(el("h2","Başka cihazdan izle"));
+    if(d.acik){
+      k.appendChild(el("div","Aynı Wi-Fi’deki telefonun, bilgisayarın ya da TV’nin tarayıcısına bunu yazın:"));
+      if(!d.adres.length) k.appendChild(el("div","Ev ağı bulunamadı. Bilgisayarın internete bağlı olduğunu kontrol edin."));
+      d.adres.forEach(function(a){ k.appendChild(el("div",a,"a")); });
+      k.appendChild(el("small",tel?"Bu telefon aynı Wi-Fi’de kalmalı; şarjda tutmanız iyi olur. Listenizi o cihazda bir kez ekleyin. Bitince kapatın.":"Bilgisayar ve Voxora açık kalmalı. Windows sorarsa yalnız “Özel ağlar”a izin verin. Listenizi o cihazda bir kez ekleyin."));
+    } else {
+      k.appendChild(el("div",(tel?"Bu telefon":"Bu bilgisayar")+" küçük bir aktarma noktası olur. Açınca bir adres çıkar; öbür cihazın tarayıcısına yazmanız yeterli, kurulum gerekmez."));
+      if(d.hata) k.appendChild(el("div",d.hata));
+    }
+    k.appendChild(el("small","Şifreniz kimde? Voxora’nın sunucusu yok; listeniz ve şifreniz bizden geçmez. Yayın isteği bu cihazdan doğrudan sağlayıcınıza gider. Cihazlar arasındaki bağlantı şifrelenmez, yalnız kendi ev ağınızda açın."));
+    var t=el("button",d.acik?"Kapat":"Aç"); if(d.acik) t.className="s";
+    t.onclick=function(){ t.disabled=true; (d.acik?vxEvde.kapat():vxEvde.ac()).then(function(x){ d=x; dugme(); ciz(); }); };
+    var v=el("button","Tamam",d.acik?"":"s"); v.onclick=function(){ p.remove(); };
+    k.appendChild(t); k.appendChild(v);
+  }
+  b.onclick=function(){ var p=el("div"); p.id="vxEvP"; p.appendChild(el("div","","k")); p.onclick=function(e){ if(e.target===p) p.remove(); }; D.body.appendChild(p); vxEvde.durum().then(function(x){ d=x; dugme(); ciz(); }); ciz(); };
+  dugme();
+  vxEvde.durum().then(function(x){ d=x; if(x.tv) return; dugme(); if(!tel){ D.body.appendChild(b); return; }
+    b.className+=" tel";
+    setInterval(function(){ if(b.isConnected&&b.offsetParent) return;
+      var y=[].slice.call(D.querySelectorAll("button")).filter(function(e){ return e.offsetParent&&/Voxora neler yapar/.test(e.textContent); })[0];
+      if(y) y.parentNode.insertBefore(b,y); },700);
+  });
 })();
 </script>
 </body>
