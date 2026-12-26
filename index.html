@@ -5315,6 +5315,11 @@ chart(); renderChips(); loadCountries(); renderView(); setTimeout(()=>{drRenderH
     if(isUserCh(c)){ const w=Math.max(1300-(Date.now()-lastRel), vxQuick?600:0); if(w>0){ await new Promise(r=>setTimeout(r,w)); if(my!==token) return; } }
     const e=v(); let pu=alt||c.url; altTried.add(pu);
     let tsm=false; if(/^ts:/.test(pu)){ pu=pu.slice(3); tsm=true; } else if(/^hls:/.test(pu)){ pu=pu.slice(4); } else if(tsOk(c)) tsm=true; else if(tsPref(c)&&c.kind==="canli"&&/\/\d+(\.ts|\.m3u8)?(\?.*)?$/i.test(pu)) tsm=true;
+    if(/Web0S|Tizen/i.test(navigator.userAgent)){ const u9=String(alt||c.url).replace(/^(ts|hls):/,""), L9=[];
+      if(c.xt&&(!c.kind||c.kind==="canli")&&/\/\d+(\.ts|\.m3u8)?$/i.test(u9)){ const b9=u9.replace(/\.(ts|m3u8)$/i,""); L9.push(b9+".m3u8",b9+".ts",b9); } else L9.push(u9);
+      let k9=0; const sira=()=>{ if(my!==token) return; clearTimeout(tmo); if(k9>=L9.length) return fail(null,my); tmo=setTimeout(sira,15000); e.src=L9[k9++]; const q9=e.play(); if(q9&&q9.catch) q9.catch(()=>{}); };
+      e.onplaying=()=>{ if(my===token){ clearTimeout(tmo); msg(""); bad.delete(c.url); tvSession(c,"playing"); try{ if(!c.kind||c.kind==="canli") vxHealth(c.url,1); }catch(x){} try{ epg(c,my); }catch(x){} startWd(my,i); } };
+      e.onerror=sira; sira(); return; }
     if(tsm){ pu=pu.replace(/\.m3u8(\?.*)?$/i,""); if(!/\.ts(\?.*)?$/i.test(pu)&&/\/\d+$/.test(pu)) pu+=".ts";
       tmo=setTimeout(()=>fail("Kanal yanıt vermiyor. Sonrakini dene ⏭",my),20000);
       e.onplaying=()=>{ if(my===token){ clearTimeout(tmo); msg(""); bad.delete(c.url); tvSession(c,"playing"); try{ window.vxTvTsPref(c.url,true); }catch(x){} try{ if(!c.kind||c.kind==="canli") vxHealth(c.url,1); }catch(x){} try{ epg(c,my); }catch(x){} startWd(my,i); } };
@@ -5410,6 +5415,7 @@ token++; try{ tvSession(null,"paused"); }catch(x){} try{recStop();}catch(e){} st
     attach:async(el,c,err)=>{ let u=String(c.url); if(c.xt&&/\/\d+(\.ts)?(\?.*)?$/i.test(u)) u=u.replace(/\.ts(\?.*)?$/i,"")+".m3u8";
       const ts=async()=>{ let t=u.replace(/\.m3u8(\?.*)?$/i,""); if(!/\.ts(\?.*)?$/i.test(t)) t+=".ts"; try{ await loadMpg(); }catch(e){} if(!window.mpegts||!mpegts.getFeatureList().mseLivePlayback){ err&&err(); return ()=>{}; }
         const src=(typeof PX!=="undefined"&&PX&&PX.port)?"http://127.0.0.1:"+PX.port+"/s?t="+PX.token+"&u="+encodeURIComponent(t):t, m=mpegts.createPlayer({type:"mpegts",isLive:true,url:src},{enableWorker:false,enableStashBuffer:false,lazyLoad:false,autoCleanupSourceBuffer:true}); m.on(mpegts.Events.ERROR,()=>err&&err()); m.attachMediaElement(el); m.load(); const q=m.play(); if(q&&q.catch) q.catch(()=>{}); return ()=>{ try{ m.destroy(); }catch(x){} }; };
+      if(/Web0S|Tizen/i.test(navigator.userAgent)){ el.onerror=()=>err&&err(); el.src=u.replace(/^(ts|hls):/,""); const q9=el.play(); if(q9&&q9.catch) q9.catch(()=>{}); return ()=>{ try{ el.onerror=null; el.pause(); el.removeAttribute("src"); el.load(); }catch(x){} }; }
       if(/^ts:/.test(u)||/\.ts(\?.*)?$/i.test(u)||(c.xt&&tsPref(c))){ u=u.replace(/^ts:/,""); return ts(); }
       if(/\.m3u8?(\?|$)/i.test(u)){ try{ await loadHls(); }catch(e){} if(window.Hls&&Hls.isSupported()){ let lx=null; try{ lx=vxLoader(); }catch(e){} const h=new Hls({...(lx?{loader:lx}:{}),capLevelToPlayerSize:true,startLevel:0,maxBufferLength:10,backBufferLength:0}); h.on(Hls.Events.ERROR,(ev,d)=>{ if(d&&d.fatal){ err&&err(); try{ h.destroy(); }catch(x){} } }); h.loadSource(u); h.attachMedia(el); el.play().catch(()=>{}); return ()=>{ try{ h.destroy(); }catch(x){} }; } }
       el.onerror=()=>err&&err(); el.src=u; el.play().catch(()=>{}); return ()=>{ try{ el.onerror=null; el.pause(); el.removeAttribute("src"); el.load(); }catch(x){} }; }};
