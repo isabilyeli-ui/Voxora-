@@ -114,6 +114,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload latest win/out/Voxora-Windows-Kur.exe --clobber
+      - name: Bu sürümü ayrıca sakla (geri dönebilmek için)
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download latest -p voxora.apk --clobber
+          gh release create "yapi-$((GITHUB_RUN_NUMBER+100))" voxora.apk win/out/Voxora-Windows-Kur.exe --latest=false --target "$GITHUB_SHA" --title "Eski sürüm: yapı $((GITHUB_RUN_NUMBER+100))" --notes "Yedek. Normal kurulum için son sürümü kullanın."
 
   pages:
     name: Web bağlantısı (Chrome)
