@@ -49,6 +49,7 @@ jobs:
           xcrun simctl io "$UDID" screenshot ekran.png
           sips -Z 800 -s format jpeg -s formatOptions 60 ekran.png --out ekran.jpg
           echo "EKRAN-BASLA"; base64 -i ekran.jpg | fold -w 200; echo "EKRAN-BITTI"
+          xcrun simctl shutdown all
       - name: TestFlight'a yukle
         if: env.KEY_ID != '' && env.ISSUER_ID != '' && env.KEY_P8 != '' && env.TEAM_ID != ''
         run: |
