@@ -18,6 +18,8 @@ def web():
                  (" (APK)", ""), ("yalnızca APK", "yalnızca uygulama"), ("APK gerek", "Uygulama gerek"),
                  ('? "APK" : "Tarayıcı"', '? "iPhone" : "Tarayıcı"')]:
         h = h.replace(a, b)
+    h = h.replace("APK’da", "uygulamada")
+    h = re.sub(r"(?<![A-Za-z0-9+/=_])APK(?![A-Za-z0-9+/=_])", "app", h)   # kalan ceviriler (base64 bloklarina dokunmaz)
     # Android ana ekran widget'lari iPhone'da yok
     a = '["widget ana ekran kisayol",0,'
     assert a in h, "widget arama kaydi"
