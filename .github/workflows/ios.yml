@@ -41,6 +41,7 @@ jobs:
             -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet build
       - name: Ac ve ekran goruntusu al
         continue-on-error: true
+        timeout-minutes: 12
         run: |
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/App.app
