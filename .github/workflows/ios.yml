@@ -11,7 +11,7 @@ permissions:
 jobs:
   ios:
     name: iPhone derle
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 45
     env:
       KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
