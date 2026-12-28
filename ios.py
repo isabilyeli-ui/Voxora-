@@ -5,7 +5,7 @@ import os, sys, re, json, plistlib, shutil
 os.environ["VX_PLAY"] = "1"          # magaza surumu: kendini guncelleme ve APK paylasimi yok
 import setup
 
-ADI = "com.dunyaradyo.app"
+ADI = "com.voxora.dunyaradyo"
 
 def web():
     setup.web()
@@ -40,6 +40,7 @@ def project():
     json.dump(j, open("package.json", "w"), indent=1)
     c = json.load(open("capacitor.config.json", encoding="utf-8"))
     c.pop("android", None)
+    c["appId"] = ADI                     # Apple'da eski kimlik musait degil; Android degismez
     c["server"] = {"cleartext": True}
     c["ios"] = {"contentInset": "never", "backgroundColor": "#0d1118"}
     json.dump(c, open("capacitor.config.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
