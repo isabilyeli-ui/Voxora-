@@ -33,31 +33,11 @@ jobs:
           npx cap add ios
           python3 ios.py patch
           npx cap sync ios
-      - name: Simulator icin derle
+      - name: Deneme derlemesi (imzasiz)
+        if: env.KEY_ID == ''
         run: |
-          # yalnizca deneme derlemesi: JavaScript hatasini ekrana yaz
-          python3 - <<'P'
-          p="ios/App/App/public/index.html"; h=open(p,encoding="utf-8").read()
-          t="<script>window.__h=[];function __y(m){__h.push(String(m).slice(0,200));var d=document.getElementById('__h');if(!d){d=document.createElement('pre');d.id='__h';d.style.cssText='position:fixed;left:0;right:0;top:60px;z-index:2147483647;background:#fff;color:#900;font:11px monospace;white-space:pre-wrap;margin:0;padding:6px';document.documentElement.appendChild(d)}d.textContent=__h.slice(0,12).join('\\n')}addEventListener('error',function(e){__y(e.message+' @'+e.lineno+':'+e.colno)});addEventListener('unhandledrejection',function(e){__y('promise: '+(e.reason&&e.reason.message||e.reason))})</script>"
-          open(p,"w",encoding="utf-8").write(h.replace("<head>","<head>"+t,1))
-          P
-          UDID=$(xcrun simctl list devices available | grep -E "^ +iPhone" | head -1 | grep -oE "[0-9A-F-]{36}")
-          echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug \
-            -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet build
-          npx cap sync ios
-      - name: Ac ve ekran goruntusu al
-        continue-on-error: true
-        timeout-minutes: 10
-        run: |
-          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/App.app
-          xcrun simctl launch "$UDID" com.voxora.dunyaradyo
-          sleep 100
-          xcrun simctl io "$UDID" screenshot ekran.png
-          sips -Z 800 -s format jpeg -s formatOptions 60 ekran.png --out ekran.jpg
-          echo "EKRAN-BASLA"; base64 -i ekran.jpg | fold -w 200; echo "EKRAN-BITTI"
-          xcrun simctl shutdown all
+            -destination "generic/platform=iOS Simulator" -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet build
       - name: TestFlight'a yukle
         if: env.KEY_ID != '' && env.ISSUER_ID != '' && env.KEY_P8 != '' && env.TEAM_ID != ''
         run: |
