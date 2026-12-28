@@ -146,10 +146,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
       - name: Yalniz Android yayininda web eski kalir (surum numarasi yenilenir)
         if: ${{ contains(github.event.head_commit.message, '[yalniz-android]') }}
-        run: git checkout HEAD~1 -- index.html setup.py
+        run: git checkout 1105b7a -- index.html setup.py   # son web yayini
       - run: pip install pillow
       - run: python3 setup.py web
       - uses: actions/download-artifact@v4
