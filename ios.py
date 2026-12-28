@@ -23,7 +23,8 @@ def web():
     # Android ana ekran widget'lari iPhone'da yok
     # Hakkinda: baska platform adi ve indirme sitesi iPhone'da gorunmesin
     for a, b in [('<a href="https://voxora-app.github.io/indir/" target="_blank" rel="noopener">Web sitemiz</a>', ""),
-                 ("Windows masaüstü görünümü; telefondan", "Telefondan")]:
+                 ("Windows masaüstü görünümü; telefondan", "Telefondan"),
+                 ("Widget ve arka planda çalma", "Arka planda çalma")]:
         assert a in h, "hakkinda: " + a[:30]
         h = h.replace(a, b)
     a = '["widget ana ekran kisayol",0,'
