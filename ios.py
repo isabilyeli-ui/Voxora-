@@ -80,6 +80,13 @@ def patch():
     sp = app + "/Assets.xcassets/Splash.imageset"
     for f in os.listdir(sp):
         if f.endswith(".png"): zemin.save(os.path.join(sp, f))
+    # Apple Nisan 2027'den itibaren en az iOS 15 istiyor (ITMS-90068)
+    for yol, eski, yeni in (("ios/App/Podfile", r"platform :ios, '[0-9.]+'", "platform :ios, '15.0'"),
+                            ("ios/App/App.xcodeproj/project.pbxproj", r"IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;", "IPHONEOS_DEPLOYMENT_TARGET = 15.0;")):
+        t = open(yol, encoding="utf-8").read()
+        t, n = re.subn(eski, yeni, t)
+        assert n, yol
+        open(yol, "w", encoding="utf-8").write(t)
     print("ios hazir")
 
 if __name__ == "__main__":
