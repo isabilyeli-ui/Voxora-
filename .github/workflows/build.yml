@@ -41,10 +41,17 @@ jobs:
       - name: İndirilebilir sürüm olarak yayınla
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          YALNIZ: ${{ contains(github.event.head_commit.message, '[yalniz-android]') }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk voxora.apk
+          # [yalniz-android]: Windows kurulum dosyasi degismeden yeni surume tasinir
+          EK=""
+          if [ "$YALNIZ" = "true" ]; then
+            gh release download latest -p Voxora-Windows-Kur.exe --clobber
+            EK="Voxora-Windows-Kur.exe"
+          fi
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest voxora.apk --title "Voxora APK" --notes "Telefondan indirip kurabilirsin."
+          gh release create latest voxora.apk $EK --title "Voxora APK" --notes "Telefondan indirip kurabilirsin."
 
   play:
     name: Play Store paketi (AAB)
@@ -85,6 +92,7 @@ jobs:
   windows:
     name: Windows paketi
     needs: apk
+    if: ${{ !contains(github.event.head_commit.message, '[yalniz-android]') }}
     runs-on: windows-latest
     env:
       PYTHONUTF8: "1"
@@ -137,6 +145,11 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Yalniz Android yayininda web eski kalir (surum numarasi yenilenir)
+        if: ${{ contains(github.event.head_commit.message, '[yalniz-android]') }}
+        run: git checkout HEAD~1 -- index.html setup.py
       - run: pip install pillow
       - run: python3 setup.py web
       - uses: actions/download-artifact@v4
