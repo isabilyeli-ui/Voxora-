@@ -21,6 +21,11 @@ def web():
     h = h.replace("APK’da", "uygulamada")
     h = re.sub(r"(?<![A-Za-z0-9+/=_])APK(?![A-Za-z0-9+/=_])", "app", h)   # kalan ceviriler (base64 bloklarina dokunmaz)
     # Android ana ekran widget'lari iPhone'da yok
+    # Hakkinda: baska platform adi ve indirme sitesi iPhone'da gorunmesin
+    for a, b in [('<a href="https://voxora-app.github.io/indir/" target="_blank" rel="noopener">Web sitemiz</a>', ""),
+                 ("Windows masaüstü görünümü; telefondan", "Telefondan")]:
+        assert a in h, "hakkinda: " + a[:30]
+        h = h.replace(a, b)
     a = '["widget ana ekran kisayol",0,'
     assert a in h, "widget arama kaydi"
     h = h.replace(a, '["__ios_yok__",1,', 1)
