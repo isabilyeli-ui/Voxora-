@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr" data-theme="modern">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script>window.addEventListener("keydown",function(e){ if(window.vxSunKey) window.vxSunKey(e); },true);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#080b11">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12385,7 +12385,7 @@ html.vxtv #vxTx{height:9vh}html.vxtv #vxTx .y>div{font-size:3.6vh}html.vxtv #vxT
   } catch (e) {}
   const tvSet = () => { const og = window.vxTvGroups; if (!og || !og.__91) return false; if (og.__92) return true; window.vxTvGroups = function (G0, h) { const G = og.apply(this, arguments); try { if (!G.some(g => g.id === "vxconn")) { const r = (t, d, k, a) => h.ROW(t, d, '<span class="xsa">' + a + " ›</span>", 'data-vx92="' + k + '"');
       G.splice(2, 0, { id: "vxconn", ic: "🔗", t: "Bağlantı", d: "Uzaktan ayar, sıfırlama", body: r("Uzaktan bağlantıya izin ver", get("vxuz", false) ? "Açık. Kodu görmek ya da kapatmak için aç" : "Telefonundan bu TV’ye liste gönderebilirsin", "izin", "Aç") + r("Bağlantıyı sıfırla", "Bu TV’deki bütün yayınları kapatır", "reset", "Sıfırla") + r("Kaç bağlantı kullanılıyor?", "IPTV hesabın destekliyorsa gösterir", "durum", "Bak") + r("TV arka planı değişsin", wallTxt(), "wall", "Değiştir") });
-      const lg = G.find(g => g.id === "vxlegal"); if (lg) lg.body = h.ROW("Hakkında ve diğer programlarımız", "Sürüm, yenilikler, web sitemiz", '<span class="xsa">Aç ›</span>', "data-vxab") + h.ROW("Bu versiyonda yeni", (window.VX_NEWS || []).join(" ").replace(/<[^>]+>/g, ""), "", "data-lg") + lg.body; } } catch (e) {} return G; }; Object.assign(window.vxTvGroups, og, { __92: 1 }); return true; };
+      const lg = G.find(g => g.id === "vxlegal"); if (lg) lg.body = h.ROW("Tanıtımı izle", "Tam ekran, hareketli sunum", '<span class="xsa">Aç ›</span>', "data-vxsun") + h.ROW("Hakkında ve diğer programlarımız", "Sürüm, yenilikler, web sitemiz", '<span class="xsa">Aç ›</span>', "data-vxab") + h.ROW("Bu versiyonda yeni", (window.VX_NEWS || []).join(" ").replace(/<[^>]+>/g, ""), "", "data-lg") + lg.body; } } catch (e) {} return G; }; Object.assign(window.vxTvGroups, og, { __92: 1 }); return true; };
   { let n = 0; const t = setInterval(() => { if (tvSet() || ++n > 80) clearInterval(t); }, 500); }
   setTimeout(tvListen, 5000);
   window.vx92 = { tvPanel, phoneList, reset, wall, send, listen };
@@ -13950,5 +13950,91 @@ html.vx-arka *,html.vx-arka *::before,html.vx-arka *::after{animation-play-state
 </script>
 <style>/* vx-tvab */ html.vxtv #vxAb{z-index:2147483000}html.vxtv #vxAb .ab-card{width:min(70vw,440px)}html.vxtv #vxAb .va-g.cok:first-child{opacity:.9}</style>
 <script>/* vx-tvab */ document.addEventListener("click",function(e){ if(e.target.closest&&e.target.closest("[data-vxab]")) setTimeout(function(){ try{ SACT.about(); }catch(x){} },50); });</script>
+<style>/* vx-sun */
+html.vxtv #hbTv{zoom:.9}html.vxtv .b2 .bas span{white-space:nowrap;overflow:hidden;animation:none!important;opacity:1!important;transform:none!important}
+html.vxtv .b2 .bas span.eski{display:none}html.vxtv .b2 .bas span em{display:inline-block;white-space:nowrap;overflow:visible;-webkit-line-clamp:unset;font-size:30px}
+html.vxtv .b2 .kay{animation:none;font-size:18px}
+html.vxtv.vxb-yer #xTv,html.vxtv.vxb-yer #tvHub,html.vxtv.vxb-yer #thCtl,html.vxtv.vxb-yer #thDet,html.vxtv.vxb-yer #vxAb{bottom:var(--vxbh)!important}
+html.vxtv.vxb-yer #xTv,html.vxtv.vxb-yer #thCtl,html.vxtv.vxb-yer #thDet{height:calc(100vh - var(--vxbh))!important;min-height:0!important}
+html.vxtv.vxb-yer #xTv .x-rail{padding-top:6px!important;padding-bottom:4px!important;gap:0!important}
+html.vxtv.vxb-yer #xTv .x-rail>*{flex:0 1 auto!important;min-height:0!important;margin-top:0!important;margin-bottom:0!important}
+html.vxtv.vxb-yer #xTv .x-rail .ri{height:calc((100vh - var(--vxbh) - 56px) / 11)!important;padding-top:0!important;padding-bottom:0!important}
+html.vxtv.vxb-yer #xTv .x-rail .xlogo,html.vxtv.vxb-yer #xTv .x-rail .xlogo i.vxL{height:36px!important;width:36px!important}
+html.vxtv.vxb-yer #vxAb .ab-card{max-height:calc(100vh - var(--vxbh) - 16px)}
+#vxSun,#vxKod{position:fixed;inset:0;z-index:2147483200;background:#05070d;color:#fff;overflow:hidden;font-family:system-ui,sans-serif}
+#vxSun .sr{position:absolute;inset:0;background-size:cover;background-position:center;background-color:var(--c)}
+#vxSun .ko{position:absolute;inset:0;background:linear-gradient(90deg,#03050bf2 0,#03050bc4 45%,#03050b33),linear-gradient(0deg,#03050bee,transparent 55%)}
+#vxSun .ek{position:absolute;right:7%;top:12%;height:66%;border-radius:22px;box-shadow:0 30px 70px #000c,0 0 0 2px #ffffff30}
+#vxSun .yz{position:absolute;left:6%;bottom:13%;width:min(560px,56%)}
+#vxSun small{display:block;font-size:clamp(13px,2.4vh,22px);letter-spacing:.2em;font-weight:800;color:var(--c)}
+#vxSun h1{margin:8px 0 14px;font-size:clamp(27px,8vh,64px);line-height:1.05}
+#vxSun p{margin:9px 0;font-size:clamp(15px,3.6vh,28px);line-height:1.35;padding-left:14px;border-left:3px solid var(--c)}
+#vxSun .cz{position:absolute;left:6%;right:6%;bottom:6%;display:flex;gap:5px}#vxSun .cz i{flex:1;height:4px;border-radius:4px;background:#ffffff30;overflow:hidden}
+#vxSun .cz i b{display:block;height:100%;width:0;background:#fff}#vxSun .cz i.g b{width:100%}
+#vxSun button{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top));font:700 15px system-ui;color:#fff;background:#000a;border:1px solid #fff5;border-radius:999px;padding:9px 18px}
+@media (orientation:portrait){#vxSun .ek{left:0;right:0;margin:0 auto;top:8%;height:36%;width:auto}#vxSun .yz{width:88%;bottom:11%}#vxSun h1{font-size:min(9vw,40px)}#vxSun p{font-size:min(4.4vw,19px)}#vxSun .ko{background:linear-gradient(0deg,#03050bfa 0,#03050be6 52%,#03050b44)}}
+#vxKod{display:grid;place-items:center;background:#05070df5;text-align:center;padding:4vh}#vxKod .in svg{width:46vh;height:46vh;max-width:80vw;max-height:80vw;border-radius:14px}
+#vxKod b{display:block;font-size:clamp(20px,5vh,38px);margin-bottom:2vh}#vxKod span{display:block;margin-top:2vh;font-size:clamp(14px,2.8vh,22px);opacity:.85;word-break:break-all}
+#vxAb .va-izle{display:block;width:100%;margin:0 0 12px;padding:15px;border:0;border-radius:16px;font:800 16px system-ui;color:#1a0d00;background:linear-gradient(90deg,#ffc25e,#ff8a2e)}
+</style>
+<script>/* vx-sun: tam ekran tanitim, TV karekodu, akan bant */
+(function(){
+  var D=document,R=D.documentElement,U="https://images.unsplash.com/photo-";
+  function tv(){ return R.classList.contains("vxtv"); }
+  function foto(id){ return U+id+"?w=1600&q=70&auto=format&fit=crop"; }
+  function aile(){ var o=[]; try{ var d=D.createElement("div"); d.innerHTML=window.VX_AILE||""; [].forEach.call(d.querySelectorAll(".va-k"),function(k){ var t=k.querySelector(".va-t"); o.push({r:[].map.call(k.querySelectorAll(".va-g"),function(i){return i.getAttribute("src");}),e:t&&t.getAttribute("src")}); }); }catch(e){} return o; }
+  function sayfalar(){
+    var S=[
+     ["VOXORA","Radyo ve televizyon tek yerde",["Dünyanın radyoları, sana göre öneriler","Canlı TV, film ve dizi","Favoriler, kaldığın yerden devam"],"1519681393784-d120267933ba","#ff9a2e"],
+     ["VOXORA","Telefonun kumanda olur",["Google TV, LG, Samsung ve Roku","Telefondan yazı ve sesli komut","Telefondaki yayını televizyona gönder"],"1630395822970-acd6a691d97e","#ff9a2e"],
+     ["VOXORA","Her an yanında",["Haber bandı ve maç hatırlatması","Alarm, uyku zamanlayıcısı, araç modu","Widget ve arka planda çalma"],"1564668836804-05a2de350bb6","#ff9a2e"]];
+    var a=(window.vxStore&&window.vxStore())||window.VX_IOS?[]:aile();
+    var P=[["VITRON",[["SOS tek dokunuş uzağında",["3 saniye basılı tut, geri sayım başlar","Yanlış bastıysan iptal et","Konumun her dakika yeniden gider"]],["Canlı konum",["Süreyi sen seç: 30 dakikadan 24 saate","Yakınlarını haritada gör","Kapalıyken kimse seni göremez"]],["Güvenli yolculuk",["Güvenli bölgeler ve yolculuk takibi","Güvenlik zamanlayıcısı","Afet modunda “Ben iyiyim” de"]],["Hepsi yanında",["Sahte arama ve sağlık kartı","Acil rehber, buluşma noktaları, gruplar","112’nin yerine geçmez"]]],"#38a8ff"],
+      ["WHATNOTE",[["Notlar sohbet kadar kolay",["Her konu ayrı bir sohbet","Yazı, ses, fotoğraf ve PDF bir arada","Aramayla hepsini bul"]],["Şifreli kasa",["Gizli notlar AES-256 ile şifrelenir","Şifre ya da parmak iziyle açılır","Gece ve OLED temaları"]],["Kendiliğinden düzenlenir",["Görev, tarih ve tutarlar tek ekranda","Satırı = ile bitir, hesaplansın","Alışveriş listesi ve harcama özeti"]]],"#25d07a"],
+      ["NEXCALC X",[["Hesap, piyasa ve notlar",["Güçlü hesap makinesi","Piyasaları tek yerden izle","Deneme sürümü"]]],"#19c3b0"]];
+    a.forEach(function(k,n){ if(!P[n]) return; P[n][1].forEach(function(s,m){ S.push([P[n][0],s[0],s[1],k.r[m%k.r.length]||"",P[n][2],m%2?"":k.e]); }); });
+    return S;
+  }
+  var z=null;
+  function kapat(){ var k=D.getElementById("vxKod"); if(k){ k.remove(); return true; } if(z){ clearTimeout(z.t); z.el.remove(); z=null; return true; } return false; }
+  function goster(n){
+    var S=z.S,i=(n+S.length)%S.length,p=S[i],src=p[3]&&/^\d/.test(p[3])?foto(p[3]):p[3]; z.i=i; clearTimeout(z.t);
+    z.el.style.setProperty("--c",p[4]);
+    z.el.innerHTML='<div class="sr"></div><div class="ko"></div>'+(p[5]?'<img class="ek" alt="">':"")+'<div class="yz"><small></small><h1></h1></div><div class="cz">'+S.map(function(_,x){return '<i class="'+(x<i?"g":"")+'"><b></b></i>';}).join("")+'</div><button type="button">Kapat</button>';
+    var sr=z.el.querySelector(".sr"),yz=z.el.querySelector(".yz"); if(src) sr.style.backgroundImage="url('"+src+"')";
+    yz.querySelector("small").textContent=p[0]; yz.querySelector("h1").textContent=p[1];
+    p[2].forEach(function(t){ var e=D.createElement("p"); e.textContent=t; yz.appendChild(e); });
+    var an=function(e,k,o){ try{ e.animate(k,o); }catch(x){} };
+    an(sr,[{transform:"scale(1.03)",opacity:0},{transform:"scale(1.07)",opacity:1,offset:.12},{transform:"scale(1.22) translate(-2%,-1.5%)",opacity:1}],{duration:8600,fill:"both"});
+    [].forEach.call(yz.children,function(e,x){ an(e,[{opacity:0,transform:"translateX(-60px)"},{opacity:1,transform:"none"}],{duration:650,delay:250+x*280,easing:"cubic-bezier(.2,.8,.2,1)",fill:"both"}); });
+    var ek=z.el.querySelector(".ek"); if(ek){ ek.src=p[5]; an(ek,[{opacity:0,transform:"translateY(80px) rotate(5deg)"},{opacity:1,transform:"none",offset:.12},{opacity:1,transform:"translateY(-18px)"}],{duration:8000,fill:"both"}); }
+    var b=z.el.querySelectorAll(".cz b")[i]; an(b,[{width:"0%"},{width:"100%"}],{duration:8000,fill:"both"});
+    z.el.querySelector("button").onclick=function(e){ e.stopPropagation(); kapat(); };
+    z.t=setTimeout(function(){ goster(z.i+1); },8000);
+  }
+  function ac(){ kapat(); var el=D.createElement("div"); el.id="vxSun"; D.body.appendChild(el); z={el:el,S:sayfalar(),i:0,t:0};
+    el.addEventListener("click",function(e){ if(!z) return; e.stopPropagation(); goster(z.i+(e.clientX<innerWidth/3?-1:1)); }); goster(0); }
+  window.vxSunum=ac;
+  function karekod(u,ad){ var w=D.createElement("div"); w.id="vxKod"; var s=""; try{ s=window.vxQR.svg(u,8,3); }catch(e){}
+    w.innerHTML='<div class="in"><b></b>'+s+'<span></span></div>'; w.querySelector("b").textContent="Telefonunun kamerasıyla okut"; w.querySelector("span").textContent=u.replace(/^https:\/\//,""); w.onclick=function(){ w.remove(); }; D.body.appendChild(w); }
+  D.addEventListener("click",function(e){ var t=e.target; if(!t.closest) return;
+    if(t.closest("[data-vxsun]")||t.closest("#vxAb .va-izle")){ e.preventDefault(); e.stopPropagation(); ac(); return; }
+    var a=tv()&&t.closest("#vxAb a[href^='http']"); if(a){ e.preventDefault(); e.stopPropagation(); karekod(a.href); } },true);
+  window.vxSunKey=(function(e){ var k=D.getElementById("vxKod"); if(!z&&!k) return; var t=e.key,g=t==="Escape"||t==="Backspace"||t==="GoBack"||e.keyCode===4; e.preventDefault(); e.stopImmediatePropagation();
+    if(g||(k&&t==="Enter")) kapat(); else if(z&&(t==="ArrowRight"||t==="Enter")) goster(z.i+1); else if(z&&t==="ArrowLeft") goster(z.i-1); });
+  var eski=window.closeTop; if(typeof eski==="function") window.closeTop=function(){ if(kapat()) return true; return eski.apply(this,arguments); };
+  function ak(el,hiz,ms){ var W=el.parentNode.clientWidth,L=el.scrollWidth; if(!W||!L) return false; try{ el.animate([{transform:"translateX("+W+"px)"},{transform:"translateX("+(-L)+"px)"}],{duration:ms||(W+L)/hiz*1000,iterations:Infinity,easing:"linear"}); }catch(e){} return true; }
+  setInterval(function(){
+    if(D.hidden) return;
+    var ab=D.getElementById("vxAb");
+    if(ab&&!ab.querySelector(".va-izle")&&ab.querySelector(".vh-yeni")){ var b=D.createElement("button"); b.type="button"; b.className="va-izle"; b.textContent="Tanıtımı tam ekran izle"; var y=ab.querySelector(".vh-yeni"),h=y.previousElementSibling||y; h.parentNode.insertBefore(b,h); }
+    if(!tv()) return;
+    [].forEach.call(D.querySelectorAll(".b2 .bas span.yeni em:not([data-ak])"),function(m){ var W=m.parentNode.clientWidth; if(ak(m,0,Math.max(6500,(W+m.scrollWidth)/130*1000))) m.setAttribute("data-ak","1"); });
+    [].forEach.call(D.querySelectorAll(".b2 .kay:not([data-ak])"),function(y){ try{ var L=y.scrollWidth/2; if(!L) return; y.animate([{transform:"translateX(0)"},{transform:"translateX("+(-L)+"px)"}],{duration:L/60*1000,iterations:Infinity,easing:"linear"}); y.setAttribute("data-ak","1"); }catch(e){} });
+    var h=0; ["#hbTv","#hbBand","#vxBant","#vxTx",".vx82-tick.on"].forEach(function(q){ var e=D.querySelector(q); if(!e||e.classList.contains("o")) return; var r=e.getBoundingClientRect(),c=getComputedStyle(e); if(r.height>20&&c.display!=="none"&&c.visibility!=="hidden"&&c.opacity!=="0"&&r.top<innerHeight) h=Math.max(h,innerHeight-r.top); });
+    h=Math.min(Math.round(h),Math.round(innerHeight*.22)); R.style.setProperty("--vxbh",h+"px"); R.classList.toggle("vxb-yer",h>0);
+  },400);
+})();
+</script>
 </body>
 </html>
