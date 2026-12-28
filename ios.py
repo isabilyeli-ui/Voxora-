@@ -53,6 +53,8 @@ def patch():
     d["CFBundleDevelopmentRegion"] = "tr"
     d["UIBackgroundModes"] = ["audio"]                       # ekran kapaliyken radyo surer
     d["ITSAppUsesNonExemptEncryption"] = False
+    d["UIStatusBarStyle"] = "UIStatusBarStyleLightContent"     # koyu zeminde beyaz saat
+    d["UIViewControllerBasedStatusBarAppearance"] = False
     # kullanicinin kendi listesi ve radyo yayinlari cogunlukla http
     d["NSAppTransportSecurity"] = {"NSAllowsArbitraryLoads": True}
     d["NSLocationWhenInUseUsageDescription"] = "Bulunduğunuz şehrin hava durumu ve yakındaki radyolar için kullanılır."
@@ -68,7 +70,33 @@ def patch():
     s, n = re.subn(r"(didFinishLaunchingWithOptions[^\n]*\{\n)", lambda m: m.group(1) +
         "        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)\n        try? AVAudioSession.sharedInstance().setActive(true)\n", s, count=1)
     assert n == 1 and "import AVFoundation" in s, "AppDelegate"
+    # web gorunumu saat ve kameranin ALTINDAN baslasin (ustteki dugmeler arkada kalmasin)
+    s = s.replace("import Capacitor\n", "import Capacitor\nimport WebKit\n", 1) + """
+class VxViewController: CAPBridgeViewController {
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        guard let web = self.webView else { return }
+        let zemin = UIView(frame: UIScreen.main.bounds)
+        zemin.backgroundColor = UIColor(red: 13/255, green: 17/255, blue: 24/255, alpha: 1)
+        self.view = zemin
+        web.translatesAutoresizingMaskIntoConstraints = false
+        zemin.addSubview(web)
+        NSLayoutConstraint.activate([
+            web.topAnchor.constraint(equalTo: zemin.safeAreaLayoutGuide.topAnchor),
+            web.bottomAnchor.constraint(equalTo: zemin.bottomAnchor),
+            web.leadingAnchor.constraint(equalTo: zemin.leadingAnchor),
+            web.trailingAnchor.constraint(equalTo: zemin.trailingAnchor)
+        ])
+    }
+}
+"""
     open(ad, "w", encoding="utf-8").write(s)
+    sb = app + "/Base.lproj/Main.storyboard"
+    t = open(sb, encoding="utf-8").read()
+    t, n = re.subn('customClass="CAPBridgeViewController" customModule="Capacitor"',
+                   'customClass="VxViewController" customModule="App" customModuleProvider="target"', t)
+    assert n == 1, "storyboard"
+    open(sb, "w", encoding="utf-8").write(t)
     # simge (saydamliksiz) ve acilis ekrani
     ic = app + "/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"
     assert os.path.exists(ic), ic
