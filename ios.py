@@ -30,6 +30,10 @@ def web():
     a = '["widget ana ekran kisayol",0,'
     assert a in h, "widget arama kaydi"
     h = h.replace(a, '["__ios_yok__",1,', 1)
+    # "Voxora'da neler var": iPhone'da olmayan ozellikler listelenmesin
+    a = 'return !(gizli()&&/^TV Box/.test(x[0]));'
+    assert a in h, "ozellik listesi"
+    h = h.replace(a, 'return !/^(TV Box|Widget|Ses tuşuyla)/.test(x[0]);')
     h = h.replace("<head>", "<head><script>window.VX_IOS=1</script>", 1)
     k = h.rindex("</body>")
     h = h[:k] + """<script>/* vx-ios */
