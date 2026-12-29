@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sayı Ordusu</title>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><script>/*tv-hiz*/(function(){try{var o=window.devicePixelRatio||1;Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:function(){return Math.min(o,1280/Math.max(1,innerWidth))}});Object.defineProperty(CanvasRenderingContext2D.prototype,'shadowBlur',{configurable:true,get:function(){return 0},set:function(){}})}catch(e){}})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sayı Ordusu</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 
 
@@ -946,10 +946,10 @@ buildHeroes();
 startLevel();
 var last=performance.now();
 function frame(now){
-  var dt=Math.min(0.05,(now-last)/1000);last=now;if(!hostPaused&&!document.hidden)tm+=dt;
+  var dt=Math.max(0,Math.min(0.1,(now-last)/1000));last=now;if(!hostPaused&&!document.hidden)tm+=dt;
   if(!hostPaused&&!document.hidden){
     pendingTimers.forEach(t=>t.left-=dt);const due=pendingTimers.filter(t=>t.left<=0);pendingTimers=pendingTimers.filter(t=>t.left>0);due.forEach(t=>{if(t.epoch===gameEpoch)t.fn()});
-    update(dt);render();
+    for(var k=dt;k>0;k-=.025)update(Math.min(k,.025));render();
   }
   requestAnimationFrame(frame);
 }
