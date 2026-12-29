@@ -4,7 +4,7 @@ function arm(job){job.start=performance.now();job.native=nativeSet(()=>{if(pause
 function make(callback,delay,repeat,args){const job={id:next++,callback,delay:Math.max(0,Number(delay)||0),remaining:Math.max(0,Number(delay)||0),repeat,args};jobs.set(job.id,job);if(!paused)arm(job);return job.id;}
 const clear=id=>{const job=jobs.get(id);if(job)nativeClear(job.native);jobs.delete(id);};
 window.MasalGameClock={get paused(){return paused;},setTimeout:(fn,ms,...args)=>make(fn,ms,false,args),clearTimeout:clear,setInterval:(fn,ms,...args)=>make(fn,ms,true,args),clearInterval:clear,pause(){if(paused)return;paused=true;for(const job of jobs.values()){nativeClear(job.native);job.remaining=Math.max(0,job.remaining-(performance.now()-job.start));}},resume(){if(!paused)return;paused=false;for(const job of jobs.values())arm(job);},clear(){for(const id of Array.from(jobs.keys()))clear(id);}};
-window.MasalPuzzleStore={getItem(key){try{return localStorage.getItem(key);}catch{return null;}},setItem(key,value){try{localStorage.setItem(key,value);}catch{}parent.postMessage({type:'masal-puzzle-save',key,value:Number(value)},'*');}};})();</script><meta charset="utf-8">
+window.MasalPuzzleStore={getItem(key){try{return localStorage.getItem(key);}catch{return null;}},setItem(key,value){try{localStorage.setItem(key,value);}catch{}parent.postMessage({type:'masal-puzzle-save',key,value:Number(value)},'*');}};})();</script><meta charset="utf-8"><script>/*tv-hiz*/(function(){try{var o=window.devicePixelRatio||1;Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:function(){return Math.min(o,1280/Math.max(1,innerWidth))}});Object.defineProperty(CanvasRenderingContext2D.prototype,'shadowBlur',{configurable:true,get:function(){return 0},set:function(){}})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Masal Bahçesi Ralli</title>
 <style>
@@ -211,7 +211,7 @@ function car(x,y,k){X.save();X.translate(x,y);X.rotate((tgt-carX)*.12);const w=6
 let ph=0;const ED=new Uint8Array(64);
 function eq(){if(lowQ&&(fc&1))return;const N=20,bh=H/N,mw=Math.min(W*.08,60);E.clearRect(0,0,mw+4,H);E.clearRect(W-mw-4,0,mw+4,H);ph+=.02;if(an)an.getByteFrequencyData(ED);
  for(let i=0;i<N;i++){const m=an?ED[Math.floor(i*i/N*1.6)+1]/255:0,w=Math.max(m,.05)*mw,y=H-(i+1)*bh+2;E.fillStyle=`hsl(${(i/N*280+ph*40)%360},100%,60%)`;E.fillRect(0,y,w,bh-4);E.fillRect(W-w,y,w,bh-4)}}
-let last=0,sl=0;function frame(t){if(hostHeld){last=t;requestAnimationFrame(frame);return;}const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(!paused&&state!=='card')upd(dt);else if(state==='card')time+=dt;
+let last=0,sl=0;function frame(t){if(hostHeld){last=t;requestAnimationFrame(frame);return;}const dt=Math.max(0,Math.min(.1,(t-last)/1000||.016));last=t;if(!paused&&state!=='card'){let k=dt*1.25;while(k>0){const a=Math.min(k,.025);upd(a);k-=a}}else if(state==='card')time+=dt;
  if(state==='run'&&!paused&&!lowQ){fa=fa*.97+dt*.03;sl+=dt;if(sl>2.5&&fa>.027){lowQ=true;dprCap=1;resize()}}
  draw();eq();requestAnimationFrame(frame)}
 // Efekt
