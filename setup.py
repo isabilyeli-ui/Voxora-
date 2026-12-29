@@ -131,7 +131,7 @@ def play_web():
                  ("if (!NT || !NT.ver) return 0;", "return 0;"),
                  ('SETS.push({ id: "vxkur"', 'window.VX_PLAY || SETS.push({ id: "vxkur"'),
                  ('"Bu sürüm uygulama içinden güncellenemiyor, bir kez bağlantıdan kur."', '"Güncellemeler Play Store’dan gelir."'),
-                 ("github.com/isabilyeli-ui/Voxora-/releases/latest/download/voxora.apk", "")]:
+                 ("voxora-app.github.io/indir/tv", "")]:
         assert h.count(a) >= 1, "Play: index.html icinde bulunamadi: " + a
         h = h.replace(a, b, 1)
     open("www/index.html", "w", encoding="utf-8").write(h)
