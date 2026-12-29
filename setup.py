@@ -95,6 +95,7 @@ def earth_get():
 def web():
     os.makedirs("www", exist_ok=True)
     shutil.copy("index.html", "www/index.html")
+    shutil.copytree("oyun", "www/oyun", dirs_exist_ok=True)
     open("www/gizlilik.html", "w", encoding="utf-8").write('<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Voxora Gizlilik Politikası</title></head><body style="font:16px/1.6 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:24px"><h1>Voxora Gizlilik Politikası</h1><p>Son güncelleme: 26 Aralık 2026. İletişim: voxora.destek@gmail.com</p><ul><li>Voxora hesap açtırmaz. Uygulamada reklam veya kişisel takip aracı bulunmaz.</li><li>Kaç cihazın kullandığını görmek için uygulama, kimlik bilgisi içermeyen bir sayaç isteği gönderir (abacus.jasoncameron.dev): yalnızca toplam, günlük ve aylık sayılar artar. Bu hizmet bağlantı sırasında IP adresinizi görebilir.</li><li>Favoriler, ayarlar ve girdiğiniz IPTV bilgileri cihazınızda saklanır.</li><li>Konum: izin verirseniz yaklaşık konumunuz hava durumu ve şehir adı için Open-Meteo ve BigDataCloud hizmetlerine gönderilir.</li><li>Bağlantı bilgisi: açılışta internet sağlayıcınızı, yaklaşık konumunuzu ve IP adresinizi ekranda göstermek için ipwho.is hizmetine, bağlantı hızını ölçmek için Cloudflare sunucularına bağlanılır. Voxora bu bilgileri kendi sunucusunda toplamaz.</li><li>Telefonla TV\'ye uzaktan ayar gönderildiğinde bilgiler şifrelenerek ntfy.sh aracı hizmeti üzerinden iletilir.</li><li>Yayın, görsel, haber ve kur bilgileri üçüncü taraf sunuculardan alınır. Bu sunucular IP adresiniz gibi bağlantı bilgilerini görebilir.</li><li>Cihazdaki verileri silmek için uygulamayı kaldırmanız veya uygulama verilerini temizlemeniz yeterlidir.</li></ul></body></html>')
     if PLAY:
         play_web()
@@ -1692,6 +1693,24 @@ public class VxPlayerActivity extends Activity {
     private int yd = 0, rkDk = 0, dpSes = 0;
     private String rkU = "", rkN = "", bildirilen = "";
     private android.media.audiofx.DynamicsProcessing dpx;
+    static long KSON = 0, BITTI = 0;
+    private long kPos = -1;
+    private android.app.AlertDialog hala;
+    private final android.os.Handler haH = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable haR = new Runnable() { @Override public void run() { try { halaBak(); } catch (Throwable e) { } haH.postDelayed(this, 60000); } };
+    private void halaBak() {
+        if (player == null || isFinishing() || !player.isPlaying() || hala != null || OPT.indexOf("\"sor\":false") >= 0) return;
+        if (android.os.SystemClock.elapsedRealtime() - KSON < (live ? 3 : 2) * 3600000L) return;
+        hala = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("H\u00e2l\u00e2 izliyor musunuz?").setPositiveButton("Devam et", null).create();
+        final android.app.AlertDialog d = hala;
+        d.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() { @Override public void onDismiss(android.content.DialogInterface x) { if (hala == d) { hala = null; KSON = android.os.SystemClock.elapsedRealtime(); } } });
+        d.show();
+        haH.postDelayed(new Runnable() { @Override public void run() { if (hala != d || isFinishing()) return; hala = null; try { d.dismiss(); if (!live && player != null && kPos > 0) player.seekTo(kPos); } catch (Throwable e) { } durdu = true; done(); } }, 90000);
+    }
+    @Override
+    protected void onResume() { super.onResume(); long n = android.os.SystemClock.elapsedRealtime(); if (BITTI == 0 || n - BITTI > 60000) KSON = n; BITTI = 0; haH.removeCallbacks(haR); haH.postDelayed(haR, 60000); }
+    @Override
+    protected void onPause() { super.onPause(); haH.removeCallbacks(haR); if (hala != null) { android.app.AlertDialog d = hala; hala = null; try { d.dismiss(); } catch (Throwable e) { } } }
     private android.app.AlertDialog menu;
     private String[] yedek() { return LY != null && li < LY.length ? LY[li] : null; }
     private int den = 0; private long hazirT = 0;
@@ -1710,12 +1729,14 @@ public class VxPlayerActivity extends Activity {
     }
     private void denge() {
         try {
-            if (android.os.Build.VERSION.SDK_INT < 28 || player == null || OPT.indexOf("\"bal\":true") < 0) return;
+            boolean bal = OPT.indexOf("\"bal\":true") >= 0, diy = OPT.indexOf("\"diy\":true") >= 0;
+            if (android.os.Build.VERSION.SDK_INT < 28 || player == null || !(bal && live || diy)) return;
             int s = player.getAudioSessionId(); if (s == 0 || (s == dpSes && dpx != null)) return;
             if (dpx != null) dpx.release();
-            android.media.audiofx.DynamicsProcessing.Config cfg = new android.media.audiofx.DynamicsProcessing.Config.Builder(android.media.audiofx.DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION, 2, false, 0, true, 1, false, 0, true).build();
+            android.media.audiofx.DynamicsProcessing.Config cfg = new android.media.audiofx.DynamicsProcessing.Config.Builder(android.media.audiofx.DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION, 2, false, 0, true, 1, diy, diy ? 4 : 0, true).build();
             dpx = new android.media.audiofx.DynamicsProcessing(0, s, cfg); dpSes = s;
-            dpx.setMbcBandAllChannelsTo(0, new android.media.audiofx.DynamicsProcessing.MbcBand(true, 20000f, 10f, 250f, 4f, -30f, 8f, -80f, 1f, 0f, 9f));
+            dpx.setMbcBandAllChannelsTo(0, new android.media.audiofx.DynamicsProcessing.MbcBand(bal && live, 20000f, 10f, 250f, 4f, -30f, 8f, -80f, 1f, 0f, bal && live ? 9f : 0f));
+            if (diy) { float[] f = { 180f, 900f, 4500f, 20000f }, k = { -6f, -1f, 6f, 0f }; for (int b = 0; b < 4; b++) dpx.setPostEqBandAllChannelsTo(b, new android.media.audiofx.DynamicsProcessing.EqBand(true, f[b], k[b])); }
             dpx.setLimiterAllChannelsTo(new android.media.audiofx.DynamicsProcessing.Limiter(true, true, 0, 1f, 80f, 10f, -2f, 0f));
             dpx.setEnabled(true);
         } catch (Throwable e) { dpx = null; }
@@ -2201,7 +2222,8 @@ public class VxPlayerActivity extends Activity {
             @Override public void onPlaybackStateChanged(int s) {
                 if (live) { title.removeCallbacks(takil); if (s == Player.STATE_BUFFERING) title.postDelayed(takil, 15000); if (s == Player.STATE_READY) { gecmis = ""; if (gecT > 0 || sayfaN > 0) IYI = yol; sayfaN = 0; if (gecT > 0) { GEC = (GEC.length() > 0 ? GEC + " \u00b7 " : "") + ((android.os.SystemClock.uptimeMillis() - gecT + 500) / 1000); String[] g9 = GEC.split(" \u00b7 "); if (g9.length > 6) GEC = GEC.substring(g9[0].length() + 3); gecT = 0; } if (hazirT == 0) hazirT = android.os.SystemClock.uptimeMillis(); saglik(true); denge(); perdeKapat(); if (lt > 0) yazi(lad(), 3000); lt = 0; } else if (s == Player.STATE_ENDED) { if (hak()) { final int n = li; title.postDelayed(new Runnable() { @Override public void run() { if (n == li) lyukle(); } }, 3000); } else { title.removeCallbacks(takil); player.stop(); title.setVisibility(View.GONE); perdeYaz("A\u00e7\u0131lmad\u0131. Ba\u011flant\u0131n\u0131 korumak i\u00e7in denemeyi durdurdum.\n\u25b2\u25bc ba\u015fka kanal   \u00b7   \u25c0 liste", true); } } return; }
                 if (!live && s == Player.STATE_READY) { if (film) IYI = yol; filmN = 0; }
-                if (s == Player.STATE_ENDED) { ended = true; done(); }
+                if (s == Player.STATE_READY && !live) denge();
+                if (s == Player.STATE_ENDED) { ended = true; BITTI = android.os.SystemClock.elapsedRealtime(); done(); }
             }
             @Override public void onPlayerError(PlaybackException e) {
                 if (live) { lhata(e); return; }
@@ -2546,6 +2568,7 @@ public class VxPlayerActivity extends Activity {
     @Override
     public boolean dispatchKeyEvent(android.view.KeyEvent ev) {
         int c = ev.getKeyCode();
+        if (ev.getAction() == android.view.KeyEvent.ACTION_DOWN) { KSON = android.os.SystemClock.elapsedRealtime(); kPos = !live && player != null ? player.getCurrentPosition() : -1; }
         if (c == android.view.KeyEvent.KEYCODE_BACK || c == android.view.KeyEvent.KEYCODE_VOLUME_UP || c == android.view.KeyEvent.KEYCODE_VOLUME_DOWN || c == android.view.KeyEvent.KEYCODE_VOLUME_MUTE) return super.dispatchKeyEvent(ev);
         if (live) return ltus(ev) || super.dispatchKeyEvent(ev);
         if (hbB != null) {

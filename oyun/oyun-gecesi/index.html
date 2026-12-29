@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oyun Gecesi · Büyüklere Özel</title>
+
+
+<style>
+:root{--cy:#19f0ff;--pk:#ff2bd6;--yl:#ffe14d;--gr:#7dff6a;--or:#ff8a1f;--ink:#f3eeff;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#3a0a6e,#0b0522 70%) fixed;color:var(--ink);font-family:"Mulish","Trebuchet MS",sans-serif;font-size:clamp(1rem,2.2vh,1.2rem)}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 12% 20%,#ff2bd633,transparent 28%),radial-gradient(circle at 88% 30%,#19f0ff33,transparent 30%);animation:hue 14s linear infinite;pointer-events:none}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--yl);outline-offset:3px}
+header{position:relative;display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.8rem 1.2rem}
+.logo{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:1.3rem;color:#fff;text-shadow:0 0 6px var(--cy),0 0 18px var(--cy),0 0 34px var(--pk);cursor:pointer}
+.sc{display:flex;gap:.6rem;align-items:center}
+.tm{border:2px solid #fff4;border-radius:2rem;padding:.1rem 1rem;background:#0006;transition:.3s}
+.tm.on{border-color:var(--yl);box-shadow:0 0 16px var(--yl);transform:scale(1.06)}
+.tm b{font-size:1.2em;color:var(--yl)}
+.sm{background:transparent;border:1px solid #fff4;border-radius:.5rem;padding:.1rem .7rem}
+main{position:relative;max-width:56rem;margin:0 auto;padding:0 1.2rem 3rem}
+.host{display:flex;gap:.8rem;align-items:center;margin:.4rem 0 1rem}
+.host i{flex:none;font-style:normal;font-size:2.6rem;width:4rem;height:4rem;border-radius:50%;display:grid;place-items:center;border:3px solid var(--pk);box-shadow:0 0 14px var(--pk);background:#1a0b3d}
+.host.talk i{animation:bob .4s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-5px) rotate(-6deg)}}
+.bub{flex:1;background:#0a1550cc;border:2px solid var(--cy);border-radius:.8rem;padding:.6rem .9rem;box-shadow:0 0 14px #19f0ff55}
+h2{font-family:Cinzel,Georgia,serif;margin:.4rem 0 .8rem;color:#fff;text-shadow:0 0 12px var(--pk)}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem}
+.tile{--c:var(--cy);text-align:left;background:#1a0b3dcc;border:3px solid var(--c);border-radius:1.2rem;padding:1rem 1.2rem;box-shadow:0 0 18px var(--c),inset 0 0 18px #0006;transition:transform .2s;animation:rise .5s backwards}
+.tile:hover{transform:translateY(-4px) scale(1.02)}
+.tile b{display:block;font-family:Cinzel,serif;font-size:1.15em;color:var(--c)}
+.tile span{color:#d8cff5;font-size:.9em}
+.tile em{font-style:normal;font-size:2.2rem;display:block}
+@keyframes rise{from{transform:translateY(20px);opacity:0}}
+.card{background:linear-gradient(#2a1470,#1a0b3d);border:3px solid var(--pk);border-radius:1.2rem;padding:1.4rem 1.6rem;font-family:Cinzel,Georgia,serif;font-weight:600;font-size:clamp(1.15rem,3.4vh,1.8rem);line-height:1.35;text-align:center;margin:.6rem 0;box-shadow:0 0 22px #ff2bd666;animation:rise .4s}
+.card.a{border-color:var(--gr);box-shadow:0 0 22px #7dff6a66}
+.card.big{font-size:clamp(2rem,8vh,3.6rem);color:var(--yl);text-shadow:0 0 14px var(--yl)}
+.chips{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin:.4rem 0}
+.chips span{background:#ff2bd633;border:2px solid var(--pk);border-radius:2rem;padding:.1rem .9rem;text-decoration:line-through;text-decoration-color:var(--pk)}
+.row{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin:.8rem 0}
+.row button,.opt{background:#0006;border:2px solid var(--cy);border-radius:2rem;padding:.45rem 1.5rem;font-weight:700;box-shadow:0 0 10px #19f0ff66}
+.row .win{background:var(--gr);color:#102000;border-color:var(--gr)}
+.row .bad{border-color:var(--or)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.8rem 0}
+.opt{border-radius:1rem;padding:.8rem 1rem;text-align:left}
+.opt.ok{background:#17a34a;border-color:#fff;animation:pulse .3s 4 alternate}
+.opt.no{background:#a01826;border-color:#fff}
+@keyframes pulse{to{filter:brightness(1.5)}}
+.meter{height:2rem;border:3px solid var(--gr);border-radius:1rem;overflow:hidden;margin:.8rem auto;max-width:28rem;background:#0008}
+.meter i{display:block;height:100%;width:50%;background:linear-gradient(90deg,var(--gr),var(--yl),var(--or),#f33);transition:width .1s}
+.timer{font-size:2.4rem;font-weight:800;text-align:center;color:var(--cy);text-shadow:0 0 12px var(--cy)}
+.conf{position:fixed;top:-2rem;width:.6rem;height:1rem;pointer-events:none;z-index:9;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
+[hidden]{display:none!important}
+@media (max-width:40rem){.opts{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+<style>:root{--program-bg:#140d32;--program-panel:#25174c;--program-text:#fff4df;--program-edge:#e8b931;--program-muted:#d7c6f1}body{background:var(--program-bg)!important;color:var(--program-text);--ink:var(--program-text);--gold:var(--program-edge);--cy:var(--program-edge);--pk:var(--program-edge)}.card,.tile,.bub,.box,.ladder,.tm,.host i{background:var(--program-panel);color:var(--program-text)}.logo,h2,.tile b,.tile span,.ladder .safe,.top button{color:var(--program-text)}.hexw>div,.hexw>span{background:var(--program-panel);color:var(--program-text)!important;text-shadow:none!important}.ans .sel span{background:#e8b931;color:#201600!important}.ans .ok span,.opt.ok{background:#17833d;color:white!important}.ans .bad span,.opt.no{background:#a01826;color:white!important}button{min-height:44px}.row button,.opt{color:var(--program-text)}.row .win{color:#102000}.okb,.again{background:#e8b931;color:#201600}.tile span{color:var(--program-muted)}.quiet *,.quiet *::before,.quiet *::after{animation:none!important;transition:none!important}.stage,.C,.R{min-width:0}.box{max-height:calc(100dvh - 20px)}
+@media(orientation:landscape) and (max-height:520px){.stage{grid-template-columns:minmax(90px,18%) minmax(0,1fr) minmax(80px,16%);gap:6px;padding:6px}.C{gap:5px}.q .hexw>div{padding:6px 15px;font-size:16px}.ans{gap:4px}.ans .hexw{min-height:40px}.ans .hexw>span{padding:4px 12px;min-height:34px;font-size:12px;gap:5px}.jk{width:38px;height:38px;font-size:11px}.joks,.act,.bot{gap:4px}.act button{padding:4px 9px;font-size:12px}.ladder li{font-size:10px;padding:1px 4px}.bub{font-size:11px;padding:5px}.top{font-size:12px}.title h1{font-size:27px}.title p{font-size:13px}.title>div>div{font-size:2rem!important}header{padding:5px 10px}.logo{font-size:16px}.sc{font-size:12px}main{padding:0 10px 12px;max-width:none}.host{margin:3px 0 6px;gap:6px}.host i{width:35px;height:35px;font-size:22px}.menu{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.tile{padding:7px 10px}.tile em{font-size:24px}.tile b{font-size:14px}.tile span{font-size:11px}.card{padding:8px 12px;margin:5px 0;font-size:17px}.card.big{font-size:28px}.row{margin:5px 0}.opts{grid-template-columns:1fr 1fr;gap:5px}.opt{padding:7px 10px;font-size:14px}.timer{font-size:25px}.chips span{font-size:13px}}
+</style><script>(()=>{function silence(){if(typeof syn!=='undefined')syn?.cancel();if(typeof AC!=='undefined')AC?.suspend?.();}function label(){const b=document.getElementById('snd');if(b){b.textContent=mute?'🔇 Sessiz':'🔊 Ses';b.setAttribute('aria-label','Oyun sesini aç veya kapat');}}addEventListener('message',e=>{if(e.source!==parent)return;const x=e.data||{};if(x.type==='masal-display-theme'&&x.tokens){for(const [a,b] of Object.entries({bg:'bg',panel:'panel',text:'text',edge:'edge',muted:'muted'})){const v=String(x.tokens[b]||'');if(/^(#[a-f0-9]{3,8}|rgba?\([\d.,%\s]+\))$/i.test(v))document.documentElement.style.setProperty('--program-'+a,v);}document.documentElement.classList.toggle('quiet',!!x.still);}if(x.type==='masal-audio-control'){programVolume=Math.max(0,Math.min(1,Number(x.volume)||0));if(x.action==='stop'||!programVolume){mute=true;silence();label();}}});addEventListener('pagehide',silence);addEventListener('DOMContentLoaded',()=>{label();document.addEventListener('click',e=>{if(e.target.closest('#snd'))label();});parent.postMessage({type:'masal-voice-ready'},'*');});})();
+</script></head>
+<body>
+<header>
+  <span class="logo" id="home">Oyun Gecesi</span>
+  <div class="sc"><div class="tm on" id="ta">Takım A <b id="sa">0</b></div><div class="tm" id="tb">Takım B <b id="sb">0</b></div><button class="sm" id="snd">🔇</button></div>
+</header>
+<main>
+  <div class="host" id="host"><i>🎙️</i><div class="bub" id="bub"></div></div>
+  <div id="m"></div>
+</main>
+<script>var programVolume=.8;
+var AK=['Bir çiftçinin 17 koyunu var. 9’u hariç hepsi ölüyor. Kaç koyun kalır?|9 koyun','Bir adam fotoğrafa bakıp “Ne kardeşim var ne bacım, ama bu adamın babası benim babamın oğlu” diyor. Fotoğraftaki kimdir?|Kendi oğlu','Hangi ayda 28 gün vardır?|Hepsinde','İki baba, iki oğul yemekte üçer elma yiyor, toplam üç kişi. Nasıl olur?|Dede, baba ve oğul olduklarından','İki madeni paranın toplamı 30 kuruş ve biri 5 kuruş değil. Paralar nedir?|25 kuruş ve 5 kuruş (biri 5 kuruş değil, diğeri 5 kuruş)','Bir gölde nilüfer her gün ikiye katlanıp 48. günde tüm gölü kaplıyor. Gölün yarısını hangi gün kaplar?|47. gün','1 kg pamuk mu, 1 kg demir mi daha ağırdır?|İkisi de aynı','Bir yılda kaç ay 31 gün çeker?|7 ay','Yarısı ile üçte biri toplanınca 10 eden sayı kaçtır?|12','Sabah dört, öğlen iki, akşam üç ayakla yürüyen nedir?|İnsan','Bir odada bir kibrit çöpü, bir mum, bir gaz lambası ve bir ocak var. Önce neyi yakarsın?|Kibriti','Ben gençken büyürüm, yaşlanınca kısalırım. Nedir?|Mum'];
+var TB=['Çay|bardak,demlik,sıcak,Rize','Ekmek|fırın,un,buğday,hamur','Kedi|miyav,pati,fare,hayvan','Bisiklet|pedal,tekerlek,sürmek,iki','Telefon|aramak,cep,ses,numara','Güneş|sıcak,gökyüzü,gündüz,ışık','Deniz|su,mavi,dalga,tuz','Doktor|hasta,hastane,ilaç,sağlık','Okul|öğrenci,öğretmen,ders,sınıf','Kitap|okumak,sayfa,yazar,kütüphane','Araba|tekerlek,sürücü,benzin,yol','Bayram|şeker,kurban,tatil,ziyaret'];
+var TH=['Hayatındaki ilk iş','Gittiğin en ilginç yer','Çocukken yaptığın bir yaramazlık','Tanıştığın ilginç biri','Yaptığın en çılgın şey','Bir yemek macerası','Unutamadığın bir yolculuk','Okul yıllarından bir anı'];
+var AT=['Damlaya damlaya|göl olur|deniz olur|ırmak olur|sel olur','Ağaç yaş iken|eğilir|kırılır|büyür|kurur','Bir elin nesi var|iki elin sesi var|bin elin yükü var|beş parmak var|kimsenin haberi var','Sakla samanı|gelir zamanı|çıkar çamanı|yanar yanı|doldur kabını','Komşu komşunun|külüne muhtaç|bahçesine meraklı|sırrına şahit|çayına misafir','Üzüm üzüme baka baka|kararır|büyür|tatlanır|solar','Ne ekersen|onu biçersin|onu yersin|onu bulursun|onu sararsın','Bugünün işini|yarına bırakma|akşama bırakma|yoluna bırakma|dostuna bırakma','Taş yerinde|ağırdır|durur|kalır|büyür','Acele işe|şeytan karışır|dert karışır|kader karışır|zaman karışır','Gülü seven|dikenine katlanır|rengini sever|suyunu verir|bahçesini bekler','Yalancının mumu|yatsıya kadar yanar|sabaha kadar yanar|bir gün yanar|rüzgârda söner'];
+var GR=['Ahtapotun üç kalbi vardır.|Ahtapotun yedi kalbi vardır.','Bal doğru saklanırsa binlerce yıl bozulmadan kalabilir.|Bal bir yıl sonra mutlaka zehirli hâle gelir.','Zürafanın boynunda insanla aynı sayıda, yedi boyun omuru vardır.|Zürafanın boynunda yirmi boyun omuru vardır.','Eyfel Kulesi sıcakta metalin genleşmesiyle birkaç santim uzar.|Eyfel Kulesi kışın birkaç metre uzar.','Venüs’te bir gün, bir yıldan daha uzun sürer.|Venüs’te bir yıl yalnızca on saat sürer.','Kedilerin çoğu tatlı tadını alamaz.|Kediler yalnızca tatlıyı sever, tuzu hiç tatmaz.','Tarihin en kısa savaşı yaklaşık kırk dakika sürmüştür.|Tarihin en kısa savaşı üç hafta sürmüştür.','Güneş ışığı Dünya’ya yaklaşık sekiz dakikada ulaşır.|Güneş ışığı Dünya’ya anında ulaşır.'];
+var KR=['Bir hayvan seç ve ses çıkarmadan anlat, herkes bilsin.','Bir şarkıyı sadece mırıldanarak çaldır, bilsinler.','Hiç gülmeden bir fıkra anlat.','Bir dakika boyunca sadece soru cümleleriyle konuş.','Odadaki birini taklit et, bulsunlar.','En sevdiğin yemeği bir reklam gibi tanıt.','Bir haber spikeri gibi bugünkü havayı anlat.','Bir ödül töreni konuşması gibi birine iltifat et.','Çocukluğundan komik bir anıyı anlat.','On saniye yavaş çekimde koşuyormuş gibi hareket et.','Bir eşyayı sanki ilk kez görüyormuş gibi tanıt.','Telefonsuz, “telefonda konuşuyormuş” gibi 10 saniye oyna.'];
+var S={a:0,b:0,t:0},mute=true,syn=window.speechSynthesis,tv=null,AC=null,tm=null;
+var $=i=>document.getElementById(i),sh=a=>a.sort(()=>Math.random()-.5),pick=a=>a[Math.floor(Math.random()*a.length)];
+function voice(){var v=syn?syn.getVoices():[];tv=v.filter(x=>/^tr/i.test(x.lang))[0]||null}
+if(syn){voice();syn.onvoiceschanged=voice}
+function sp(t){$('bub').textContent=t;var h=$('host');h.classList.add('talk');var d=Math.min(6000,t.length*70);if(!mute&&syn){syn.cancel();var u=new SpeechSynthesisUtterance(t);u.volume=programVolume;u.lang='tr-TR';if(tv)u.voice=tv;u.rate=.95;u.pitch=.9;u.onend=u.onerror=()=>h.classList.remove('talk');syn.speak(u);setTimeout(()=>h.classList.remove('talk'),t.length*90+1500)}else setTimeout(()=>h.classList.remove('talk'),d)}
+function tone(f){if(mute||!programVolume)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();f.forEach((x,k)=>{var o=AC.createOscillator(),v=AC.createGain();o.frequency.value=x;o.type='triangle';v.gain.value=.08*programVolume;o.connect(v);v.connect(AC.destination);o.start(AC.currentTime+k*.13);o.stop(AC.currentTime+k*.13+.2)})}catch(e){}}
+function conf(){for(var k=0;k<40;k++){var s=document.createElement('span');s.className='conf';s.style.left=Math.random()*100+'vw';s.style.background=pick(['#19f0ff','#ff2bd6','#ffe14d','#7dff6a','#fff']);s.style.animationDuration=(1.8+Math.random()*1.6)+'s';document.body.appendChild(s);setTimeout(x=>x.remove(),4000,s)}}
+function bar(){$('sa').textContent=S.a;$('sb').textContent=S.b;$('ta').classList.toggle('on',!S.t);$('tb').classList.toggle('on',!!S.t)}
+function add(n){if(n){S[S.t?'b':'a']+=n;conf();tone([523,659,784,1047])}else tone([300,220]);S.t^=1;bar()}
+function G(t,h){clearInterval(tm);$('m').innerHTML='<h2>'+t+'</h2>'+h}
+function deck(items,fn){var d=sh(items.slice()),i=-1;function nx(){i++;fn(d[i%d.length],nx)}nx()}
+function menu(){
+  clearInterval(tm);var T=[['🧠','Akıl Soruları','Mantık bilmeceleri, düşündüren tuzaklar','var(--cy)',akil],['🎭','Anlat Bakalım','Yasak kelimeleri kullanmadan anlat','var(--pk)',tabu],['🕵️','Kim Yalan Söylüyor?','İki gerçek, bir yalan, bir de yalan makinesi','var(--yl)',yalan],['📜','Atasözü Tamamla','Yarım kalan atasözünü bitir','var(--gr)',ata],['🔍','Hangisi Gerçek?','İki bilgiden hangisi uydurma?','var(--or)',gercek],['🤣','Kahkaha Kartları','Güldüren, utandıran komik görevler','#b57bff',kart]];
+  $('m').innerHTML='<h2>Bir oyun seç</h2><div class="menu">'+T.map((t,k)=>'<button class="tile" style="--c:'+t[3]+';animation-delay:'+k*.07+'s" data-k="'+k+'"><em>'+t[0]+'</em><b>'+t[1]+'</b><span>'+t[2]+'</span></button>').join('')+'</div>';
+  $('m').onclick=e=>{var b=e.target.closest('.tile');if(b)T[+b.dataset.k][4]()};
+  sp('Oyun gecesine hoş geldiniz! Ben Kadir. Önce bir oyun seçin, takımlar sırayla oynasın.');
+}
+function akil(){deck(AK,(it,nx)=>{var p=it.split('|');G('Akıl Soruları','<div class="card">'+p[0]+'</div><div class="card a" id="an" hidden>Cevap: '+p[1]+'</div><div class="row"><button id="rv">Cevabı göster</button></div><div class="row" id="jb" hidden><button class="win" id="y">Bildi +1</button><button class="bad" id="n">Bilemedi</button></div>');sp('Sıra Takım '+(S.t?'B':'A')+'’de. Soruyu dinleyin. '+p[0]);$('rv').onclick=()=>{$('an').hidden=0;$('rv').hidden=1;$('jb').hidden=0;sp('Cevap: '+p[1])};$('y').onclick=()=>{add(1);sp(pick(['Harika düşündünüz!','Zeka pırıl pırıl!','Bravo, kafalar çalışıyor!']));setTimeout(nx,900)};$('n').onclick=()=>{add(0);sp(pick(['Olsun, bir sonraki sefere.','Tuzak soruydu, haklısınız.']));setTimeout(nx,900)}})}
+function tabu(){deck(TB,(it,nx)=>{var p=it.split('|'),s=45;G('Anlat Bakalım','<div class="timer" id="tt">45</div><div class="card big">'+p[0]+'</div><p style="text-align:center;margin:0">Bunları söylemek yasak:</p><div class="chips">'+p[1].split(',').map(w=>'<span>'+w+'</span>').join('')+'</div><div class="row"><button class="win" id="y">Bildiler +1</button><button id="p">Pas</button><button class="bad" id="x">Yasak kelime!</button></div>');sp('Takım '+(S.t?'B':'A')+' anlatıyor. Süre başlıyor!');
+  tm=setInterval(()=>{s--;var e=$('tt');if(!e){clearInterval(tm);return}e.textContent=s;if(s<=5)tone([880]);if(s<=0){clearInterval(tm);sp('Süre doldu!');tone([200,150]);add(0);setTimeout(nx,1200)}},1000);
+  $('y').onclick=()=>{add(1);sp(pick(['Mükemmel anlattınız!','Hemen buldular!']));nx()};$('p').onclick=()=>{add(0);nx()};$('x').onclick=()=>{S[S.t?'b':'a']-=1;tone([180,120]);sp('Yasak kelime! Bir puan düşüyor.');add(0);nx()}})}
+function yalan(){deck(TH,(it,nx)=>{G('Kim Yalan Söylüyor?','<div class="card">Konu: '+it+'</div><p style="text-align:center">Takım '+(S.t?'B':'A')+'’den biri bu konuda üç hikâye anlatsın: <b>ikisi gerçek, biri yalan.</b> Diğerleri hangisinin yalan olduğunu bulsun.</p><div class="meter" id="mt" hidden><i id="mi"></i></div><div class="card a" id="vd" hidden></div><div class="row"><button id="mk">Yalan makinesini çalıştır</button></div><div class="row" id="jb" hidden><button class="win" id="y">Doğru bildiler +1</button><button class="bad" id="n">Kandırdı +1 anlatana</button></div>');sp('Konu: '+it+'. İki gerçek, bir yalan. Başlayın!');
+  $('mk').onclick=()=>{$('mk').hidden=1;$('mt').hidden=0;sp('Makine çalışıyor…');var n=0,iv=setInterval(()=>{$('mi').style.width=(10+Math.random()*90)+'%';tone([300+Math.random()*500]);n++;if(n>22){clearInterval(iv);var v=pick(['Makine alarm veriyor: biri yalan söylüyor! 🚨','Hepsi dürüst görünüyor… ya da çok usta bir yalancı. 😏','Makine kafayı yedi: “Bence herkes yalan söylüyor.” 🤯','Sinyal bozuldu, bir daha anlatın. 📡']);$('vd').hidden=0;$('vd').textContent=v;$('jb').hidden=0;sp(v)}},110)};
+  $('y').onclick=()=>{add(1);nx()};$('n').onclick=()=>{S.t^=1;add(1);nx()}})}
+function ata(){deck(AT,(it,nx)=>{var p=it.split('|'),o=sh([p[1],p[2],p[3],p[4]].map((a,k)=>[a,k==0])),done=0;G('Atasözü Tamamla','<div class="card">'+p[0]+' …</div><div class="opts">'+o.map((x,k)=>'<button class="opt" data-k="'+k+'">'+x[0]+'</button>').join('')+'</div><div class="row"><button id="nx" hidden>Sonraki</button></div>');sp('Sıra Takım '+(S.t?'B':'A')+'’de. '+p[0]+', devamı nedir?');
+  $('m').onclick=e=>{var b=e.target.closest('.opt');if(!b||done)return;done=1;var r=o[+b.dataset.k][1];[].forEach.call(document.querySelectorAll('.opt'),(x,k)=>{if(o[k][1])x.classList.add('ok');else if(x==b)x.classList.add('no')});add(r?1:0);sp(r?pick(['Atalarımız gurur duyar!','Doğru, tam isabet.']):'Maalesef. Doğrusu: '+p[0]+' '+p[1]+'.');$('nx').hidden=0};$('nx').onclick=nx})}
+function gercek(){deck(GR,(it,nx)=>{var p=it.split('|'),o=sh([[p[0],1],[p[1],0]]),done=0;G('Hangisi Gerçek?','<div class="opts" style="grid-template-columns:1fr">'+o.map((x,k)=>'<button class="opt" data-k="'+k+'">'+x[0]+'</button>').join('')+'</div><div class="row"><button id="nx" hidden>Sonraki</button></div>');sp('Takım '+(S.t?'B':'A')+', hangisi gerçek, hangisi uydurma?');
+  $('m').onclick=e=>{var b=e.target.closest('.opt');if(!b||done)return;done=1;var r=o[+b.dataset.k][1];[].forEach.call(document.querySelectorAll('.opt'),(x,k)=>{if(o[k][1])x.classList.add('ok');else if(x==b)x.classList.add('no')});add(r?1:0);sp(r?'Doğru bildiniz! Bilgi hazinesi gibisiniz.':'Aldatıldınız! Gerçek olan yeşil olandı.');$('nx').hidden=0};$('nx').onclick=nx})}
+function kart(){deck(KR,(it,nx)=>{G('Kahkaha Kartları','<div class="card big" style="font-size:clamp(1.3rem,4vh,2.2rem)">'+it+'</div><div class="row"><button class="win" id="y">Yaptı +1</button><button id="n">Pas</button></div>');sp('Takım '+(S.t?'B':'A')+', görev sizde: '+it);$('y').onclick=()=>{add(1);sp(pick(['Çok güldük!','Alkışlar!','Sahne sizindi!']));setTimeout(nx,900)};$('n').onclick=()=>{add(0);nx()}})}
+$('home').onclick=menu;$('snd').onclick=function(){mute=!mute;if(!mute&&programVolume)AC?.resume?.();else AC?.suspend?.();this.textContent=mute?'🔇':'🔊';if(mute&&syn)syn.cancel()};
+$('m').innerHTML='<div class="card" style="font-size:1.6rem">Oyun Gecesi</div><div class="row"><button class="win" id="b0" style="font-size:1.2rem">Başlayalım</button></div><p style="text-align:center;opacity:.8">İki takım sırayla oynar. Sesi açın, kumanda sırayla elden ele dolaşsın.</p>';
+$('b0').onclick=menu;
+</script>
+</body>
+</html>
