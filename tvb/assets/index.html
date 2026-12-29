@@ -1,0 +1,902 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=960,user-scalable=no"><title>Voxora TV Box</title>
+<style>
+@font-face{font-family:P;font-weight:800;src:url(font/playfair-display-latin-800-normal.woff2)}@font-face{font-family:P;font-weight:800;src:url(font/playfair-display-latin-ext-800-normal.woff2);unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:N;font-weight:400;src:url(font/inter-latin-400-normal.woff2)}@font-face{font-family:N;font-weight:400;src:url(font/inter-latin-ext-400-normal.woff2);unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:N;font-weight:700;src:url(font/inter-latin-700-normal.woff2)}@font-face{font-family:N;font-weight:700;src:url(font/inter-latin-ext-700-normal.woff2);unicode-range:U+0100-024F,U+1E00-1EFF}
+:root{--bg:#080b11;--bg2:#27364f;--card:#111722;--line:#2a3446;--text:#f4f0e7;--dim:#9ca9b8;--acc:#d7b574;--on:#17120a;--z:1}
+[data-theme=voxora]{--bg:#080b11;--bg2:#27364f;--card:#111722;--line:#2a3446;--text:#f4f0e7;--dim:#9ca9b8;--acc:#d7b574;--on:#17120a}
+[data-theme=kadife]{--bg:#12070a;--bg2:#7a1d2c;--card:#2a1117;--line:#55252f;--acc:#ffb45c}
+[data-theme=orman]{--bg:#06100b;--bg2:#1f5c3a;--card:#10261a;--line:#2a4d38;--acc:#ffc04d}
+[data-theme=neon]{--bg:#05030f;--bg2:#3a1478;--card:#140f30;--line:#3b2f7a;--acc:#35f0ff;--on:#03131a}
+[data-theme=altin]{--bg:#0a0907;--bg2:#4a3a10;--card:#1a1710;--line:#4d4125;--acc:#e8c15a;--on:#1c1400}
+[data-theme=okyanus]{--bg:#031016;--bg2:#0c6377;--card:#0b222c;--line:#1f4c5c;--acc:#4fe0c8;--on:#00201a}
+[data-theme=mor]{--bg:#0e0816;--bg2:#5a2a8c;--card:#1d1230;--line:#43295f;--acc:#ff8ad0;--on:#2a0018}
+[data-theme=komur]{--bg:#0d0e10;--bg2:#3a4048;--card:#191c20;--line:#383e47;--acc:#ff6b4a;--on:#1c0500}
+[data-theme=kontrast]{--bg:#000;--bg2:#000;--card:#000;--line:#fff;--text:#fff;--dim:#fff;--acc:#ffe600;--on:#000}
+[data-theme=kumsal]{--bg:#fbf3e4;--bg2:#f2cfa0;--card:#fffaf0;--line:#d9bf94;--text:#3a2410;--dim:#6e5436;--acc:#0f6f8c;--on:#fff}
+[data-theme=gunduz]{--bg:#f5f1e8;--bg2:#bcd4f5;--card:#fff;--line:#d3cbb8;--text:#17203a;--dim:#525d78;--acc:#b85a00;--on:#fff}
+*{box-sizing:border-box}html,body{margin:0;width:960px;height:540px;overflow:hidden}
+body{font:calc(15px*var(--z))/1.45 N,sans-serif;color:var(--text);background:radial-gradient(760px 500px at 80% -5%,var(--bg2),transparent 75%),var(--bg);display:flex}
+h1{font:800 2.3em/1.15 P,serif;margin:0 0 4px}h2{font-size:1.1em;margin:18px 0 8px;color:var(--acc)}p{margin:0 0 10px}.dim,small{color:var(--dim)}small{display:block;font-size:.86em;line-height:1.35}
+button{font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:10px 18px;text-align:left;cursor:pointer}
+button:focus{outline:none;border-color:#fff;background:var(--acc);color:var(--on);box-shadow:0 0 22px var(--acc)}button:focus small{color:var(--on)}
+.main{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+nav{width:190px;margin:14px 0 14px 14px;padding:14px 8px;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:30px}
+nav .logo{font:800 20px P,serif;margin:2px 12px 12px}nav .logo b{color:var(--acc)}
+nav button{display:flex;align-items:center;background:transparent;border-color:transparent;padding:6px 12px}
+nav button[aria-current=page]{background:var(--acc);color:var(--on);font-weight:700}nav button:focus{border-color:#fff}
+svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+main{flex:1;min-width:0;height:540px;overflow:auto;padding:22px 28px}
+.row{display:flex;flex-wrap:wrap;margin:10px -9px 1px 0;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:16px 20px;margin:10px 0}
+.hero{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.tile{display:flex;flex-direction:column;align-items:stretch;text-align:center;border-radius:22px;padding:0 0 12px;overflow:hidden}
+.tile img{width:100%;height:112px;object-fit:cover;margin-bottom:8px;border-radius:19px 19px 0 0}.tile strong{font-size:1.15em;padding:0 8px}.tile small{padding:0 8px}
+.phone .tile img{height:104px}
+.tile:focus{background:var(--bg2);color:var(--text);border:3px solid var(--acc)}.tile:focus small{color:var(--text)}
+.moving .tile:focus img{animation:float 1.8s ease-in-out infinite}@keyframes float{50%{transform:scale(1.07)}}
+.banner{display:flex;align-items:center}.banner img{width:240px;height:160px;object-fit:cover;border-radius:22px;flex:none;box-shadow:0 12px 30px #0008}
+.bar{height:14px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.list{display:grid;gap:8px}.cards .list{grid-template-columns:1fr 1fr}
+.item{display:flex;align-items:center;width:100%;border-radius:18px}.item>span:not(.box){flex:1;min-width:0;overflow-wrap:anywhere}.item em{font-style:normal;flex:none}
+.box{width:24px;height:24px;border:2px solid currentColor;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700}
+.on .box{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.sticky{position:sticky;bottom:-22px;background:var(--bg);padding:10px 0}
+#dlg{position:fixed;top:0;left:0;right:0;bottom:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:5}
+#dlg .card{width:540px;max-height:94%;overflow:auto}
+#dlg .card.danger{border:3px solid #ff4d5e;box-shadow:0 0 50px #ff4d5e66}.mini{position:relative;width:100%;max-width:230px;height:128px;margin:6px auto 10px;border:6px solid #050506;border-radius:12px;background:linear-gradient(160deg,#4a5a6a,#1a1410 70%);overflow:hidden}
+.mini i{position:absolute;background:var(--acc);border-radius:6px;box-shadow:0 4px 12px #000a}
+.mini.corner i{right:8px;bottom:8px;width:34%;height:34%}.mini.big i{left:10%;right:10%;bottom:8px;height:52%}.mini.full i{left:0;right:0;top:0;bottom:0;border-radius:0}
+.giant .tile{width:100%;margin:0 0 12px}.phone .giant .tile img{height:130px}.giant strong{font-size:1.5em}
+#draw{display:block;width:100%;border:3px solid var(--acc);border-radius:16px;touch-action:none;margin-bottom:8px}
+.helpfab{position:fixed;right:14px;top:10px;display:flex;align-items:center;justify-content:center;text-align:center;width:50px;height:50px;border-radius:50%;background:var(--acc);color:var(--on);border:3px solid #fff;font:900 30px/1 sans-serif;padding:0;margin:0;z-index:4;box-shadow:0 6px 20px #000a}.phone .helpfab{top:auto;bottom:104px}main{padding-bottom:70px}.myphoto{display:block;width:100%;max-height:200px;object-fit:cover;border-radius:22px;border:3px solid var(--acc);margin:6px 0}.wk{width:100%;border-collapse:collapse;font-size:.8em}.wk td{padding:1px;text-align:center}.wk button{width:100%;min-height:34px;padding:0;margin:0;border-radius:8px}#favname,#favurl,#link,#evname,#restore{width:100%;margin-bottom:6px}.helpfab{flex-direction:column;animation:bob 3s ease-in-out infinite}.helpfab i{position:absolute;top:8px;left:13px;width:6px;height:6px;border-radius:50%;background:var(--on);animation:blink 4s infinite}.helpfab i+i{left:auto;right:13px}.helpfab b{font:900 26px/1 sans-serif;margin-top:8px}.helpfab.asleep{animation:none;opacity:.55}.helpfab.asleep i{height:2px;animation:none}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(5deg)}}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes glow{0%,100%{box-shadow:0 0 0 3px var(--acc)}50%{box-shadow:0 0 0 9px var(--acc)}}
+#buddy{display:none;position:fixed;left:10px;right:10px;bottom:96px;z-index:30;background:#fff;color:#111;border-radius:18px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.6);max-width:640px;margin:0 auto}#buddy p{margin:0 0 8px;font-weight:700}#buddy button{background:#e8ecf5;color:#111;border:2px solid #c9d1e0;min-height:40px;padding:6px 14px;margin:0 6px 6px 0}#buddy button.main{background:var(--acc);color:var(--on);border-color:var(--acc)}#buddy button:focus{outline:3px solid #000}#buddy .row{display:block}
+.glow{animation:glow 1.2s infinite!important;border-radius:14px}button.what{display:block;margin:10px 0 0;font-size:.8em;min-height:36px;padding:4px 12px;background:transparent;border:1px dashed var(--acc)}
+#role{position:fixed;left:0;top:0;right:0;bottom:0;z-index:40;background:#070b18;color:#fff;overflow:auto;padding:24px 18px}#role>div{max-width:560px;margin:0 auto}#role button{display:block;width:100%;text-align:left;margin:0 0 12px;padding:18px;border-radius:18px;background:#17223f;color:#fff;border:2px solid #2b3b63}#role button.main{border-color:var(--acc)}#role button:focus{background:#e57d10}#role strong{display:block;font-size:1.3em}#role small{display:block;color:#cdd6ea}
+.scrbig{font:900 2.2em/1.2 monospace;letter-spacing:2px;color:var(--acc);word-break:break-all;margin:0 0 8px}#find,#stext,#sname,#sip,#scode{width:100%;margin-bottom:8px}
+#aprev{position:fixed;left:0;top:0;right:0;bottom:0;z-index:35;background:#000;display:flex;flex-direction:column}#aprev iframe{border:0;width:100%;flex:1}#aprev .row{padding:8px;background:#0b1020}#aprev button{margin:0 6px 6px 0}.atext{width:100%;margin-bottom:8px}
+.doc{margin-bottom:8px}.better{border-left:4px solid var(--acc);padding-left:12px}
+.why{display:inline-block;background:#ffc02e;color:#241700;font-weight:700;border-radius:8px;padding:2px 10px;margin-bottom:6px}.why.sure{background:#d92c40;color:#fff}.warn{color:#ff7d88;font-weight:700;font-size:1.12em}
+.hold{border-color:#ff4d5e;touch-action:none;user-select:none;-webkit-user-select:none}
+.hold,.hold:focus{background:linear-gradient(90deg,#d92c40 var(--p,0%),var(--card) var(--p,0%));color:var(--text)}.hold:focus{box-shadow:0 0 0 4px #ff4d5e}
+#busy{position:fixed;right:18px;top:12px;background:var(--acc);color:var(--on);border-radius:20px;padding:6px 16px;display:none;z-index:9;font-weight:700}
+.pin{font:800 44px P,serif;letter-spacing:.2em;color:var(--acc)}
+input{font:700 1.4em N,sans-serif;color:var(--text);background:var(--bg);border:3px solid var(--acc);border-radius:16px;padding:8px 12px;width:100%}
+.ip{display:flex;align-items:center;font:700 1.4em N,sans-serif;margin:6px 0}.ip input{width:4.4em;font-size:1em;text-align:center}.ip input.full{width:100%}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.keys button{text-align:center}
+.step{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;align-items:center}
+.num{display:inline-flex;width:46px;height:46px;border-radius:50%;background:var(--acc);color:var(--on);font:800 24px P,serif;align-items:center;justify-content:center;margin-right:10px}
+.big{font-size:1.25em;font-weight:700}
+.scr{background:#1f2125;color:#eee;border:9px solid #050506;border-radius:18px;padding:12px;min-height:245px;box-shadow:0 18px 40px #0008;font-size:.93em}
+.scr h3{margin:0 0 8px;font-size:1.05em;color:#8ab4f8}.sr{display:flex;justify-content:space-between;padding:8px 12px;border-radius:10px;margin:3px 0;background:#2b2e33}
+.sr.hit{background:#fff;color:#111;font-weight:700;outline:4px solid var(--acc)}.sw{width:38px;height:20px;border-radius:12px;background:#1a9c55;position:relative;flex:none}.sw:after{content:'';position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.tip{background:var(--acc);color:var(--on);font-weight:700;border-radius:12px;padding:7px 12px;margin-top:8px;text-align:center}
+.phone,html.phone{width:100%;height:100%}.phone{flex-direction:column;font-size:calc(16px*var(--z))}
+.phone main{order:1;height:auto;flex:1;min-height:0;padding:16px 14px}
+.phone nav{order:2;width:auto;flex-direction:row;margin:0 8px 8px;padding:5px;border-radius:30px}.phone nav .logo{display:none}
+.phone nav button{flex:1 1 0;min-width:0;flex-direction:column;font-size:10px;padding:6px 1px;text-align:center}
+.phone .hero{grid-template-columns:1fr 1fr}.phone .step{grid-template-columns:1fr}.phone.cards .list{grid-template-columns:1fr}
+.phone #dlg .card{width:92%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}
+html{touch-action:manipulation}img{pointer-events:none;-webkit-user-drag:none}
+textarea{font:700 1.15em N,sans-serif;color:var(--text);background:var(--bg);border:3px solid var(--acc);border-radius:16px;padding:10px 12px;width:100%;min-height:92px;resize:none}
+label{display:block;font-weight:700;margin:8px 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 button{text-align:center}
+.mic{display:block;width:100%;text-align:center;font-size:1.2em;padding:16px}.rec{background:#d92c40;border-color:#ff7d88;color:#fff;font-weight:700}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}.kv b{text-align:right;margin-left:10px}
+.meter{margin:8px 0}.meter .bar{margin-top:3px}
+.side{display:flex;flex-direction:column;justify-content:center;flex:none;margin-left:8px}.side button{border-radius:14px;padding:4px 10px;margin:2px 0;min-height:0;text-align:center;font-size:.85em}
+.phone .side button{min-height:34px}
+.phone button{min-height:48px}.phone .sticky{bottom:-16px}.phone .banner{display:block}.phone .banner img{width:100%;height:170px;margin:0 0 12px}
+.row>*{margin:0 9px 9px 0}nav button{margin-bottom:5px}nav button>svg{margin-right:10px}.banner>img{margin-right:18px}.item>*+*{margin-left:12px}.ip>*+*{margin-left:6px}.sr>*+*{margin-left:8px}
+.phone nav button{margin:0}.phone nav button>svg{margin:0}.item span{word-break:break-word}
+#boot{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;color:#35ff6a;z-index:20;font:15px/1.6 monospace;overflow:hidden}
+#boot canvas{position:absolute;top:0;left:0;width:100%;height:100%;opacity:.3}
+#bootin{position:relative;height:100%;overflow:auto;padding:22px 26px;text-shadow:0 0 8px #0f4}
+#bootin h4{margin:0 0 10px;font-size:19px;letter-spacing:.15em}#bootin .ln{margin-bottom:7px;white-space:pre-wrap;word-break:break-word}#bootin .ln i{display:block;font-style:normal;opacity:.75;font-size:13px}
+#bootgo{font:bold 16px monospace;color:#000;background:#35ff6a;border:3px solid #35ff6a;border-radius:4px;padding:10px 24px;margin:8px 0 30px}
+#bootgo:focus{background:#d8ffe2;color:#000;border-color:#fff;box-shadow:0 0 20px #35ff6a}
+html:not(.phone) #boot{font-size:13px;line-height:1.35}html:not(.phone) #bootin{padding:14px 26px}html:not(.phone) #bootin .ln{margin-bottom:5px}html:not(.phone) #bootgo{margin:4px 0;padding:6px 20px}
+.rc{width:300px;margin:0 auto;padding:12px 26px 22px;border-radius:92px;background:linear-gradient(115deg,#3a3d46,#1b1d23 45%,#101116);border:1px solid #555a66;box-shadow:inset 0 2px 3px #ffffff22,inset -10px 0 22px #0007,0 22px 46px #000a;color:#eee;text-align:center}
+.rc button{display:inline-flex;align-items:center;justify-content:center;flex-direction:column;padding:0;margin:0;color:#eee;border:1px solid #474b55;border-radius:50%;width:66px;height:66px;min-height:0;background:radial-gradient(circle at 35% 28%,#40434d,#17181d);box-shadow:0 6px 10px #0009,inset 0 1px 1px #ffffff2a;font:700 22px N,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent}
+.rc button:focus{background:radial-gradient(circle at 35% 28%,#40434d,#17181d);color:#eee;border-color:#ff9a2e;box-shadow:0 0 12px #ff9a2e88}
+.rc button:active{transform:scale(.92);background:#ff9a2e;color:#1d0e00}.rc small{font-size:10px;color:#aab;line-height:1}
+.rc .grip{width:52px;height:5px;border-radius:3px;background:#666b76;margin:0 auto 10px}
+.rc .top button{width:44px;height:44px;margin:0 8px}.rc svg{width:24px;height:24px;stroke:#ff9a2e;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rc .dp{position:relative;width:220px;height:220px;margin:12px auto 14px;border-radius:50%;background:radial-gradient(circle,#4a2c0c 30%,#0d0b0a 62%);border:2px solid #b86d1f;box-shadow:0 0 26px #ff9a2e33}
+.rc .dp button{position:absolute;width:56px;height:56px;border:0;background:transparent;box-shadow:none;color:#ff9a2e}
+.rc .dp .u{top:2px;left:80px}.rc .dp .d{bottom:2px;left:80px}.rc .dp .l{left:2px;top:80px}.rc .dp .r{right:2px;top:80px}
+.rc .dp .ok{left:65px;top:65px;width:86px;height:86px;background:radial-gradient(circle at 38% 30%,#ffc57e,#f5861c 70%);color:#201000;font-size:23px;box-shadow:0 8px 18px #000a}
+.rc .tri{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.rc .rock{display:flex;justify-content:space-between;align-items:center}.rc .rock div button{display:flex;margin:0 0 14px}
+.rc .pill button{width:auto;height:36px;border-radius:20px;padding:0 16px;margin:0 4px 8px;font-size:13px}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:8px;padding:1px 8px;margin-left:8px;vertical-align:middle;background:#1d9b57;color:#fff}.tag.care{background:#ffc02e;color:#241700}
+.pair{display:flex;align-items:stretch;margin-bottom:8px}.pair .item{flex:1;margin:0}.pair>.see{flex:none;margin-left:8px;border-radius:18px}
+.shot{max-width:100%;max-height:250px;border-radius:12px;display:block;margin:0 auto 8px}
+.phone nav{overflow:visible;align-items:center}.phone nav button.orb3{flex:none;width:78px;height:78px;margin:-30px 4px 0;border-radius:50%;background:radial-gradient(circle at 40% 30%,#2f63c4,#0a1230 75%);border:2px solid #5aa9ff;box-shadow:0 0 24px #3a8bffaa;padding:4px}
+.phone nav button.orb3 img{width:60px;height:60px;object-fit:cover;border-radius:50%}.phone nav button.orb3 span{display:none}
+</style>
+<div id="boot"><canvas></canvas><div id="bootin"></div></div>
+<script>
+// Old-style code on purpose: this runs first and reports an error even if the app code cannot.
+(function(){
+var box=document.getElementById('boot'),out=document.getElementById('bootin'),cv=box.getElementsByTagName('canvas')[0],timers=[],open=true,failed=false;
+var tv=!(window.Native&&Native.tv&&!Native.tv());
+if(!tv){document.querySelector('meta[name=viewport]').setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no');document.documentElement.className='phone'}
+function el(tag,text,cls){var e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;out.appendChild(e);return e}
+window.closeBoot=function(){if(!open||failed)return false;open=false;for(var i=0;i<timers.length;i++){clearTimeout(timers[i]);clearInterval(timers[i])}box.style.display='none';if(window.afterBoot)window.afterBoot();return true};
+window.bootOpen=function(){return open};
+window.onerror=function(msg,src,line){if(window.appReady)return;failed=true;open=true;box.style.display='block';
+ el('h4','UYGULAMA BAŞLATILAMADI');el('div','Bu ekranın fotoğrafını gönder.\n'+msg+' (satır '+line+')\n'+navigator.userAgent,'ln')};
+var on=true;try{on=localStorage.getItem('boot')!=='"off"'}catch(e){}
+if(!on){open=false;box.style.display='none';return}
+var d={};try{d=JSON.parse(Native.info())}catch(e){}
+var ver=(navigator.userAgent.match(/Chrome\/(\d+)/)||[])[1];
+function gb(m){return (m/1024).toFixed(1).replace('.',',')+' GB'}
+var lines=[['> '+(tv?'TV BOX':'TELEFON')+' ANALİZİ BAŞLADI','']];
+if(d.model)lines.push(['CİHAZ     : '+d.maker+' '+d.model,'Android '+d.android]);
+if(d.cores)lines.push(['ÇEKİRDEK  : '+d.cores+' adet  ['+Array(Math.min(d.cores,12)+1).join('■')+']','İşlemcinin aynı anda çalışan parçaları. Tür: '+d.abi]);
+if(d.ramTotal)lines.push(['BELLEK    : '+gb(d.ramTotal)+'  boş '+gb(d.ramFree),bar(d.ramTotal-d.ramFree,d.ramTotal)+(d.ramFree/d.ramTotal>.2?'  Rahat':'  Dolmak üzere')]);
+if(d.diskTotal)lines.push(['DEPOLAMA  : '+gb(d.diskTotal)+'  boş '+gb(d.diskFree),bar(d.diskTotal-d.diskFree,d.diskTotal)+(d.diskFree/d.diskTotal>.15?'  Yer var':'  Yer azalmış')]);
+if(d.battery>=0&&!tv)lines.push(['PİL       : %'+d.battery,bar(d.battery,100)]);
+if(d.screen)lines.push(['EKRAN     : '+d.screen,'']);
+if(d.ip!==undefined)lines.push(['AĞ        : '+(d.ip||'Wi-Fi yok'),d.ip?'Bu cihazın ev ağındaki adresi':'Wi-Fi’yi aç']);
+if(ver)lines.push(['EKRAN MOTORU : '+ver,'Android WebView sürümü']);
+lines.push(['> ANALİZ TAMAM','Bu bilgiler cihazından dışarı gönderilmez.']);
+function bar(u,t){var n=Math.round(u/t*16),s='',i;for(i=0;i<16;i++)s+=i<n?'█':'░';return s+' %'+Math.round(u/t*100)+' dolu'}
+el('h4','VOXORA TV BOX :: SİSTEM');
+var go=document.createElement('button');go.id='bootgo';go.textContent='DEVAM ET ▸';go.onclick=window.closeBoot;
+var n=0;
+function next(){if(n>=lines.length)return;var row=el('div','','ln'),t=lines[n][0],note=lines[n][1],i=0;out.insertBefore(row,go);n++;
+ var id=setInterval(function(){i+=2;row.textContent=t.slice(0,i);if(i>=t.length){clearInterval(id);if(note){var s=document.createElement('i');s.textContent=note;row.appendChild(s)}out.scrollTop=out.scrollHeight;timers.push(setTimeout(next,160))}},22);timers.push(id)}
+out.appendChild(go);go.focus();next();
+var c=cv.getContext('2d'),W=cv.width=Math.ceil((window.innerWidth||960)/2),H=cv.height=Math.ceil((window.innerHeight||540)/2),cols=Math.ceil(W/10),y=[],i;
+for(i=0;i<cols;i++)y[i]=Math.random()*H;
+timers.push(setInterval(function(){c.fillStyle='rgba(0,0,0,.12)';c.fillRect(0,0,W,H);c.fillStyle='#3f6';c.font='10px monospace';
+ for(var k=0;k<cols;k++){c.fillText('01アカサタナ<>#$%&'.charAt(Math.random()*15|0),k*10,y[k]);y[k]=y[k]>H&&Math.random()>.95?0:y[k]+10}},80));
+document.addEventListener('keydown',function(e){if(!open||failed)return;e.stopImmediatePropagation();e.preventDefault();if(e.key==='Enter'&&!e.repeat)window.closeBoot()},true);
+})();
+</script>
+<button class="helpfab" data-a="bud:open" aria-label="Yardımcı"><i></i><i></i><b>?</b></button><nav></nav><main></main><div id="dlg"><div class="card"></div></div><div id="busy" role="status">Çalışıyor…</div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+let pend={},seq=0,busy=0,page='home',data=null,fileList=null,remote=null,limit=500,guide='tv',prevFocus=null;
+window._reply=(i,v)=>{const f=pend[i];delete pend[i];if(--busy<=0)$('#busy').style.display='none';if(f)f(v)};
+function call(a,arg=''){return new Promise(r=>{pend[++seq]=r;busy++;$('#busy').style.display='block';Native.call(seq,a,String(arg))})}
+const mb=k=>k>=1048576?(k/1048576).toFixed(1).replace('.',',')+' GB':Math.round(k/1024)+' MB';
+function log(text){const h=store.get('log',[]);h.unshift({t:new Date().toLocaleString('tr-TR'),text});store.set('log',h.slice(0,30))}
+function ask(title,body,yes,fn){prevFocus=document.activeElement;const d=$('#dlg');d.style.display='flex';
+ d.firstChild.className='card';d.firstChild.innerHTML=`<h1>${title}</h1><p>${body}</p><div class="row"><button class="no">${fn?'Vazgeç':'Kapat'}</button>${fn?`<button class="yes">${yes}</button>`:''}</div>`;
+ d.querySelector('.no').onclick=close;if(fn)d.querySelector('.yes').onclick=()=>{close();fn()};d.querySelector('.no').focus()}
+function askPin(fn){prevFocus=document.activeElement;const d=$('#dlg');d.style.display='flex';d.firstChild.className='card';
+ d.firstChild.innerHTML='<h1>Silme kilidi</h1><p id="pinmsg">4 rakamlı şifreyi yaz.</p><div class="ip"><input id="pinin" type="password" inputmode="numeric" maxlength="4"></div><div class="row"><button class="no">Vazgeç</button><button class="yes">Tamam</button></div>';
+ d.querySelector('.no').onclick=close;d.querySelector('.yes').onclick=()=>{if($('#pinin').value===store.get('pin','')){close();fn()}else{$('#pinmsg').textContent='Şifre yanlış.';$('#pinin').value=''}};$('#pinin').focus()}
+function danger(title,body,fn){if(store.get('pin',''))return askPin(()=>danger2(title,body,fn));danger2(title,body,fn)}
+function danger2(title,body,fn){ask(title,body,'Devam et',()=>{
+ ask('Emin misin?','<span class="warn">'+title+'</span><br>Bu ciddi bir işlem. Emin değilsen <b>Vazgeç</b>’e bas.<br>'+(TV?'Onaylamak için kırmızı düğmeye gel, <b>Tamam tuşunu 3 saniye basılı tut.</b>':'Onaylamak için <b>kırmızı düğmeye 3 saniye basılı tut.</b>')+'');
+ const c=$('#dlg .card'),b=document.createElement('button');c.classList.add('danger');b.className='hold';b.textContent='Evet, eminim (basılı tut)';c.querySelector('.row').appendChild(b);holdOn(b,()=>{close();fn()})})}
+let holdTimer=null,holdButton=null;
+function holdOn(b,fn){b.start=()=>{if(holdTimer)return;holdButton=b;const t0=Date.now();holdTimer=setInterval(()=>{const p=Math.min(100,(Date.now()-t0)/30);b.style.setProperty('--p',p+'%');if(p>=100){stopHold();fn()}},60)};
+ b.addEventListener('pointerdown',b.start)}
+function stopHold(){clearInterval(holdTimer);holdTimer=null;if(holdButton)holdButton.style.setProperty('--p','0%')}
+document.addEventListener('keyup',e=>{if(e.key=='Enter')stopHold()});document.addEventListener('pointerup',stopHold);document.addEventListener('pointercancel',stopHold);document.addEventListener('contextmenu',e=>e.preventDefault());
+function close(){stopHold();$('#dlg').style.display='none';if(prevFocus&&prevFocus.isConnected)prevFocus.focus();else first()}
+function fail(r){if(!r||r.error===undefined)return false;
+ const title=r.title||'Bağlanamadım',pic=/ağ|Kapı|Wi-Fi|cevap|koptu/i.test(title)?'router':'tools';
+ ask(esc(title),`<img class="shot" alt="" src="img/${pic}.webp"><span class="why ${r.sure?'sure':''}">${r.sure?'SEBEP (kesin)':'SEBEP (büyük ihtimalle)'}</span><br><b class="big">${esc(r.cause||'TV’ye ulaşılamadı.')}</b><br>${(r.steps||[]).map((t,i)=>`<br><span class="num">${i+1}</span>${esc(t)}`).join('<br>')}<br><small>Teknik bilgi: ${esc(r.error)}</small>`);
+ log('Hata: '+title+' ('+(r.sure?'kesin: ':'muhtemel: ')+(r.cause||r.error)+')');return true}
+
+const TV=!(window.Native&&Native.tv&&!Native.tv());
+if(!TV){document.querySelector('meta[name=viewport]').content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no';document.documentElement.classList.add('phone')}
+const I={home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',clean:'<path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/>',apps:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',remote:'<rect x="7" y="2" width="10" height="20" rx="4"/><circle cx="12" cy="8" r="2"/><path d="M10 14h4M10 17h4"/>',guide:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17h.01"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'};
+const icon=n=>`<svg viewBox="0 0 24 24">${I[n]}</svg>`;
+const PAGES=TV?[['home','Ana ekran'],['clean','Temizlik'],['apps','Uygulamalar'],['remote','Kumanda'],['tv','TV’m'],['fix','Sorun çöz'],['guide','Rehber'],['settings','Ayarlar']]:[['home','Ana ekran'],['send','Gönder'],['remote','Kumanda'],['clean','Temizlik'],['settings','Ayarlar']];
+let dupes=null,problem='',lastRemoved='',found=null;
+I.tv='<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>';I.send='<path d="M3 11l18-8-8 18-2-8z"/>';
+let askKind=store.get('ask','none'),replies=null,pollLeft=0,pollTimer=null,guard=null,live=false,style=store.get('style','corner'),planAt=0,planRep='once',planned=null,tvinfo=null,shot=null,mbps=null,recording=0,recTimer=null,draft={msg:'',from:store.get('from',''),aloud:store.get('aloud','on')};
+const b64=t=>btoa(String.fromCharCode.apply(null,new TextEncoder().encode(t)));
+const REPEAT=[['once','Bir kez'],['day','Her gün'],['week','Her hafta'],['month','Her ay'],['year','Her yıl']];
+const when=t=>new Date(+t).toLocaleString('tr-TR',{day:'numeric',month:'long',year:'numeric',weekday:'long',hour:'2-digit',minute:'2-digit'});
+const unb64=t=>new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0)));
+const READY=['Yemek hazır!','Kapıya bakar mısın?','İlaç vakti','Sesi biraz kıs lütfen','Beni arar mısın?','Uyku vakti, iyi geceler'];
+I.fix='<path d="M14 6a4 4 0 00-5 5l-6 6 3 3 6-6a4 4 0 005-5l-3 3-3-3z"/>';
+let tab='junk',sel=new Set(),step=0,fullIp=false,report=null;
+const img=n=>`<img src="img/${n}.webp" alt="">`;
+const opt=(on,a,t)=>`<button data-a="${a}" class="${on?'main':''}">${t}</button>`;
+async function scan(){const r=await call('scan');if(fail(r))return false;data=r;draw();return true}
+async function loadFiles(){const r=await call('files');if(fail(r))return false;fileList=r.files.sort((a,b)=>b.size-a.size);sel.clear();draw();return true}
+function first(){const e=$('#role button')||$('main .main')||$('main button')||$('nav button[aria-current=page]');if(e)e.focus()}
+const careful=a=>!a.safe||/talkback|wfdsink|smartshare|videoplayer|gallery|mediaexplorer/.test(a.id);
+const ext=p=>p.slice(p.lastIndexOf('.')+1).toLowerCase();
+const junk=f=>/recycle|trash|\.thumbnails|\/cache\//i.test(f.path)||/^(apk|xapk|apkm|tmp|temp|log|part|crdownload|bak|old)$/.test(ext(f.path));
+const CATS=[['junk','Çöp ve geçici',junk],['photo','Fotoğraflar',f=>!junk(f)&&/^(jpe?g|png|gif|webp|heic|bmp)$/.test(ext(f.path))],['video','Videolar',f=>!junk(f)&&/^(mp4|mkv|avi|mov|webm|3gp|ts|m4v|flv)$/.test(ext(f.path))],['music','Müzikler',f=>!junk(f)&&/^(mp3|m4a|flac|wav|ogg|aac|opus)$/.test(ext(f.path))],['down','İndirilenler',f=>!junk(f)&&f.path.startsWith('/sdcard/Download/')],['all','Hepsi',f=>true],['dupe','Kopyalar',f=>false]];
+const size=list=>list.reduce((t,f)=>t+f.size,0)/1024;
+function ipBox(){const h=Native.host(),std=!h||h.startsWith('192.168.1.');const full=fullIp||!std;
+ return `<div class="card"><p class="big">TV’nin IP adresi</p><div class="ip">${full?`<input class="full" id="ip" inputmode="decimal" placeholder="192.168.0.25" value="${esc(h)}">`:`<span>192.168.1.</span><input id="ip" inputmode="numeric" maxlength="3" placeholder="37" value="${esc(h.slice(10))}">`}</div><small>${full?'Adresin tamamını yaz.':'Sadece sondaki sayıyı yaz. En fazla 3 rakam.'}</small><div class="row"><button class="main" data-a="discover">TV’mi otomatik bul</button></div>${found?`<div class="row">${found.length?found.map(h=>`<button data-a="pickhost:${h}">${h}</button>`).join(''):'<small>Bulunamadı. TV açık mı, ağ hata ayıklama açık mı? Elle de yazabilirsin.</small>'}</div>`:''}<div class="row"><button data-a="connect">Bağlan</button><button data-a="fullip">${full?'192.168.1 ile başlıyor':'Adresim farklı'}</button><button data-a="help:6">IP’yi nereden bulurum?</button></div></div>`}
+function storage(){if(!data)return '';const p=Math.round(data.used/data.total*100);return `<div class="card"><p><span class="big">${mb(data.free)} boş</span> <span class="dim">/ toplam ${mb(data.total)}, %${p} dolu</span></p><div class="bar"><i style="width:${p}%"></i></div></div>`}
+const tile=(a,i,t,d)=>`<button class="tile" data-a="${a}">${img(i)}<strong>${t}</strong><small>${d}</small></button>`;
+const CARD=(t,body)=>`<div class="card"><p class="big">${t}</p>${body}</div>`;
+const btns=list=>`<div class="row">${list.map(([a,t,m])=>`<button data-a="${a}"${m?' class="main"':''}>${t}</button>`).join('')}</div>`;
+const connected=()=>TV||!!Native.host();
+function saveTv(){if(TV)return;const h=Native.host(),l=store.get('tvs',[]);if(h&&!l.includes(h)){l.push(h);store.set('tvs',l.slice(-4))}}
+function savedTvs(){const l=store.get('tvs',[]);return l.length?`<small>Kayıtlı TV’ler</small><div class="row">${l.map((h,i)=>opt(Native.host()==h,'pickhost:'+h,`TV ${i+1} · .${h.split('.').pop()}`)).join('')}</div>`:''}
+function chart(){if(!data||!fileList)return '';const kb=data.used,f=k=>size(fileList.filter(CATS.find(c=>c[0]==k)[2])),v=f('video'),p=f('photo'),m=f('music'),other=Math.max(0,size(fileList)-v-p-m),apps=data.apps.reduce((t,a)=>t+a.size,0)/1024;
+ return CARD('Yeri ne kaplıyor?',[['Videolar',v],['Fotoğraflar',p],['Müzikler',m],['Diğer dosyalar',other],['Silinebilir uygulamalar',apps],['Sistem ve geri kalan',Math.max(0,kb-v-p-m-other-apps)]].map(([n,k])=>`<div class="meter"><div class="kv"><span>${n}</span><b>${mb(k)}</b></div><div class="bar"><i style="width:${Math.min(100,k/kb*100)}%"></i></div></div>`).join(''))}
+const scr=(title,rows,tip)=>`<div class="scr"><h3>${title}</h3>${rows.map(r=>{const hit=r[0]=='*',sw=r.endsWith('#');let t=r.replace(/^\*/,'').replace(/#$/,'');const [a,b]=t.split('|');return `<div class="sr${hit?' hit':''}"><span>${a}</span>${sw?'<i class="sw"></i>':`<span>${b||''}</span>`}</div>`}).join('')}${tip?`<div class="tip">${tip}</div>`:''}</div>`;
+const STEPS=[
+['Ayarları aç','TV kumandanla ana ekrandaki <b>dişli çark</b> simgesine gel ve <b>Tamam</b>’a bas.',scr('Ana ekran',['YouTube','Voxora','*Ayarlar (dişli çark)|⚙'],'Tamam tuşuna 1 kez bas')],
+['Hakkında’yı bul','<b>Cihaz Tercihleri</b>’ne gir, sonra <b>Hakkında</b>’ya gir. Bazı cihazlarda “Sistem, Hakkında” yazar.',scr('Cihaz Tercihleri',['*Hakkında|›','Tarih ve saat|›','Dil|›','Depolama|›'])],
+['7 kez bas','<b>Yapı</b> (Build) satırının üstüne gel. <b>Tamam</b>’a arka arkaya <b>7 kez</b> bas.',scr('Hakkında',['Cihaz adı|TV Box','Model|MiTV','Android sürümü|11','*Yapı (Build)|RTM0...'],'Bas, bas, bas… 7 kez! “Artık geliştiricisiniz” yazacak.')],
+['Geliştirici seçenekleri','<b>Geri</b> tuşuyla bir adım geri dön. Artık <b>Geliştirici seçenekleri</b> diye yeni bir satır var. İçine gir.',scr('Cihaz Tercihleri',['Hakkında|›','Dil|›','*Geliştirici seçenekleri|›'])],
+['USB hata ayıklamayı aç','<b>USB hata ayıklama</b> satırına gel, Tamam’a bas ve açık yap. <b>Ağ hata ayıklama</b> satırı da varsa onu da aç.',scr('Geliştirici seçenekleri',['Geliştirici seçenekleri#','*USB hata ayıklama#','Ağ hata ayıklama#'],'Düğme yeşil olunca tamamdır')],
+['Aynı Wi-Fi','TV ile telefon <b>aynı Wi-Fi</b> ağında olmalı. Telefonunda mobil veriyle değil, evin Wi-Fi’siyle bağlı ol.',scr('Ağ ve internet',['*Ev-WiFi|Bağlı','Komşu-WiFi','Misafir'])],
+['IP adresini bul','TV’de <b>Ayarlar, Ağ ve internet</b>, bağlı olduğun Wi-Fi’ye gir. <b>IP adresi</b> satırındaki <b>son sayıyı</b> aklında tut.',scr('Ev-WiFi',['Durum|Bağlandı','*IP adresi|192.168.1.37','Ağ geçidi|192.168.1.1'],'Örnekte yazacağın sayı: 37')],
+['İzin ver','Bağlanınca TV ekranında bir soru çıkar. Önce <b>“Bu bilgisayardan her zaman izin ver”</b> kutusunu işaretle, sonra <b>İzin ver</b>’e bas.',scr('USB hata ayıklamaya izin verilsin mi?',['☑ Bu bilgisayardan her zaman izin ver','İptal','*İzin ver|Tamam'],'Bu soru “bilgisayar” dese de telefon içindir')]];
+let satReport='',phoneApps=null;
+const DOCS=[
+['Başlarken','İlk bağlantı','Telefonu TV’ye bir kez tanıtırsın.',['Telefon ve TV aynı Wi-Fi’de olsun.','Ana ekranda “İlk kurulum”a bas, resimli adımları yap.','TV’nin IP adresinin kutusuna adresi yaz.','TV’de izin sorusu çıkınca kumandayla “izin ver”i seç, “her zaman” kutusunu işaretle.'],'Modem ayarından TV’ye sabit adres verirsen adres hiç değişmez.','help:0',1],
+['Temizlik','Yer açmak','Çöp, büyük video ve gereksiz dosyaları bulur.',['Ana ekranda “Yer açmak”a bas.','“Her şeyi listele”ye bas.','Silmek istediğini işaretle.','Sil düğmesini basılı tut.'],'Silmeden önce önemli fotoğrafları “Al” ile telefona kopyala. Silinen dosya geri gelmez.','want:space'],
+['Temizlik','Uygulamaları yönetmek','Uygulama açar, durdurur, kaldırır. Sistem parçaları kilitlidir.',['Ana ekranda “Uygulamalar”a bas, sonra “Listele”ye bas.','Açmak için “Aç”, kapatmak için “Durdur”a bas.','Kaldırmak için uygulamanın adına bas ve onayla.','Yanlış olduysa “Son kaldırdığımı geri al”a bas.'],'Önce yalnızca “GÜVENLİ” yazanları kaldır.','go:apps'],
+['Temizlik','Hızlandırmak','Geçici dosyaları siler.',['Ana ekranda “Hızlandırmak”a bas.','Onayla.'],'Haftada bir TV’yi yeniden başlatmak da iyi gelir.','trim'],
+['Gönder','Mesaj göndermek','Film oynarken TV’de yazı gösterir.',['“Gönder”e bas.','“Köşede”, “Büyük” ya da “Tam ekran” seç.','Mesajını yaz ya da “Konuşarak yaz”a bas.','“TV’de göster”e bas.','İlk seferde TV’ye uygulama kurmak isterse onayla.'],'Kimden kutusuna adını yaz, evdekiler hemen anlasın.','go:send',1],
+['Gönder','Fotoğraf, video, ses','Telefondan TV’ye gönderir.',['“Gönder” sayfasında aşağı in.','“Fotoğraf”, “Video”, “Müzik / ses” ya da “Dosya”ya bas.','Telefondan seç.','“Çalışıyor” yazısı kaybolana kadar bekle.'],'Sesli mesaj için “Konuşmaya başla”, bitince “Bitir ve TV’ye gönder”.','go:send',1],
+['Gönder','Hatırlatma ve tarihli mesaj','İstediğin saatte TV’de çıkar.',['Mesajı yaz.','Hemen sonrası için “5 dk”, “15 dk” gibi bir düğmeye bas.','Başka gün için “Tarih ve saat seç”e bas.','Tekrar seç ve “Bu tarihte gönder”e bas.'],'Doğum günleri için “her yıl” seç, bir daha uğraşma.','go:send',1],
+['Aile','İlaç hatırlatma','İlacı sorar, cevabını takvime yazar.',['“Gönder”de ilacın adını yaz.','“TV’den ne beklersin?” altında “İlaç”ı seç.','Saat ve “her gün” seç, “Bu tarihte gönder”e bas.','Sonuç için “İlaç takvimi → Takvimi yenile”.'],'Bu bir tıbbi cihaz değil. Önemli ilaçlarda ayrıca telefonla ara.','go:send',1],
+['Aile','İyi misin?','Her gün bir kez hal hatır sorar.',['“Gönder”de “İyi misin?” kutusunu bul.','09:00, 10:00 ya da 20:00’ye bas.','Cevabı “Cevapları göster” ile oku.'],'“TV’m”de bildirimi aç. Evde değilken gelmez; cevap yoksa mutlaka ara.','go:send',1],
+['Aile','Aile panosu ve çizim','Alışveriş listesi, not ya da elle çizim gönderir.',['“Gönder”de “Aile panosu”na her satıra bir şey yaz.','“TV’de göster”e bas.','Çizim için “Çizim alanını aç”, parmağınla çiz, “TV’ye gönder”.'],'Pano, fotoğraf çerçevesinin köşesinde sürekli durur.','go:send',1],
+['Aile','Fotoğraf çerçevesi','TV boşken aile fotoğrafları döner.',['“1. Fotoğrafları seç”e bas.','“2. Ekran koruyucu yap”a bas.','Vazgeçmek için “Eskisine dön”.'],'20–30 güzel fotoğraf seç, bayramlarda yenile.','go:send',1],
+['Gönder','TV’ye uygulama kurmak','Telefondaki uygulamayı ya da APK’yı TV’ye kurar.',['“Gönder”de “TV’ye uygulama kur” kutusunu bul.','“Telefondaki uygulamalar” ya da “APK dosyası seç”e bas.','Seç ve “Kur”a bas.','Ana ekrandaki “Uygulamalar”dan aç.'],'TV için yapılmış sürümü varsa onu Play Store’dan kurmak daha iyi çalışır.','go:send',1],
+['Kumanda','Kumanda','Telefon TV kumandası olur.',['“Kumanda”ya bas.','Yön tuşları ve “OK” ile gez.'],'Kumanda kaybolursa ya da pili biterse kurtarır.','go:remote'],
+['TV’m','Bilgi, güncelleme, hız','TV’nin yerini, belleğini ve internetini gösterir.',['“TV’m”ye bas.','“Bilgileri getir”e bas.','İnternet için “Hızı ölç”e bas.','“Raporu hazırla” ile haftalık özet al.'],'Boş yer 500 MB altına düşerse temizlik yap.','go:tv'],
+['TV’m','Ekranı görmek','TV’de ne olduğunu telefondan gösterir.',['“TV’m”de “TV ekranını gör” kutusunu bul.','“Canlı izle” ya da “Tek görüntü al”a bas.'],'Evdekilere haber ver; TV’de “Ekran izleniyor” yazar.','go:tv',1],
+['TV’m','Çocuk ve gece ayarları','Süre sınırı, ders saati, ses sınırı.',['“TV’m”de “Çocuk için TV süresi”nden 1, 2 ya da 3 saat seç.','“Ders saati”nden aralık seç ve onayla.','“Gece ses sınırı”ndan %30 ya da %50 seç.'],'Kuralı çocukla birlikte belirle, kavga azalır.','go:tv',1],
+['TV’m','Uyku, ezan, telefon bulucu','Günlük kolaylıklar.',['Uyku için “15 dk” – “1,5 saat” arasından seç.','Ezan için şehrini seç.','Bildirim ve telefon bulucu için “Aç”a bas.'],'Ezan saatlerini ilk günlerde Diyanet takvimiyle karşılaştır.','go:tv',1],
+['Başka','Sorun çözmek','Donma, yer, ses, internet sorunları.',['“Sorun çöz”e bas.','Sorununu seç, adımları sırayla yap.'],'Çoğu donma yeniden başlatınca geçer.','go:fix'],
+['Başka','Uydu alıcısı (deneme)','Next / Nexstar gibi alıcılar için.',['“Uydu alıcısı”na bas, IP adresini yaz.','“Kumandayı aç”ı dene.','“Cihazı tanı”, sonra “Raporu paylaş”.'],'Raporu gönderirsen büyük tuşlu kumanda yapılabilir.','go:sat',1],
+['Başka','Görünüm ve güvenlik','Tema, yazı boyutu, silme kilidi, sade mod.',['“Ayarlar”a bas.','Tema ve yazı boyutu seç.','4 rakamlı silme kilidi belirle.','Büyükler için “sade mod”u aç.'],'Yaşlılar için “Yüksek Kontrast” teması ve “Çok büyük” yazı seç.','go:settings'],
+['Aile','Ev ve aile sayfası','Yemek hazır, sayaç, takvim, anons, acil kart.',['Ana ekranda “Ev ve aile”ye bas.','Hemen göndermek için “Yemek hazır!” ya da sayaca bas.','Takvim için türü seç, adı yaz, “Gün ve saat seç”, sonra “Kaydet”.'],'Fatura ve doğum günlerini bir kez gir, TV her seferinde hatırlatsın.','go:ev',1],
+['Başka','Daha fazlası sayfası','Oylama, alışveriş, çocuk oyunları, güvenlik, taşıma, yedek.',['Ana ekranda “Daha fazlası”na bas.','Başlıklardan birini bul: Aile, Ev, Çocuk, TV bakımı, Kısayollar.','Kutudaki düğmeye bas.'],'“Ayar yedeği”ni kendine gönder; telefon değişirse geri yüklersin.','go:more',1]];
+const WORDS=[['apple','elma'],['window','pencere'],['bread','ekmek'],['river','nehir'],['friend','arkadaş'],['garden','bahçe'],['kitchen','mutfak'],['weather','hava'],['library','kütüphane'],['breakfast','kahvaltı'],['mountain','dağ'],['pencil','kalem'],['yellow','sarı'],['family','aile']];
+const KIDS=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],WEEKJOBS=['Oda','Ödev','Kitap','Sofra'];
+const rnd=n=>Math.floor(Math.random()*n),mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+let secure=null,newApps=null,shaking=false,lastShake=0,sharedText='',sharedImage=false,dinner=store.get('dinner','Makarna\nÇorba\nKöfte');
+const list=k=>store.get(k,[]);
+function onShake(e){const a=e.accelerationIncludingGravity;if(!a)return;if(Math.hypot(a.x||0,a.y||0,a.z||0)>24&&Date.now()-lastShake>1200){lastShake=Date.now();call('key','voldown|')}}
+function parseVoice(t){t=t.toLocaleLowerCase('tr-TR');
+ if(/yemek haz/.test(t))return 'food';if(/(ses(i)? (kıs|azalt))/.test(t))return 'key:voldown';if(/(ses(i)? (aç|artır|yükselt))/.test(t))return 'key:volup';
+ if(/sustur|sessize/.test(t))return 'key:mute';if(/duraklat|durdur/.test(t))return 'key:pause';if(/kapat|uyut/.test(t))return 'key:power';if(/yardım/.test(t))return 'help?:';
+ const m=t.match(/^(?:mesaj |yaz )(.+)/);return m?'say!'+m[1]:''}
+window.started=async function(){const r=await call('startpage');if(r.page=='ask'){cameFrom='home';await go('ask')}else if(r.page&&r.page!='home'){await go(r.page)}else if(r.shared||r.image){sharedText=r.shared||'';sharedImage=!!r.image;await go('more')}};
+let doc=-1,prob='',found2=null,cameFrom='home',evKind='bill',evAt=0,evName='',linkText='';
+const HELPFOR={home:[0,1,4],send:[4,5,6],clean:[1],apps:[2],remote:[12],tv:[13,15,16],settings:[19],ev:[6,7,9],sat:[18],fix:[17],guide:[0]};
+const PROBS=[['conn','TV’ye bağlanamıyorum'],['msg','Gönderdiğim TV’de görünmüyor'],['note','Bildirim gelmiyor'],['space','Yer kalmadı'],['slow','TV donuyor'],['sound','Ses gelmiyor'],['net','İnternet yavaş'],['doctor','TV doktoru: her şeye bak']];
+const EVK={bill:['Fatura günü','month','Fatura günü: '],birth:['Doğum günü','year','Bugün doğum günü: '],trash:['Çöp günü','week','Çöpü çıkarma günü '],dues:['Aidat','month','Aidat günü '],visit:['Randevu','once','Randevu: '],water:['Su içme','day','Su içme vakti '],plant:['Çiçek sulama','week','Çiçekleri sula '],car:['Araç / sigorta','year','Muayene ve sigorta: '],pet:['Mama saati','day','Mama saati ']};
+const CHORES=[['Odasını topladı',15],['Ödevini bitirdi',30],['Sofrayı kurdu',15],['Kitap okudu',30]];
+const fixes=list=>`<div class="row">${list.map(([a,t],i)=>`<button class="${i?'':'main'}" data-a="${a}">${t}</button>`).join('')}</div>`;
+function answer(){if(!prob)return '';if(!found2)return '<div class="card"><p>Bakıyorum…</p></div>';const x=found2;
+ return `<div class="card">${x.score!==undefined?`<p class="big">TV puanı: ${x.score} / 100</p><div class="bar"><i style="width:${x.score}%"></i></div>`:''}${x.lines.map(([ok,t])=>`<p>${ok===true?'✓':ok===false?'✗':'•'} ${t}</p>`).join('')}${x.fix.length?fixes(x.fix):''}<p><b>Düzeldi mi?</b></p>${fixes([['helped:1','Evet, düzeldi'],['helped:0','Hayır']])}</div>`}
+const V={
+ more(){if(TV)return `<h1>Daha fazlası</h1><p class="big">Bu sayfa telefonda.</p>`;
+  const kids=store.get('stars',0),week=store.get('week2',{}),shop=list('shop'),leave=store.get('leave',{}),favs=list('favs'),favApps=list('favapps'),before=store.get('before',null),link=(sharedText.match(/https?:\/\/\S+/)||[])[0];
+  return `<h1>Daha fazlası</h1>${connected()?'':ipBox()}`+
+  (sharedText||sharedImage?CARD('Paylaştığın şey',sharedImage?`<p>Bir fotoğraf geldi.</p>${btns([['sharego','TV’de göster',1],['shareno','Vazgeç']])}`:`<p>${esc(sharedText.slice(0,200))}</p>${btns([['sharego',link?'Bağlantıyı TV’de aç':'TV’ye yazı olarak gönder',1],['shareno','Vazgeç']])}`):'')+
+  CARD('Sesle komut',`<p>“Yemek hazır”, “sesi kıs”, “duraklat”, “mesaj geliyorum” de.</p>${btns([['voice','🎤 Konuş',1]])}`)+
+  '<h2>Aile</h2>'+CARD('Sabah kartı',`<p>Tarih, aile panosu ve günün sözü TV’de.</p>${btns([['morning','Şimdi göster',1],['morningday','Her sabah 08:00']])}`)+
+  CARD('Akşam ne yiyelim?',`<p>Her satıra bir yemek (en fazla 4). TV’de kumandayla seçilir.</p><textarea id="dinner" maxlength="120">${esc(dinner)}</textarea>${btns([['dinner','TV’de sor',1],['replies2','Cevaba bak']])}`)+
+  CARD('Çizim beğenisi',`<p>Çizimi gönderdikten sonra TV’ye sor.</p>${btns([['heart','“Beğendin mi?” diye sor',1]])}`)+
+  CARD('Geçen yıl bugün',`<p>Telefonundaki eski yıllardan bugünün fotoğrafları TV’de.</p>${btns([['lastyear','Göster',1]])}`)+
+  CARD('Kumandada yol göster',`<p>Telefonda anlatırken TV’de kocaman ok çıkar.</p><div class="row">${[['↑ YUKARI','↑'],['↓ AŞAĞI','↓'],['← SOL','←'],['→ SAĞ','→'],['TAMAM’A BAS','OK'],['GERİ TUŞU','Geri'],['EV TUŞU','Ev']].map(([m,n])=>`<button data-a="arrow:${m}">${n}</button>`).join('')}</div>`)+
+  '<h2>Ev</h2>'+CARD('Alışveriş listesi',`<div class="ip"><input id="shopitem" maxlength="30" placeholder="Ekmek"></div>${btns([['shopadd','Ekle',1],['shopshow','TV’de göster']])}<div class="list">${shop.map((x,i)=>`<div class="pair"><button class="item" data-a="shopdone:${i}"><span>${x.done?'✓ ':''}${esc(x.t)}</span><em>${x.done?'alındı':'aldım'}</em></button><div class="side"><button data-a="shopdel:${i}">Sil</button></div></div>`).join('')}</div>`)+
+  CARD('Evden çıkarken',`<div class="row">${['Ocak','Ütü','Pencere','Kapı','Anahtar','Işıklar'].map(n=>opt(leave.d==new Date().toDateString()&&(leave.on||[]).includes(n),'leave:'+n,n)).join('')}</div><small>Her gün sıfırlanır.</small>`)+
+  CARD('Misafir modu',`<p>Aile panosu, TV’deki kart ve fotoğraf çerçevesi kaldırılır.</p>${btns([['guest:on','Misafir geldi',1],['guest:off','Misafir gitti']])}`)+
+  '<h2>Çocuk</h2>'+CARD('Soru bil',`<p>Film durur, çarpım sorusu çıkar, çocuk kumandayla cevaplar.</p>${btns([['quiz','Soru sor',1],['replies2','Cevaba bak'],['resume','Filmi devam ettir']])}`)+
+  CARD('Çarpım tablosu',`<div class="row">${[2,3,4,5,6,7,8,9].map(n=>`<button data-a="times:${n}">${n}’ler</button>`).join('')}</div>`)+
+  CARD('Göz molası ve uyku',`${btns([['eyes','30 dk’da bir mola (2 saat)',1],['bed','30 dk sonra uyku vakti'],['teeth','Diş: 2 dk say'],['stopkids','Molayı iptal et']])}`)+
+  CARD('Günün kelimesi',`${btns([['word','TV’de göster',1]])}`)+
+  CARD('Haftalık görev tablosu',`<table class="wk"><tr><th></th>${KIDS.map(d=>`<th>${d}</th>`).join('')}</tr>${WEEKJOBS.map((j,r)=>`<tr><th>${j}</th>${KIDS.map((d,i)=>`<td><button data-a="wk:${r}-${i}">${week[r+'-'+i]?'✓':''}</button></td>`).join('')}</tr>`).join('')}</table>${btns([['wkclear','Yeni hafta']])}`)+
+  CARD('Yıldız ödülü',`<p class="big">${'★'.repeat(Math.min(kids,20))||'Henüz yıldız yok'}${kids>20?' +'+(kids-20):''}</p>${btns([['star:1','Yıldız ver',1],['star:-1','Geri al'],['starshow','TV’de kutla']])}`)+
+  '<h2>TV bakımı</h2>'+CARD('Öncesi ve sonrası',before?`<p>İlk ölçüm: <b>${mb(before.free)}</b> boş.</p>${tvinfo?`<p>Şimdi: <b>${mb(tvinfo.diskFree)}</b> boş.</p>`:''}${btns([['beforenow','Şimdi ölç',1],['beforeset','Baştan başlat']])}`:`<p>Temizlikten önce bir kez ölç.</p>${btns([['beforeset','İlk ölçümü al',1]])}`)+
+  CARD('Yeni uygulama ve en büyükler',`${btns([['appwatch','Kontrol et',1]])}${newApps?`<p><b>${newApps.added.length?'Yeni: '+newApps.added.map(esc).join(', '):'Yeni uygulama yok.'}</b></p>${newApps.big.map(a=>`<div class="kv"><span>${esc(a.name)}</span><b>${mb(a.size/1024)}</b></div>`).join('')}`:''}<small>Kendiliğinden haber vermez; baktığında söyler.</small>`)+
+  CARD('Güvenlik kontrolü',`<p>TV’yi yönetme yetkisi olan programları gösterir.</p>${btns([['security','Kontrol et',1]])}${secure?secure.map(([k,v])=>`<div class="kv"><span>${k}</span><b>${esc(v||'yok')}</b></div>`).join('')+'<small>Bazıları cihazın kendi parçası olabilir. Tanımadığın bir ad görürsen kaldırmadan önce araştır.</small>':''}`)+
+  CARD('Yeni kutuya uygulamaları taşı',`<p>Seçili TV’deki uygulamalarını başka TV’ye kurar (en fazla 15).</p>${list('tvs').length>1?`<div class="row">${list('tvs').filter(h=>h!=Native.host()).map(h=>`<button data-a="move:${h}">.${h.split('.').pop()} adresli TV’ye</button>`).join('')}</div>`:'<p class="dim">Önce iki TV’ye de en az bir kez bağlan.</p>'}<small>Ayarlar ve hesaplar taşınmaz.</small>`)+
+  CARD('Uygulama yedeği',`<p>Kurduğun uygulamaları telefona kopyalar (en fazla 15).</p>${btns([['appsave','Uygulamaları yedekle',1],['appback','Geri yükle']])}<small>Telefonun önbelleği temizlenirse yedek silinir.</small>`)+
+  CARD('Ayar yedeği',`${btns([['backup','Yedeği paylaş',1]])}<textarea id="restore" maxlength="20000" placeholder="Yedeği buraya yapıştır"></textarea>${btns([['restore','Geri yükle']])}`)+
+  '<h2>Kısayollar</h2>'+CARD('Sık açtığın bağlantılar',`<input id="favname" maxlength="20" placeholder="Adı: Haber kanalı"><input id="favurl" maxlength="500" placeholder="https://">${btns([['favadd','Ekle',1]])}<div class="row">${favs.map((x,i)=>`<button data-a="fav:${i}">${esc(x.n)}</button>`).join('')}</div>${favs.length?btns([['favclear','Listeyi sil']]):''}`)+
+  CARD('Sık açtığın TV uygulamaları',`${data?`<div class="row">${data.apps.slice(0,24).map(a=>opt(favApps.some(x=>x.id==a.id),'favapp:'+a.id,esc(a.name))).join('')}</div>`:btns([['scan','Uygulamaları getir']])}<p>Aç:</p><div class="row">${favApps.map(x=>`<button class="main" data-a="open:${esc(x.id)}">${esc(x.n)}</button>`).join('')||'<span class="dim">Yukarıdan seç.</span>'}</div>`)+
+  CARD('Salla, ses kısılsın',btns([['shake',shaking?'Açık — kapat':'Aç',1]]))+
+  CARD('Ana ekrana yardım kısayolu',btns([['shortcut','Kısayol ekle',1]]))},
+ ask:()=>`<h1>Yardım</h1><p class="big">Ne oldu? Birine bas, ben bakayım.</p><div class="list">${PROBS.filter(([k])=>!(TV&&(k=='conn'||k=='note'||k=='msg'))).map(([k,n])=>`<button class="item" data-a="diag:${k}"><span>${n}</span></button>`).join('')}</div>${answer()}<h2>Az önce baktığın sayfa için</h2><div class="list">${(HELPFOR[cameFrom]||[0]).filter(i=>!(TV&&DOCS[i][6])).map(i=>`<button class="item" data-a="showdoc:${i}"><span>${DOCS[i][1]}<small>${DOCS[i][2]}</small></span></button>`).join('')}</div><div class="row"><button data-a="go:docs">Bütün konular</button><button data-a="go:${cameFrom}">Geldiğim sayfaya dön</button></div>`,
+ ev(){if(TV)return `<h1>Ev ve aile</h1><p class="big">Telefona haber yolla.</p>`+CARD('Telefona haber',`${btns([['tvnote:Beni arar mısın?','Beni ara',1],['tvnote:Kapıdayım, açar mısın?','Kapıdayım'],['tvnote:Yemek hazır mı?','Yemek hazır mı?'],['ring','Telefonumu çaldır']])}<small>Telefonda “TV’den bildirim” açık olmalı.</small>`);
+  const tvs=store.get('tvs',[]);
+  return `<h1>Ev ve aile</h1>${connected()?'':ipBox()}<h2>Hemen</h2>`+
+  CARD('Yemek hazır',`<p>Film durur, TV’de büyük yazı çıkar.</p>${btns([['food','Yemek hazır!',1]])}<small>Bazı uygulamalar ve canlı yayın durmayabilir.</small>`)+
+  CARD('Mutfak sayacı',`<p>Süre dolunca TV’de yazar.</p>${btns([['timer:3','3 dk'],['timer:8','8 dk'],['timer:12','12 dk'],['timer:20','20 dk'],['timer:45','45 dk']])}`)+
+  CARD('Bütün TV’lere anons',`<textarea id="anon" maxlength="200" placeholder="Misafir geldi">${esc(draft.anon||'')}</textarea>${btns([['anons',tvs.length>1?tvs.length+' TV’ye gönder':'TV’ye gönder',1]])}<small>Daha önce bağlandığın TV’lerin hepsine gider.</small>`)+
+  CARD('TV’de bağlantı aç',`<p>YouTube ya da internet adresini yapıştır.</p><input id="link" maxlength="500" placeholder="https://" value="${esc(linkText)}">${btns([['openlink','TV’de aç',1]])}`)+
+  '<h2>Takvim</h2>'+CARD('Unutma diye',`<div class="row">${Object.entries(EVK).map(([k,v])=>opt(evKind==k,'evk:'+k,v[0])).join('')}</div><label for="evname">${evKind=='birth'?'Kimin?':'Not (istersen)'}</label><input id="evname" maxlength="60" value="${esc(evName)}">${btns([['evdate',evAt?when(evAt):'Gün ve saat seç',!evAt]])}${evAt?btns([['evsave','Kaydet',1]]):''}<small>${evKind=='visit'?'Randevudan bir gün önce ve bir saat önce hatırlatır.':evKind=='bill'||evKind=='dues'?'Her ay aynı günde hatırlatır.':({year:'Her yıl hatırlatır.',week:'Her hafta aynı gün hatırlatır.',day:'Her gün aynı saatte hatırlatır.'})[EVK[evKind][1]]} Silmek için: Gönder → Bekleyen mesajları göster.</small>`)+
+  '<h2>Çocuk</h2>'+CARD('Görev yaptı, süre kazandı',`${btns(CHORES.map(([n,m])=>[`more:${m}`,`${n} +${m} dk`]))}<small>Önce “TV’m → Çocuk için TV süresi”nden sınır koy.</small>`)+
+  '<h2>Akşam ve acil</h2>'+CARD('Yumuşak uyku',`<p>Ses yavaş yavaş kısılır, sonra TV uykuya geçer.</p>${btns([['fade:15','15 dk'],['fade:30','30 dk'],['fade:60','1 saat'],['cancel','Vazgeç']])}`)+
+  CARD('Acil bilgi kartı',`<p>Aile telefonları, adres, ilaçlar. TV’de kocaman görünür.</p><textarea id="sos" maxlength="300" placeholder="Anne 05.. &#10;Adres: ..">${esc(store.get('sos',''))}</textarea>${btns([['sos','TV’de göster',1]])}<small>Bu bilgi yalnız telefonunda saklanır. Acilde 112’yi ara.</small>`)},
+ docs:()=>{const mine=DOCS.map((d,i)=>[d,i]).filter(([d])=>!(TV&&d[6]));let group='';
+  return `<h1>Neler yapar?</h1><p class="big">Bir konuya bas, adım adım anlatayım.</p>`+mine.map(([[g,t,w,st,tip,to],i])=>{const head=g!=group?`<h2>${group=g}</h2>`:'';
+   return head+`<button class="item doc" data-a="doc:${i}"><span>${t}<small>${w}</small></span><em>${doc==i?'▲':'▼'}</em></button>`+(doc==i?`<div class="card">${st.map((s,n)=>`<p><span class="num">${n+1}</span>${s}</p>`).join('')}<p class="better"><b>Daha iyi olur:</b> ${tip}</p><div class="row"><button class="main" data-a="${to}">Beni oraya götür</button></div></div>`:'')}).join('')},
+ sat:()=>`<h1>Uydu alıcısı</h1><p class="big">Next / Nexstar gibi akıllı olmayan alıcılar. <b>Deneme aşamasında.</b></p>`+
+  CARD('1. Alıcının IP adresi',`<p>Alıcının menüsünde internet ayarlarında yazar.</p><input id="satip" inputmode="decimal" maxlength="15" placeholder="192.168.1.50" value="${esc(store.get('satip',''))}">`)+
+  CARD('2. Kumandayı aç',`<p>Alıcının kendi kumanda sayfası telefonun tarayıcısında açılır.</p>${btns([['satopen','Kumandayı aç',1]])}`)+
+  CARD('3. Cihazı tanıt',`<p>Alıcıyı yalnızca okur, hiçbir şeyini değiştirmez. Çıkan raporu bana gönder; büyük tuşlu kumandayı ona göre yapayım.</p>${btns([['satscan','Cihazı tanı',1]])}${satReport?`<p><b>${esc(satReport.split('\n').slice(1,3).join(' · '))}</b></p>${btns([['satshare','Raporu paylaş',1]])}<small>Şifreye benzeyen yerler gizlenir. Yine de göndermeden önce göz at.</small>`:''}`),
+home(){const h=new Date().getHours(),hi=h<5?'İyi geceler':h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar';
+ if(!TV&&store.get('simple','off')=='on')return `<h1>${hi}</h1>${connected()?'':ipBox()}<div class="giant">${[['go:send','send','Mesaj ve fotoğraf'],['go:remote','remote','Kumanda'],['go:tv','chip','TV’m'],['set:simple:off','home','Bütün özellikler']].map(([a,i,t])=>`<button class="tile" data-a="${a}">${img(i)}<strong>${t}</strong></button>`).join('')}</div>`;
+ return `<h1>${hi}${store.get('name','')?', '+esc(store.get('name','')):''}</h1>${store.get('photo','')?`<img class="myphoto" alt="" src="data:image/jpeg;base64,${store.get('photo','')}">`:''}<p class="big">Ne yapmak istiyorsun?</p>${!TV&&!data?ipBox():storage()}<div class="hero">${TV?'':tile('go:send','send','TV’ye gönder','Mesaj, fotoğraf, ses')}${tile('want:space','clean','Yer açmak','Çöp, video, fotoğraf')}${tile('go:apps','apps','Uygulamalar','Aç, durdur, sil')}${tile('want:media','media','Fotoğraf ve video','Gör, seç, sil')}${tile('trim','speed','Hızlandırmak','Geçici dosyalar')}${tile('go:remote','remote','Kumanda','TV’yi yönet')}${tile('go:tv','chip','TV’m','Bilgi, güncelleme, hız')}${tile('go:ev','voice','Ev ve aile','Sayaç, takvim, anons')}${TV?'':tile('go:more','cyear','Daha fazlası','Aile, çocuk, bakım')}${TV?'':tile('go:screens','media','Tablet ve telefon','Ekran yap, gönder')}${tile('go:test','speed','Test et','İnternet, ses')}${tile('go:all','tools','Tüm özellikler','Grup grup liste')}${tile('go:docs','tools','Neler yapar?','Her şey adım adım')}${tile('help:0','home','İlk kurulum','Resimli anlatım')}${TV?'':tile('go:fix','tools','Sorun çöz','Donma, ses, internet')+tile('go:sat','router','Uydu alıcısı','Next / Nexstar (deneme)')}</div>${TV?'<div class="row" style="margin-top:12px"><button class="main" data-a="go:fix">Bir sorunum var, yardım et</button></div>':''}`},
+send(){const to=connected();return `<div class="banner">${img('send')}<div><h1>TV’ye gönder</h1><p>Film izlenirken bile gönderebilirsin.</p></div></div>${to?'':ipBox()}`+
+ CARD('TV’de nasıl görünsün?',`<div class="row">${[['corner','Köşede'],['big','Büyük'],['full','Tam ekran']].map(([k,n])=>opt(style==k,'style:'+k,n)).join('')}</div><div class="mini ${style}"><i></i></div><p class="dim">${style=='full'?'Ekranın tamamını kaplar, film arkada bekler. TV’de Tamam veya Geri ile kapanır.':'Film durmadan üstünde belirir, biraz sonra kendiliğinden kaybolur.'} Video ve müzik her zaman tam ekran açılır.</p>${style=='full'?'':btns([['dismiss','TV’dekini hemen kapat']])}`)+
+ CARD('Yazılı mesaj',`<div class="grid2">${READY.map((t,i)=>`<button data-a="ready:${i}">${t}</button>`).join('')}</div><label for="msg">Mesajın</label><textarea id="msg" maxlength="300" placeholder="Buraya yaz">${esc(draft.msg)}</textarea>${btns([['listen','🎤 Konuşarak yaz']])}<label for="from">Kimden (istersen)</label><input id="from" maxlength="30" value="${esc(draft.from)}" placeholder="Annen"><p><b>TV’den ne beklersin?</b></p><div class="row">${ASKS.map(([k,n])=>opt(askKind==k,'ask:'+k,n)).join('')}</div><p class="dim">${ASKNOTE[askKind]}</p>${btns([['aloud',draft.aloud=='on'?'✓ TV sesli okusun':'TV sesli okumasın'],['msg','TV’de göster',1]])}<small>Sonra göster (hatırlatma):</small>${btns([['remind:5','5 dk'],['remind:15','15 dk'],['remind:30','30 dk'],['remind:60','1 saat'],['cancel','İptal et']])}`)+
+ CARD('TV’den gelen cevaplar',`${btns([['replies','Cevapları göster',1]])}${replies?(replies.length?replies.slice(0,10).map(r=>`<div class="kv"><span>${esc(r.text)}<small>${new Date(r.t).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</small></span><b>${ANSWER[r.what]||esc(r.what)}</b></div>`).join('')+btns([['noreplies','Cevapları temizle']]):'<p>Henüz cevap yok.</p>'):''}`)+
+ CARD('İyi misin? (her gün)',`<p>Seçtiğin saatte TV’de sorulur: “İyiyim” ya da “Yardım lazım”.</p>${btns([['well:540','09:00'],['well:600','10:00'],['well:1200','20:00']])}<small>Bildirim için “TV’m → TV’den bildirim” kutusunda “Aç”a bas. Evde değilsen bildirim gelmez. Acil durum sistemi değildir.</small>`)+
+ CARD('İlaç takvimi',`<p>“İlaç” seçerek gönderdiğin hatırlatmaların cevapları.</p>${btns([['replies','Takvimi yenile']])}${medDays().map(([d,l])=>`<div class="kv"><span>${d}</span><b>${l.map(r=>(r.what=='took'?'✓ ':'✗ ')+esc(r.text)+' '+new Date(r.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})).join(' · ')}</b></div>`).join('')||'<p class="dim">Kayıt yok.</p>'}`)+
+ CARD('Parmağınla çiz, TV’ye yolla',drawing?`<canvas id="draw" width="640" height="420"></canvas><div class="row">${[['#ffffff','Beyaz'],['#ff9a2e','Turuncu'],['#ff5566','Kırmızı'],['#55e07a','Yeşil']].map(([v,n])=>opt(pen==v,'pen:'+v,n)).join('')}</div>${btns([['senddraw','TV’ye gönder',1],['draw','Baştan']])}`:btns([['draw','Çizim alanını aç',1]]))+
+ CARD('Aile panosu',`<p>Alışveriş, randevu, not. Her satıra bir tane.</p><textarea id="board" maxlength="600" placeholder="Ekmek al&#10;Salı 14.00 doktor">${esc(boardText)}</textarea>${btns([['board:1','TV’de göster',1],['board:0','Sadece kaydet']])}<small>Fotoğraf çerçevesi açıksa köşesinde de görünür.</small>`)+
+ CARD('TV’ye uygulama kur',`<p>Telefondaki bir uygulamayı ya da APK dosyasını TV’ye kurar. TV ayrıca onay istemez.</p>${btns([['phoneapps','Telefondaki uygulamalar',1],['apkfile','APK dosyası seç']])}${phoneApps?phoneApps.map((a,i)=>`<button class="item" data-a="sendapp:${i}"><span>${esc(a.n)}</span></button>`).join('')||'<p class="dim">Uygulama bulunamadı.</p>':''}<small>Telefon uygulamalarının çoğu TV için yapılmadı: açılmayabilir ya da kumandayla kullanılamayabilir. Kurulanı ana ekrandaki “Uygulamalar” bölümünden açabilirsin.</small>`)+
+ CARD('Hazır kutlama kartları',`<div class="grid2">${CARDS.map(([k,n])=>`<button class="tile" data-a="card:${k}">${img(k)}<strong>${n}</strong></button>`).join('')}</div>`)+
+ CARD('Tarihli mesaj',`<p class="dim">Yukarıdaki mesaj, seçtiğin gün ve saatte TV’de çıkar. Doğum günü, ilaç, randevu için.</p>${btns([['when',planAt?'Tarihi değiştir':'Tarih ve saat seç',!planAt]])}${planAt?`<p class="big">${when(planAt)}</p><div class="row">${REPEAT.map(([k,n])=>opt(planRep==k,'rep:'+k,n)).join('')}</div>${btns([['plan','Bu tarihte gönder',1]])}`:''}${btns([['planned','Bekleyen mesajları göster']])}${planned?(planned.length?`<div class="list">${planned.map(p=>`<div class="pair"><div class="item card"><span>${esc(p.text)}<small>${when(p.next)} · ${REPEAT.find(r=>r[0]==p.rep)[1]}</small></span></div><div class="side"><button data-a="unplan:${p.id}">Sil</button></div></div>`).join('')}</div>`:'<p>Bekleyen mesaj yok.</p>'):''}<small>Mesaj TV’de saklanır, telefonun gitse de çalışır. O saatte TV fişte ve açık ya da beklemede olmalı.</small>`)+
+ `<div class="card">${img('voice').replace('<img','<img class="shot"')}<p class="big">Sesli mesaj</p>${recording?`<p class="warn" id="rectime">Kaydediyor… konuş</p><button class="mic rec" data-a="recsend">Bitir ve TV’ye gönder</button>${btns([['recstop','Vazgeç']])}`:`<button class="mic main" data-a="rec">Konuşmaya başla</button><small>En fazla 1 dakika.</small>`}</div>`+
+ CARD('Fotoğraf, video, müzik, dosya',`<div class="grid2"><button class="main" data-a="send:photo">Fotoğraf</button><button class="main" data-a="send:video">Video</button><button data-a="send:audio">Müzik / ses</button><button data-a="send:file">Dosya (İndirilenler’e)</button></div><small>Büyük videoların gitmesi uzun sürebilir. Ekrandaki “Çalışıyor” yazısı kaybolana kadar bekle.</small>`)+
+ CARD('Birden çok fotoğraf',`<p>Seçtiğin fotoğraflar TV’de sırayla gösterilir.</p>${btns([['send:slides','Fotoğrafları seç ve göster',1]])}`)+
+ CARD('Aile fotoğraf çerçevesi',`<p>TV boş kalınca fotoğraflarınız ekran koruyucu olarak döner.</p>${btns([['send:frame','1. Fotoğrafları seç',1],['frame:on','2. Ekran koruyucu yap'],['frame:off','Eskisine dön']])}<small>TV’nin ekran koruyucu ayarını değiştirir. “Eskisine dön” geri alır.</small>`)},
+tv(){const t=tvinfo;return `<div class="banner">${img('chip')}<div><h1>TV’m</h1><p>TV’nin bilgileri ve araçları.</p>${btns([['tvinfo',t?'Yenile':'Bilgileri getir',1],['chart','Yer grafiği']])}</div></div>${connected()?'':ipBox()}`+
+ (t?`<div class="card">${[['Cihaz',t.maker+' '+t.model],['Android sürümü',t.android],['Güvenlik yaması',t.patch||'-'],['Bellek (boş / toplam)',mb(t.ramFree)+' / '+mb(t.ramTotal)],['Depolama (boş / toplam)',mb(t.diskFree)+' / '+mb(t.diskTotal)],['Ne zamandır açık',(t.up>=86400?Math.floor(t.up/86400)+' gün ':'')+Math.floor(t.up%86400/3600)+' saat']].map(([k,v])=>`<div class="kv"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`:'')+chart()+
+ CARD('TV güncellemesi','<p>TV’nin kendi güncelleme ekranını açar. Güncellemeyi TV’nin kendisi yapar. Güncelleme sırasında fişi çekme.</p>'+btns([['update','Güncelleme ekranını aç',1]]))+
+ CARD('Uyku zamanlayıcı','<p>Süre dolunca TV uykuya geçer.</p>'+btns([['sleep:15','15 dk'],['sleep:30','30 dk'],['sleep:60','1 saat'],['sleep:90','1,5 saat'],['sleep:0','Kapat']]))+
+ (TV?'':CARD('TV ekranını gör',(shot?`<img class="shot" alt="" src="data:image/jpeg;base64,${shot.data}">`+btns([['save:'+shot.path,'Telefona kaydet']]):'')+btns([['live',live?'İzlemeyi durdur':'Canlı izle',1],['shot','Tek görüntü al']])+'<small>Görüntü birkaç saniyede bir yenilenir. Bakarken TV’de “Ekran izleniyor” yazar. Film uygulamaları siyah çıkabilir.</small>')+
+ CARD('Çocuk için TV süresi',`<p>Günlük süre dolunca TV’nin ekranı kapatılır.</p>${guard&&guard.limit?`<p class="big">Bugün ${guard.used} dk kullanıldı / ${guard.limit+guard.extra} dk</p>`:guard?'<p>Sınır kapalı.</p>':''}${btns([['guard:-1','Durumu göster'],['guard:60','1 saat'],['guard:120','2 saat'],['guard:180','3 saat'],['more:30','+30 dk ver'],['guard:0','Sınırı kapat']])}<small>Telefon yoksa: kumandada Geri tuşunu 10 saniye basılı tutunca 1 saat açılır. Bunu çocuğa söyleme.</small>`)+
+ CARD('Ders saati',`<p>Seçtiğin saatlerde TV ekranı kapalı kalır.</p>${rules&&rules.from>=0?`<p class="big">${hm(rules.from)} – ${hm(rules.to)}</p>`:rules?'<p>Kapalı.</p>':''}${btns([['lesson:960|1080','16:00 – 18:00'],['lesson:1080|1200','18:00 – 20:00'],['lesson:1320|420','Gece 22 – 07'],['lesson:-1|-1','Kapat']])}<small>Telefon yoksa: Geri tuşunu 10 saniye basılı tut, 1 saat açılır.</small>`)+
+ CARD('Gece ses sınırı',`<p>22:00 – 07:00 arası ses belli düzeyin üstüne çıkmaz.</p>${rules?`<p class="big">${rules.vol?'En çok %'+rules.vol:'Kapalı'}</p>`:''}${btns([['vol:30','%30'],['vol:50','%50'],['vol:0','Kapat']])}<small>Sesi televizyonun kendi kumandasıyla ayarlıyorsan işe yaramayabilir.</small>`)+
+ CARD('Ezan vakti hatırlatması',`<p>Vakit gelince TV’nin köşesinde küçük bir kart çıkar. Şehrini seç:</p><div class="row">${CITIES.map(c=>opt(store.get('city','')==c,'ezan:'+c,({Istanbul:'İstanbul',Izmir:'İzmir',Diyarbakir:'Diyarbakır',Eskisehir:'Eskişehir'})[c]||c)).join('')}${opt(false,'ezan:','Kapat')}</div><small>Vakitler aladhan.com’dan (Diyanet yöntemi, deneme aşamasında) alınır. İlk günlerde Diyanet takvimiyle karşılaştır.</small>`)+
+ CARD('TV’den bildirim ve telefon bulucu',`<p>Açınca TV’deki cevaplar (İyiyim, Yardım lazım, İçtim…) telefonuna bildirim olarak gelir. TV’deki “Telefonumu çaldır” da çalışır.</p>${btns([['finder:on','Aç',1],['finder:off','Kapat']])}<small>Yalnızca aynı ev Wi-Fi’sinde çalışır. Pil tasarrufu durdurabilir; telefonun adresi değişirse yeniden “Aç”a bas.</small>`)+
+ CARD('Haftalık rapor',`${btns([['weekly','Raporu hazırla',1]])}${weekly?weekly.map(([k,v])=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`).join(''):''}`)+
+ CARD('Evde değilken bağlanmak',`<p>Telefona ve TV’ye ücretsiz <b>Tailscale</b> uygulamasını kur, ikisinde aynı hesapla giriş yap.</p><p>Tailscale’de TV’nin yanında <b>100.</b> ile başlayan adres yazar. Ayarlar’da “Adresim farklı”ya basıp onu yaz.</p><small>Modemden kapı (port) açma. TV’yi yabancılar ele geçirebilir.</small>`))+
+ `<div class="card">${img('speed').replace('<img','<img class="shot"')}<p class="big">İnternet hızı${mbps!==null?': '+String(mbps).replace('.',',')+' Mbps':''}</p><p>${TV?'TV’nin':'Telefonun'} hızını ölçer. 10 MB veri indirir (speed.cloudflare.com).</p>${btns([['speed','Hızı ölç',1]])}</div>`+
+ (TV?CARD('Telefonumu bul',btns([['ring','Telefonumu çaldır',1]])):'')+CARD('Yeniden başlat','<p>TV donuyorsa işe yarar.</p>'+btns([['reboot','TV’yi yeniden başlat']]))},
+clean(){if(!fileList)return `<div class="banner">${img('clean')}<div><h1>Temizlik</h1><p>Cihazdaki bütün dosyalarını listeleyeceğim. Sistem dosyaları gösterilmez.</p><button class="main" data-a="files">Her şeyi listele</button></div></div>`;
+ const list=tab=='dupe'?(dupes||[]):fileList.filter(CATS.find(c=>c[0]==tab)[2]),chosen=fileList.filter(f=>sel.has(f.path));
+ return `<h1>Temizlik</h1><div class="row">${CATS.map(([k,n,f])=>opt(tab==k,'tab:'+k,k=='dupe'?n:`${n} (${fileList.filter(f).length})`)).join('')}</div>${tab=='junk'?'<div class="row"><button data-a="trim">Uygulama önbelleklerini temizle</button></div>':''}${tab=='down'||tab=='all'?'<p class="warn">Dikkat: bazı dosyaları uygulamalar kullanıyor olabilir. Adını tanımadığın dosyayı silme.</p>':''}${tab=='dupe'?`<p class="dim">${dupes?'Aynı dosyanın fazladan olanlarını sil. İlk kopya kalsın.':'Aynı içerikli dosyaları arar.'}</p><div class="row"><button class="main" data-a="dupes">Kopyaları ara</button>${dupes&&dupes.length?'<button data-a="selextra">Fazlalıkları işaretle</button>':''}</div>`:''}<p class="dim">İstediğine basıp işaretle.${TV?'':' “Al” düğmesi dosyayı telefona kopyalar.'} Bu listede ${mb(size(list))} var.</p><div class="row">${list.length&&tab!='dupe'?'<button data-a="selall">Listedekilerin hepsini işaretle</button>':''}<button data-a="files">Yenile</button></div><div class="list">${list.slice(0,200).map(f=>`<div class="pair"><button class="item${sel.has(f.path)?' on':''}" aria-pressed="${sel.has(f.path)}" data-a="pick:${fileList.findIndex(q=>q.path==f.path)}"><span class="box">${sel.has(f.path)?'✓':''}</span><span>${esc(f.path.split('/').pop())}<small>${f.group?(f.extra?'FAZLA KOPYA · ':'ASIL · '):''}${esc(f.path.replace('/sdcard/',''))}</small></span><em>${mb(f.size/1024)}</em></button><div class="side">${/^(jpe?g|png|webp|gif)$/.test(ext(f.path))?`<button data-a="see:${fileList.findIndex(q=>q.path==f.path)}">Gör</button>`:''}${TV?'':`<button data-a="get:${fileList.findIndex(q=>q.path==f.path)}">Al</button>`}</div></div>`).join('')||'<p>Burada dosya yok.</p>'}</div>${list.length>200?`<p class="dim">En büyük 200 dosya gösteriliyor. ${list.length-200} dosya daha var.</p>`:''}${chosen.length?`<div class="sticky"><button class="main" data-a="delsel">Seçilenleri sil (${chosen.length} dosya, ${mb(size(chosen))})</button></div>`:''}`},
+apps(){if(!data)return `<div class="banner">${img('apps')}<div><h1>Uygulamalar</h1><p>Silinebilecek uygulamaları listeleyeyim.</p><button class="main" data-a="scan">Listele</button></div></div>`;
+ const row=a=>`<div class="pair"><button class="item" data-a="rm:${esc(a.id)}"><span>${esc(a.name)}${careful(a)?'<b class="tag care">DİKKAT</b>':'<b class="tag">GÜVENLİ</b>'}<small>${esc(a.why)}${a.size?' · '+mb(a.size/1024):''}</small></span><em>Kaldır</em></button><div class="side"><button data-a="open:${esc(a.id)}">Aç</button><button data-a="halt:${esc(a.id)}">Durdur</button></div></div>`,s=data.apps.filter(a=>a.safe),u=data.apps.filter(a=>!a.safe);
+ return `<h1>Uygulamalar</h1>${storage()}${lastRemoved?`<div class="row"><button class="main" data-a="back:${esc(lastRemoved)}">Son kaldırdığımı geri al</button></div>`:''}<p class="dim">${data.locked} sistem parçası kilitli. Gösterilmez, silinemez.</p><h2>Hazır gelenler, güvenle kaldırılabilir (${s.length})</h2><div class="list">${s.map(row).join('')||'<p>Temiz.</p>'}</div><h2>Senin yüklediklerin (${u.length})</h2><div class="list">${u.map(row).join('')||'<p>Yok.</p>'}</div>`+(data.removed.length?`<h2>Geri yüklenebilir (${data.removed.length})</h2><div class="list">${data.removed.map(a=>`<button class="item" data-a="back:${esc(a.id)}"><span>${esc(a.name)}</span><em>Geri yükle</em></button>`).join('')}</div>`:'')},
+remote(){if(!TV){return `<div class="rc"><div class="grip"></div><div class="top"><button class="" data-a="key:power" data-k="power" aria-label="Aç / Kapat"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.5 6.5a8 8 0 1011 0"/></svg></button><button class="" data-a="key:settings" data-k="settings" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button><button class="" data-a="key:wifi" data-k="wifi" aria-label="Wi-Fi"><svg viewBox="0 0 24 24"><path d="M3 9a14 14 0 0118 0M6 13a9 9 0 0112 0M9.5 16.5a4 4 0 015 0M12 20h.01"/></svg></button></div><div class="dp"><button class="u" data-a="key:up" data-k="up" aria-label="Yukarı"><svg viewBox="0 0 24 24"><path d="M7 14l5-5 5 5"/></svg></button><button class="l" data-a="key:left" data-k="left" aria-label="Sol"><svg viewBox="0 0 24 24"><path d="M14 7l-5 5 5 5"/></svg></button><button class="ok" data-a="key:ok" data-k="ok" aria-label="Tamam">OK</button><button class="r" data-a="key:right" data-k="right" aria-label="Sağ"><svg viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg></button><button class="d" data-a="key:down" data-k="down" aria-label="Aşağı"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button></div><div class="tri"><button class="" data-a="key:back" data-k="back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button><button class="" data-a="key:home" data-k="home" aria-label="Ana ekran"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></button><button class="" data-a="key:menu" data-k="menu" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button></div><div class="rock"><div><button class="" data-a="key:volup" data-k="volup" aria-label="Ses artır">+<small>SES</small></button><button class="" data-a="key:voldown" data-k="voldown" aria-label="Ses azalt">−<small>SES</small></button></div><div><button class="" data-a="key:play" data-k="play" aria-label="Oynat ve durdur"><svg viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM19 5v14"/></svg></button><button class="" data-a="key:mute" data-k="mute" aria-label="Sessiz"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></svg></button></div><div><button class="" data-a="key:next" data-k="next" aria-label="Sonraki">»<small>İLERİ</small></button><button class="" data-a="key:prev" data-k="prev" aria-label="Önceki">«<small>GERİ</small></button></div></div><div class="pill"><button class="" data-a="key:youtube" data-k="youtube" aria-label="YouTube">YouTube</button><button class="" data-a="key:voxora" data-k="voxora" aria-label="Voxora">Voxora</button><button class="" data-a="key:files" data-k="files" aria-label="Dosyalar">Dosyalar</button></div></div><div class="card"><p class="big">Yazı gönder</p><input id="txt" maxlength="100" placeholder="Türkçe harf kullanma"><div class="row"><button data-a="key:text">Gönder</button><button data-a="key:del">Sil</button><button data-a="key:enter">Giriş</button></div></div>`}
+ const on=remote&&remote.on;return `<div class="banner">${img('remote')}<div><h1>Telefon kumandası</h1><p>Telefonun tarayıcısı kumanda olur.</p><button class="main" data-a="remote:${on?'off':'on'}">${on?'Kumandayı kapat':'Kumandayı aç'}</button></div></div>`+(on?`<div class="card"><p>1. Telefonda tarayıcıya bunu yaz:</p><p class="big">${esc(remote.url||'Wi-Fi yok')}</p><p>2. Sonra bu PIN’i yaz:</p><div class="pin">${esc(remote.pin)}</div></div>`:'<p class="dim">Yalnızca ev ağında aç.</p>')},
+guide(){const [t,d,pic]=STEPS[step];return `<h1>İlk kurulum</h1><p class="dim">Adım ${step+1} / ${STEPS.length}</p><div class="bar"><i style="width:${(step+1)/STEPS.length*100}%"></i></div><div class="card step"><div><p><span class="num">${step+1}</span><span class="big">${t}</span></p><p>${d}</p></div>${pic}</div><div class="row"><button data-a="say">Sesli oku</button>${step?'<button data-a="step:-1">Geri adım</button>':''}<button class="main" data-a="${step<STEPS.length-1?'step:1':'go:home'}">${step<STEPS.length-1?'Yaptım, sonraki':'Bitti, başla'}</button></div><small>Resimler örnektir. Menü adları cihazına göre biraz farklı olabilir.</small>`},
+fix(){const P={slow:['Donuyor / yavaş',['Geçici dosyaları temizle.','Depoda en az 500 MB boş yer aç.','TV’yi yeniden başlat.'],[['trim','Geçici dosyaları temizle'],['want:space','Yer aç'],['reboot','Yeniden başlat']]],
+ full:['Yer kalmadı',['Önce çöp ve videolara bak.','Kullanmadığın uygulamaları kaldır.'],[['want:space','Dosyaları listele'],['go:apps','Uygulamalar']]],
+ sound:['Ses gelmiyor',['Sessiz tuşuna bir kez bas.','Sesi birkaç kez artır.','HDMI kablosunu ve televizyonun sesini kontrol et.'],[['key:mute','Sessizi aç / kapat'],['key:volup','Sesi artır']]],
+ net:['İnternet yavaş / yok',['Modemi 30 saniye kapatıp aç.','Wi-Fi ayarını kontrol et.','TV’yi modeme yaklaştır.'],[['key:wifi','Wi-Fi ayarlarını aç'],['reboot','TV’yi yeniden başlat']]],
+ app:['Uygulama açılmıyor',['Geçici dosyaları temizle.','TV’yi yeniden başlat.','Olmazsa uygulamayı Play Store’dan güncelle.'],[['trim','Geçici dosyaları temizle'],['reboot','Yeniden başlat']]]};
+ const x=P[problem];return `<div class="banner">${img(problem=='net'?'router':'tools')}<div><h1>Sorun çöz</h1><p class="big">Neyin var?</p></div></div><div class="row">${Object.keys(P).map(k=>opt(problem==k,'problem:'+k,P[k][0])).join('')}</div>`+(x?`<div class="card">${x[1].map((t,i)=>`<p><span class="num">${i+1}</span>${t}</p>`).join('')}<div class="row">${x[2].map(([a,t])=>`<button data-a="${a}">${t}</button>`).join('')}<button data-a="say">Sesli oku</button></div></div>`:'')},
+settings(){const c=(k,d,list)=>`<div class="row">${list.map(([v,n])=>opt(store.get(k,d)==v,`set:${k}:${v}`,n)).join('')}</div>`,h=store.get('log',[]);
+ const pin=store.get('pin','');return `<h1>Ayarlar</h1>${TV?'':'<h2>TV bağlantısı</h2>'+ipBox()}<h2>Silme kilidi</h2><p class="dim">${pin?'Kilit açık. Silmek ve kaldırmak için şifre istenir.':'Evdeki başkaları yanlışlıkla silmesin diye 4 rakam belirle. Unutursan uygulama verisini silmen gerekir.'}</p>${pin?btns([['unpin','Kilidi kaldır']]):`<div class="ip"><input id="newpin" inputmode="numeric" maxlength="4" placeholder="1234"></div>${btns([['setpin','Kilidi aç',1]])}`}<h2>Sana özel</h2><p><label for="myname">Adın</label><input id="myname" maxlength="20" value="${esc(store.get('name',''))}" placeholder="Adını yaz"></p>${TV?'':btns([['myphoto',store.get('photo','')?'Aile fotoğrafını değiştir':'Aile fotoğrafı seç'],['nophoto','Fotoğrafı kaldır']])}<p class="dim">Kendi rengin</p>${c('accent','',[['','Temanınki'],['#ff5a7a','Gül'],['#ffd23f','Sarı'],['#5ee07a','Yeşil'],['#4fc3ff','Mavi'],['#c79bff','Lila']])}<h2>Sık kullandıklarım</h2><p class="dim">Ana ekranda en çok bastığın üstte durur.</p>${c('freq','on',[['on','Üstte dursun'],['off','Yerleri değişmesin']])}<h2>Tema</h2>${c('theme','voxora',[['voxora','Voxora'],['gece','Gece Mavisi'],['kadife','Kızıl Kadife'],['orman','Orman'],['neon','Neon'],['altin','Altın'],['okyanus','Okyanus'],['mor','Mor Gece'],['komur','Kömür'],['kumsal','Kumsal'],['gunduz','Gündüz'],['kontrast','Yüksek Kontrast']])}<h2>Yazı boyutu</h2>${c('size','1',[['1','Normal'],['1.15','Büyük'],['1.3','Çok büyük'],['1.45','Dev']])}<div class="row"><button data-a="go:fix">Sorun çöz</button><button data-a="help:0">İlk kurulum rehberi</button></div>${TV?'':`<h2>Büyükler için sade mod</h2><p class="dim">Ana ekranda dört dev düğme.</p>${c('simple','off',[['off','Kapalı'],['on','Açık']])}`}<h2>Açılış analizi</h2>${c('boot','on',[['on','Açık'],['off','Kapalı']])}<h2>Hareket</h2>${c('motion','on',[['on','Açık'],['off','Kapalı']])}<h2>Liste görünümü</h2>${c('view','rows',[['rows','Satır'],['cards','Kart']])}${TV?`<h2>Depo uyarısı</h2><div class="row">${[[0,'Kapalı'],[300,'300 MB'],[500,'500 MB'],[1000,'1 GB']].map(([v,n])=>opt(limit==v,'limit:'+v,n)).join('')}</div>`:''}<h2>Raporlar</h2>${h.length?h.map(x=>`<div class="card">${esc(x.text)}<small>${esc(x.t)}</small></div>`).join('')+'<div class="row">'+(TV?'':'<button data-a="sharelog">Raporu gönder</button>')+'<button data-a="clearlog">Raporları sil</button></div>':'<p class="dim">Henüz temizlik yapılmadı.</p>'}<h2>Hakkında</h2><div class="card"><b>Voxora TV Box</b><p class="dim">Güncellemeler Voxora ile birlikte gelir.</p><p>Yenilikler: arama; tek tuşla ayar açma; Telefon, Tablet ve TV Box modları; “İçinde neler var?” kartı; ekranları otomatik bulma, internet ve ses testi, hareketli kartlar; tablet ya da ikinci telefon ekran olabiliyor; canlı yardımcı; “Tüm özellikler” listesi; “Daha fazlası” sayfası (sabah kartı, oylama, alışveriş listesi, çocuk oyunları, güvenlik kontrolü, taşıma, yedek, kısayollar); her yerde “?” yardımcısı, Ev ve aile sayfası (yemek hazır, sayaç, takvim, anons, görev, yumuşak uyku, acil kart), HD resimler; TV cevapları telefona bildirim, sana özel açılış, sık kullandıkların üstte; “Neler yapar?” rehberi, 6 yeni tema; telefondaki uygulamayı TV’ye kurma; uydu alıcısı sayfası (deneme); İyi misin sorusu, ilaç takvimi, aile panosu, çizim gönderme, telefon bulucu, ezan vakti, ders saati, gece ses sınırı, haftalık rapor, sade mod; TV’den cevap, İçtim ve Acil mesaj; konuşarak yazma; kutlama kartları; slayt ve fotoğraf çerçevesi; canlı izleme; TV süresi; dışarıdan bağlanma; mesaj, fotoğraf ve sesli mesaj artık filmin üstünde (Köşede, Büyük ya da Tam ekran); tarihli ve tekrarlayan mesaj; hata olunca sebebini anlatan kart; TV’ye tam ekran mesaj, fotoğraf, video, müzik ve sesli mesaj; hatırlatma ve uyku zamanlayıcı; TV bilgisi ve yer grafiği; TV güncelleme ekranı; ekran görüntüsü; dosya gönderme ve alma; uygulama açma/durdurma; internet hızı; silme kilidi; birden fazla TV; yeni fotoğraf gerçekliğinde görseller.</p><p>Gizlilik: kişisel bilgi toplanmaz. Gönderdiklerin yalnız ev ağındaki TV’ne gider. Mikrofon yalnız sen sesli mesaj kaydederken açılır. İnternet yalnız hız ölçümünde (Cloudflare) ve açarsan ezan vakti için (aladhan.com, yalnız şehir adı) kullanılır.</p><p>Uygulama güncellemeleri henüz kendiliğinden denetlenmez.</p><p>Sorumluluk: kritik parçalar kilitlidir ve silmeden önce uyarılırsın. Yine de her cihaz farklıdır; emin olmadığın şeyi silme.</p></div>`}};
+function apply(){document.documentElement.dataset.theme=store.get('theme','voxora');document.documentElement.style.setProperty('--z',store.get('size','1'));const ac=store.get('accent',''),st=document.documentElement.style;if(ac){st.setProperty('--acc',ac);st.setProperty('--on','#161000')}else{st.removeProperty('--acc');st.removeProperty('--on')}document.body.className=(TV?'':'phone ')+store.get('view','rows')+(store.get('motion','on')=='on'?' moving':'')}
+function draw(){const f=document.activeElement,k=f&&f.dataset&&f.dataset.a,all=[...document.querySelectorAll('main button')],n=all.indexOf(f),inNav=f&&f.closest('nav'),top=$('main').scrollTop;
+ $('nav').innerHTML='<div class="logo">Voxora <b>TV</b></div>'+PAGES.map(([p,t])=>`<button data-a="go:${p}"${page==p?' aria-current="page"':''}${!TV&&p=='remote'?' class="orb3" aria-label="Kumanda"':''}>${!TV&&p=='remote'?img('remote'):icon(p)}<span>${t}</span></button>`).join('');
+ const old=$('#draw'),keep=old&&page=='send'&&strokes?old:null;
+ $('main').innerHTML=V[page]();if(keep&&$('#draw'))$('#draw').replaceWith(keep);else setupCanvas();
+ const hero=page=='home'&&store.get('freq','on')=='on'&&$('main .hero');if(hero){const u=store.get('uses',{});[...hero.children].map((e,i)=>[e,u[e.dataset.a]||0,i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).forEach(x=>hero.appendChild(x[0]))}
+ $('main').scrollTop=top;
+ if($('#dlg').style.display=='flex')return;
+ if(inNav){$('nav [aria-current]').focus();return}
+ const now=[...document.querySelectorAll('main button')],t=now.find(b=>b.dataset.a===k)||(n>=0&&now[Math.min(n,now.length-1)]);if(t)t.focus();else first()}
+async function go(p){page=p;$('main').scrollTop=0;document.activeElement&&document.activeElement.blur();draw();first();
+ if(p=='remote'&&TV){remote=await call('remote','');draw()}
+ if(p=='settings'&&TV){const r=await call('limit','');limit=r.limit;draw()}}
+async function extra(c,v,a){
+ if(c=='ready'){draft.msg=READY[v];draw();return true}
+ if(c=='aloud'){draft.aloud=draft.aloud=='on'?'off':'on';store.set('aloud',draft.aloud);draw();return true}
+ if(c=='when'){const r=await call('when');if(r.at){planAt=r.at;draw()}return true}
+ if(c=='rep'){planRep=v;draw();return true}
+ if(c=='planned'){await loadPlanned();return true}
+ if(c=='unplan'){ask('Bu mesaj silinsin mi?','Artık TV’de çıkmayacak.','Sil',async()=>{const r=await call('unplan',v);if(!fail(r))await loadPlanned()});return true}
+ if(c=='myphoto'){const r=await call('pick','myphoto');if(!r.cancel&&!fail(r)&&r.ok){store.set('photo',r.data);draw()}return true}
+ if(c=='nophoto'){store.set('photo','');draw();return true}
+ if(await extra4(c,v,a))return true;
+ if(c=='doc'){doc=doc==+v?-1:+v;draw();return true}
+ if(await extra72(c,v))return true;
+ if(await extraNew(c,v))return true;
+ if(await extraBud(c,v))return true;
+ if(await extraHelp(c,v,a))return true;
+ if(await extraMore(c,v,a))return true;
+ if(await extraSat(c))return true;
+ if(await extraApps(c,v))return true;
+ if(c=='ask'){askKind=v;store.set('ask',v);draw();return true}
+ if(c=='listen'){const r=await call('listen');if(r.text){draft.msg=(draft.msg?draft.msg+' ':'')+r.text;draft.msg=draft.msg.slice(0,300);draw()}else if(r.ok===false)ask('Konuşarak yazma yok','Bu telefonda ses tanıma bulunamadı. Klavyedeki mikrofonu da kullanabilirsin.');return true}
+ if(c=='replies'){await loadReplies();return true}
+ if(c=='noreplies'){const r=await call('noreplies');if(!fail(r)){replies=[];draw()}return true}
+ if(c=='card'){if(!connected()){ask('TV seçilmedi','Önce TV’nin IP adresini yaz.');return true}await sendStyle();const r=await call('card',v);needTv(r,()=>act(a));return true}
+ if(c=='frame'){const r=await call('frame',v);if(r.need){needTv(r,()=>act(a));return true}if(!fail(r))ask('Tamam',v=='on'?'Ekran koruyucu olarak ayarlandı. TV bir süre boş kalınca başlar.':'Eski ekran koruyucuya dönüldü.');return true}
+ if(c=='guard'||c=='more'){if(!connected()){ask('TV seçilmedi','Önce TV’nin IP adresini yaz.');return true}const go=async()=>{const r=await call('guard',c=='more'?'-1|'+v:v+'|0');if(r.need){needTv(r,()=>act(a));return}if(fail(r))return;if(r.ok){guard=r;draw()}else ask('Olmadı','TV bunu kabul etmedi.')};if(c=='guard'&&+v>0)ask('TV süresi sınırlansın mı?',`Günde ${v/60} saat dolunca TV ekranı kapatılacak.`,'Sınırla',go);else await go();return true}
+ if(c=='live'){live=!live;draw();if(live)liveTick();return true}
+ if(c=='style'){style=v;store.set('style',v);await sendStyle();draw();return true}
+ if(c=='dismiss'){const r=await call('dismiss');fail(r);return true}
+ if(['msg','remind','plan','send','rec','card'].includes(c)&&connected())await sendStyle();
+ if(c=='msg'||c=='remind'||c=='plan'){const t=draft.msg.trim();if(!t){ask('Mesaj boş','Önce bir mesaj yaz ya da hazırlardan seç.');return true}if(!connected()){ask('TV seçilmedi','Önce TV’nin IP adresini yaz.');return true}
+  store.set('from',draft.from);const m=b64(t),f=b64(draft.from.trim());
+  if(c=='plan'){if(planRep=='once'&&planAt<=Date.now()){ask('Saat geçmiş','İleri bir tarih ve saat seç.');return true}const r=await call('plan',`${planAt}|${planRep}|${m}|${f}|${draft.aloud=='on'?1:0}`);if(r.ok){planned=null;ask('Kuruldu',`Mesaj ${when(planAt)} tarihinde TV’de çıkacak.`);return true}needTv(r,()=>act(a));return true}const r=await call(c,c=='msg'?`${m}|${f}|${draft.aloud=='on'?1:0}`:`${v}|${m}|${f}`);
+  if(c=='remind'&&r.ok){planned=null;ask('Kuruldu',`${v} dakika sonra TV’de görünecek. TV o sırada açık ya da beklemede olmalı.`);return true}needTv(r,()=>act(a));if(r.ok&&c=='msg'&&askKind!='none'){pollLeft=20;poll()}return true}
+ if(c=='cancel'){const r=await cancelShort(list('reminded'));if(!fail(r)){store.set('reminded',[]);ask('İptal edildi','Kısa hatırlatmalar ve uyku zamanlayıcı iptal edildi. Takvime yazdıkların duruyor.')}return true}
+ if(c=='send'){if(!connected()){ask('TV seçilmedi','Önce TV’nin IP adresini yaz.');return true}const r=await call('pick',v);if(v=='frame'&&r.ok){ask('Gönderildi',r.count+' fotoğraf TV’ye kondu. Şimdi “Ekran koruyucu yap”a bas.');return true}if(v=='file'&&r.ok){ask('Gönderildi','Dosya TV’nin İndirilenler klasöründe.');return true}needTv(r,()=>act(a));return true}
+ if(c=='rec'){if(!connected()){ask('TV seçilmedi','Önce TV’nin IP adresini yaz.');return true}const r=await call('rec','start');if(r.ok){recording=Date.now();draw();recTimer=setInterval(()=>{const e=$('#rectime'),n=Math.round((Date.now()-recording)/1000);if(e)e.textContent='Kaydediyor… '+n+' sn';if(n>=60)act('recsend')},500)}else ask('Mikrofon',r.permission?'Ekranda çıkan soruda “İzin ver” de, sonra tekrar bas.':'Mikrofon açılamadı.');return true}
+ if(c=='recsend'||c=='recstop'){clearInterval(recTimer);recording=0;draw();const r=await call('rec',c=='recsend'?'send':'drop');if(c=='recsend'){if(r.ok===false&&!r.need)ask('Gönderilemedi','Kayıt çok kısa olabilir.');else needTv(r,()=>ask('Tekrar kaydet','Uygulama kuruldu. Sesli mesajını yeniden kaydet.'))}return true}
+ if(c=='tvinfo'){const r=await call('tvinfo');if(!fail(r)){tvinfo=r;saveTv();draw()}return true}
+ if(c=='chart'){if(!data&&!await scan())return true;if(!fileList)await loadFiles();draw();return true}
+ if(c=='update'){const r=await call('update');if(fail(r))return true;ask(r.ok?'TV ekranına bak':'Açılamadı',r.ok?(r.direct?'Güncelleme ekranı açıldı. Kumandayla devam et.':'“Hakkında” ekranı açıldı. Oradan “Sistem güncellemesi”ni seç.'):'Bu cihazda ekran açılamadı. Ayarlar, Cihaz Tercihleri, Hakkında yolunu dene.');return true}
+ if(c=='sleep'){const r=await call('sleep',v);if(!fail(r))ask('Tamam',+v?`TV ${v} dakika sonra uykuya geçecek.`:'Zamanlayıcı kapatıldı.');return true}
+ if(c=='shot'){const r=await call('shot');if(!fail(r)){if(r.ok){shot={path:r.path,data:r.data.replace(/[^A-Za-z0-9+/=]/g,'')};draw()}else needTv({need:true},()=>act(a))}return true}
+ if(c=='save'||c=='get'){const path=c=='save'?v:fileList[v].path,r=await call('save',path);if(!fail(r)&&!r.cancel)ask(r.ok?'Kaydedildi':'Alınamadı',r.ok?'Dosya telefonunda seçtiğin yere kopyalandı.':'Dosya kopyalanamadı.');return true}
+ if(c=='speed'){const r=await call('speed');if(r.ok){mbps=r.mbps;draw()}else ask('Ölçülemedi','İnternet bağlantısını kontrol et.');return true}
+ if(c=='open'||c=='halt'){const r=await call(c=='open'?'launch':'stop',v);if(!fail(r))ask(r.ok?(c=='open'?'Açıldı':'Durduruldu'):'Olmadı',r.ok?'TV ekranına bak.':'Cihaz bunu kabul etmedi.');return true}
+ if(c=='setpin'){const p=$('#newpin').value;if(!/^\d{4}$/.test(p))ask('4 rakam yaz','Örnek: 2580');else{store.set('pin',p);draw();ask('Kilit açık','Şifreyi unutma.')}return true}
+ if(c=='unpin'){askPin(()=>{store.set('pin','');draw()});return true}
+ if(c=='sharelog'){call('share','Voxora TV Box raporu\n'+store.get('log',[]).map(x=>x.t+' - '+x.text).join('\n'));return true}
+ return false}
+const sendStyle=()=>call('style',style+'|'+(draft.from.trim()?b64(draft.from.trim()):'')+'|'+askKind);
+const unit=(h,m)=>h*60+m,hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const nextAt=m=>{const d=new Date();d.setHours(Math.floor(m/60),m%60,0,0);if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);return d.getTime()};
+const CITIES=['Istanbul','Ankara','Izmir','Bursa','Antalya','Adana','Konya','Gaziantep','Kayseri','Samsun','Trabzon','Erzurum','Diyarbakir','Eskisehir','Mersin','Kocaeli'];
+let rules=null,drawing=false,strokes=0,pen='#ffffff',weekly=null,boardText=store.get('board','');
+function medDays(){const days={};(replies||[]).forEach(r=>{if(!['took','medlater','mednone'].includes(r.what))return;const d=new Date(r.t).toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'});(days[d]=days[d]||[]).push(r)});return Object.entries(days).slice(0,14)}
+function setupCanvas(){const c=$('#draw');if(!c)return;const x=c.getContext('2d');x.fillStyle='#0a1430';x.fillRect(0,0,c.width,c.height);x.lineCap='round';x.lineJoin='round';x.lineWidth=7;let last=null;
+ const at=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+ c.onpointerdown=e=>{e.preventDefault();last=at(e);c.setPointerCapture(e.pointerId)};
+ c.onpointermove=e=>{if(!last)return;const p=at(e);x.strokeStyle=pen;x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();last=p;strokes++};
+ c.onpointerup=c.onpointercancel=()=>{last=null}}
+const ASKS=[['none','Sadece göster'],['reply','Cevap iste'],['med','İlaç: “İçtim” iste'],['urgent','ACİL']];
+const ASKNOTE={none:'Mesaj görünür, biraz sonra kaybolur.',reply:'TV’de Tamam, Geliyorum, Sonra düğmeleri çıkar. Kumanda bu karta geçer; film devam eder.',med:'TV’de “İçtim” ve “10 dk sonra” düğmeleri çıkar. “Sonra” denirse 10 dakika sonra yine sorar.',urgent:'Ekran kırmızı yanıp söner, ses çalar, mesaj okunur. Biri Tamam’a basana kadar durur (en çok 10 dakika).'};
+const ANSWER={medlater:'İlaç: 10 dk sonra',mednone:'İlaç: cevap yok',wellnone:'⚠ İyi misin: cevap yok',fine:'✓ İyiyim',help:'⚠ YARDIM LAZIM',ok:'✓ Tamam, gördüm',coming:'✓ Geliyorum',took:'✓ İçtim',later:'Sonra',none:'Cevap vermedi'};
+const CARDS=[['cbirth','Doğum günü'],['cbayram','Bayram'],['cyear','Yılbaşı'],['clove','Seni seviyorum']];
+async function loadReplies(quiet){const r=await call('replies');if(quiet?r.error!==undefined:fail(r))return;
+ replies=(r.raw?unb64(r.raw).split('\n').filter(Boolean).map(l=>{const [t,what,text]=l.split('|');return {t:+t,what,text:unb64(text||'')}}):[]).reverse();draw()}
+function poll(){clearTimeout(pollTimer);if(pollLeft-->0)pollTimer=setTimeout(async()=>{if(page=='send'&&!busy&&!/TEXTAREA|INPUT/.test(document.activeElement.tagName))await loadReplies(true);poll()},6000)}
+async function liveTick(){if(!live)return;if(page!='tv'){live=false;return}
+ if(!busy){const r=await call('live');if(fail(r)){live=false;draw();return}if(!r.ok){live=false;draw();needTv({need:true},()=>act('live'));return}shot={path:r.path,data:r.data.replace(/[^A-Za-z0-9+/=]/g,'')};if(page=='tv')draw()}
+ setTimeout(liveTick,3000)}
+async function loadPlanned(){const r=await call('planned');if(fail(r))return;const now=Date.now();
+ planned=(r.raw?unb64(r.raw).split('\n').filter(Boolean).map(l=>{const [id,at,rep,t]=l.split('|');let next=+at,k=0;const d=new Date(+at);while(rep!='once'&&next<now&&k++<40000){const n=new Date(d);rep=='year'?n.setFullYear(d.getFullYear()+k):n.setDate(d.getDate()+k*(rep=='week'?7:1));next=n.getTime()}return {id,rep,next,text:unb64(t)}}):[]).sort((a,b)=>a.next-b.next);draw()}
+async function extra4(c,v,a){
+ const need=()=>{if(connected())return false;ask('TV seçilmedi','Önce TV’nin IP adresini yaz.');return true};
+ const done=(r,title,text)=>{if(r.need){needTv(r,()=>act(a));return}if(fail(r))return;ask(r.ok?title:'Olmadı',r.ok?text:'TV bunu kabul etmedi.')};
+ if(c=='well'){if(need())return true;const prev=askKind;askKind='well';await sendStyle();const at=nextAt(+v);const r=await call('plan',`${at}|day|${b64('Günaydın, iyi misin?')}|${draft.from.trim()?b64(draft.from.trim()):''}|1`);askKind=prev;await sendStyle();done(r,'Kuruldu',`Her gün ${hm(+v)}’da TV’de sorulacak. Cevapları buradan bak.`);return true}
+ if(c=='draw'){drawing=true;strokes=0;const o=$('#draw');if(o)o.remove();draw();return true}
+ if(c=='pen'){pen=v;draw();return true}
+ if(c=='senddraw'){if(need())return true;if(!strokes){ask('Çizim boş','Önce bir şeyler çiz.');return true}await sendStyle();const r=await call('drawing',$('#draw').toDataURL('image/png').split(',')[1]);done(r,'Gönderildi','Çizimin TV’de.');return true}
+ if(c=='board'){if(need())return true;const r=await call('board',(boardText.trim()?b64(boardText.trim()):'')+'|'+v);done(r,'Tamam',v=='1'?'Pano TV’de.':'Pano TV’ye kaydedildi.');return true}
+ if(c=='lesson'||c=='vol'){if(need())return true;const x=c=='lesson'?v+'|-2':'-2|-2|'+v;const go=async()=>{const r=await call('rules',x);if(r.need){needTv(r,()=>act(a));return}if(fail(r))return;if(r.ok){rules=r;draw()}else ask('Olmadı','TV bunu kabul etmedi.')};if(c=='lesson'&&!v.startsWith('-1'))ask('Ders saati açılsın mı?','Bu saatlerde TV ekranı kapalı kalacak.','Aç',go);else await go();return true}
+ if(c=='ezan'){if(need())return true;const r=await call('ezan',v);if(!r.need&&r.ok){store.set('city',v);draw()}done(r,'Tamam',v?v.replace(/^I(stanbul|zmir)/,'İ$1')+' için vakit hatırlatması açıldı.':'Vakit hatırlatması kapatıldı.');return true}
+ if(c=='finder'){if(v=='on'&&need())return true;const r=await call('finder',v);done(r,'Tamam',v=='on'?'Bildirim ve telefon bulucu açık.':'Kapatıldı.');return true}
+ if(c=='ring'){const r=await call('ring');if(!fail(r))ask(r.ok?'Çalıyor':'Ulaşamadım',r.ok?'Telefonunu dinle.':r.unset?'Önce telefondaki uygulamada TV’m sayfasından “Telefon bulucu”yu aç.':'Telefon Wi-Fi’de değil ya da bulucu kapalı.');return true}
+ if(c=='weekly'){const r=await call('tvinfo');if(fail(r))return true;tvinfo=r;const old=store.get('week',null),now=Date.now(),low=r.diskFree<500000,days=Math.floor(r.up/86400);
+  weekly=[['Boş yer',mb(r.diskFree)],['Geçen rapora göre',old?(r.diskFree>=old.free?'+':'−')+mb(Math.abs(r.diskFree-old.free)):'İlk rapor'],['Boş bellek',mb(r.ramFree)],['Açık kalma',days?days+' gün':'1 günden az'],['Önerim',low?'Temizlik yap, yer azaldı.':days>=7?'TV’yi yeniden başlat.':'Şimdilik bir şey yapmana gerek yok.']];
+  if(!old||now-old.t>6*86400000)store.set('week',{t:now,free:r.diskFree});draw();return true}
+ return false}
+async function extraSat(c){
+ if(c!='satopen'&&c!='satscan'&&c!='satshare')return false;
+ if(c=='satshare'){await call('share',satReport.slice(0,60000));return true}
+ const ip=store.get('satip','').trim();
+ if(!/^(10|192\.168|172\.(1[6-9]|2\d|3[01]))(\.\d{1,3}){2,3}$/.test(ip)){ask('IP adresi gerekli','Alıcının IP adresini yaz. Örnek: 192.168.1.50');return true}
+ const r=await call(c,ip);if(fail(r))return true;
+ if(!r.ok){ask('Olmadı','Adresi kontrol et.');return true}
+ if(c=='satscan'){satReport=unb64(r.raw);draw();if(satReport.includes('Web sayfasi: yok'))ask('Kumanda sayfası bulamadım','Alıcı açık mı, telefonla aynı Wi-Fi’de mi bak. Yine de raporu gönderebilirsin.')}
+ return true}
+async function extraApps(c,v){
+ if(c=='phoneapps'){const r=await call('phoneapps');if(fail(r))return true;phoneApps=(r.list||[]).sort((a,b)=>a.n.localeCompare(b.n,'tr'));draw();return true}
+ if(c!='sendapp'&&c!='apkfile')return false;
+ if(!connected()){ask('TV seçilmedi','Önce TV’nin IP adresini yaz.');return true}
+ const done=r=>{if(r.cancel||fail(r))return;ask(r.ok?'Kuruldu':'Kurulamadı',r.ok?'Uygulama TV’de. Ana ekrandaki “Uygulamalar” bölümünden açabilirsin.':esc(r.why||'TV bunu kabul etmedi.'))};
+ if(c=='apkfile'){ask('APK dosyası kurulsun mu?','Yalnızca güvendiğin yerden aldığın dosyayı kur.','Dosya seç',async()=>done(await call('pick','apk')));return true}
+ const a=phoneApps&&phoneApps[+v];if(a)ask('TV’ye kurulsun mu?',esc(a.n),'Kur',async()=>done(await call('sendapp',a.p)));return true}
+async function quick(text,st,askk){ // one-off message that leaves the typed draft alone
+ const d=draft.msg,s=style,k=askKind;draft.msg=text;style=st;askKind=askk||'none';
+ await sendStyle();const r=await call('msg',b64(text)+'|'+(draft.from.trim()?b64(draft.from.trim()):'')+'|1');
+ draft.msg=d;style=s;askKind=k;return r}
+async function diagnose(k){found2=null;draw();const lines=[],fix=[];let score;
+ const say=(ok,t)=>lines.push([ok,t]);
+ if(!connected()){say(false,'Telefonda TV’nin adresi yazılı değil.');fix.push(['go:home','Adresi yaz'],['showdoc:0','Nasıl yapılır?']);found2={lines,fix};return}
+ const c=await call('check');
+ if(c.error){say(false,'TV’ye ulaşamadım.');say(null,'1. TV açık olsun.');say(null,'2. Telefon ve TV aynı Wi-Fi’de olsun.');say(null,'3. TV’de “ağ hata ayıklama” açık olsun.');say(null,'4. TV yeniden açıldıysa adresi değişmiş olabilir.');fix.push(['diag:'+k,'Tekrar dene'],['go:home','Adresi yeniden bul'],['showdoc:0','Adım adım anlat']);found2={lines,fix};return}
+ say(true,'TV’ye bağlanabiliyorum.');
+ const t=await call('tvinfo'),free=t.diskFree,up=t.up;
+ if(k=='msg'||k=='doctor'){say(c.app,c.app?'TV’deki yardımcı uygulama güncel.':'TV’deki yardımcı uygulama yok ya da eski.');if(!c.app)fix.push(['putapp','TV’ye kur']);
+  if(c.app){say(c.overlay,c.overlay?'Film üstüne yazma izni var.':'Film üstüne yazma izni kapalı.');if(!c.overlay)fix.push(['fixov','İzni aç'])}}
+ if(k=='space'||k=='slow'||k=='doctor'){if(free!==undefined){say(free>500000,'Boş yer: '+mb(free));if(free<=500000)fix.push(['want:space','Yer aç'])}}
+ if(k=='slow'||k=='doctor'){if(up!==undefined){const d=Math.floor(up/86400);say(d<7,'TV '+(d?d+' gündür':'bugün')+' açık.');if(d>=7)fix.push(['reboot','Yeniden başlat'])}}
+ if(k=='slow'){fix.push(['trim','Geçici dosyaları temizle']);if(!fix.some(x=>x[0]=='reboot'))fix.push(['reboot','Yeniden başlat'])}
+ if(k=='msg'&&c.app&&c.overlay){say(null,'Her şey hazır görünüyor. Deneme mesajı gönder ve TV’ye bak.');fix.push(['testmsg','Deneme mesajı gönder'])}
+ if(k=='note'){say(null,'1. “Aç”a bas. 2. Telefon evin Wi-Fi’sinde olsun. 3. Telefonun pil ayarında bu uygulamayı kısıtlama. 4. Bildirim iznini kapatma.');fix.push(['finder:on','Bildirimi aç']);if(!c.app)fix.push(['putapp','TV’ye kur'])}
+ if(k=='conn')say(null,'Bağlantıda sorun yok.');
+ if(k=='sound'){say(null,'1. Sessizi bir kez kapatıp aç. 2. Sesi artır. 3. HDMI kablosunu ve televizyonun sesini kontrol et.');fix.push(['key:volup','Sesi artır'],['key:mute','Sessiz aç / kapat'])}
+ if(k=='net'){say(null,'1. Modemi 30 saniye kapatıp aç. 2. TV’yi modeme yaklaştır. 3. Hızı ölç.');fix.push(['speed','Hızı ölç'],['key:wifi','TV’de Wi-Fi ayarı'])}
+ if(k=='doctor'){score=100-(free<=200000?50:free<=500000?30:0)-(up>=604800?10:0)-(c.app?0:10)-(c.app&&!c.overlay?5:0)}
+ found2={lines,fix,score}}
+async function extraHelp(c,v,a){
+ if(c=='help?'){if(page!='ask'){cameFrom=page;prob='';found2=null;await go('ask')}return true}
+ if(c=='diag'){prob=v;await diagnose(v);draw();const e=$('main .bar')||$('main .card');if(e)e.scrollIntoView({block:'center'});return true}
+ if(c=='showdoc'){doc=+v;await go('docs');const e=$('main .better');if(e)e.scrollIntoView({block:'center'});return true}
+ if(c=='helped'){if(v=='1'){prob='';found2=null;draw();ask('Harika','Başka bir şey olursa “?” düğmesine bas.')}else ask('Bir de bunları dene','1. TV’nin fişini çek, 30 saniye bekle, tak.<br>2. Modemi kapatıp aç.<br>3. Olmazsa ekranın fotoğrafını çekip uygulamayı yapana gönder.');return true}
+ if(c=='putapp'){needTv({need:true},()=>act('diag:'+prob));return true}
+ if(c=='fixov'){const r=await call('fixoverlay');if(!fail(r))await act('diag:'+prob);return true}
+ if(c=='testmsg'){const r=await quick('Deneme: beni görüyorsan her şey çalışıyor.','big');needTv(r,()=>act(a));return true}
+ if(c=='tvnote'){const r=await call('tvnote',v);if(!fail(r))ask(r.ok?'Gönderildi':'Ulaşamadım',r.ok?'Telefona haber gitti.':'Telefonda “TV’den bildirim” açık ve telefon Wi-Fi’de olmalı.');return true}
+ if(c=='evk'){evKind=v;draw();return true}
+ if(c=='evdate'){const r=await call('when');if(r.at){evAt=r.at;draw()}return true}
+ if(!['food','timer','anons','openlink','evsave','fade','sos'].includes(c))return false;
+ if(!connected()){ask('TV seçilmedi','Önce TV’nin IP adresini yaz.');return true}
+ const ok=(r,t,m)=>{if(r.need){needTv(r,()=>act(a));return}if(fail(r))return;ask(r.ok?t:'Olmadı',r.ok?m:'TV bunu kabul etmedi.')};
+ if(c=='food'){await call('key','pause|');ok(await quick('Yemek hazır! Sofraya.','big'),'Gönderildi','Film duraklatıldı, mesaj TV’de.')}
+ if(c=='timer'){const r=await remindIn(+v,'Süre doldu! Yemeğe bak.');ok(r,'Sayaç kuruldu',v+' dakika sonra TV’de yazacak.')}
+ if(c=='anons'){const t=(draft.anon||'').trim();if(!t){ask('Yazı boş','Önce bir şey yaz.');return true}const mine=Native.host(),list=store.get('tvs',[]),all=list.length?list:[mine];let good=0,need=false;
+  for(const h of all){await call('host',h);const r=await quick(t,'big');if(r.ok)good++;else if(r.need)need=true}
+  await call('host',mine);ask(good?'Gönderildi':'Ulaşamadım',good+' / '+all.length+' TV’ye gitti.'+(need?' Bazı TV’lerde uygulama eski: o TV’yi seçip bir mesaj gönder.':''))}
+ if(c=='openlink'){const u=linkText.trim();if(!/^https?:\/\/\S{3,}$/.test(u)){ask('Adres yanlış','Adres https:// ile başlamalı.');return true}ok(await call('openlink',u),'Açıldı','TV’ye bak.')}
+ if(c=='fade'){ok(await call('fade',v),'Kuruldu','Ses yavaşça kısılacak, sonra TV uyuyacak.')}
+ if(c=='sos'){const t=(store.get('sos','')||'').trim();if(!t){ask('Kart boş','Önce bilgileri yaz.');return true}ok(await quick(t,'full'),'Gönderildi','Kart TV’de. Kumandada Tamam ile kapanır.')}
+ if(c=='evsave'){const [n,rep,pre]=EVK[evKind];if(evKind=='visit'&&evAt<=Date.now()){ask('Saat geçmiş','İleri bir gün seç.');return true}
+  const text=(pre+evName.trim()).trim(),times=evKind=='visit'?[evAt-86400000,evAt-3600000].filter(t=>t>Date.now()):[evAt];if(!times.length)times.push(evAt);let r;
+  for(const t of times){r=await call('plan',`${t}|${rep}|${b64(text+(evKind=='visit'?' ('+when(evAt)+')':''))}|${draft.from.trim()?b64(draft.from.trim()):''}|1`);if(!r.ok)break}
+  if(r.ok){evAt=0;evName='';planned=null;draw()}ok(r,'Kaydedildi',n+' TV’de hatırlatılacak.')}
+ return true}
+// short reminders are remembered by their time, so cancelling never touches the calendar
+async function remindIn(min,text){const r=await call('remind',`${min}|${b64(text)}|`);if(r.ok)store.set('reminded',[...list('reminded').filter(t=>t>Date.now()),Date.now()+min*60000]);return r}
+async function cancelShort(times){const r=await call('cancel');if(r.ok===false||r.error)return r;await loadPlanned();for(const p of (planned||[]))if(p.rep=='once'&&times.some(t=>Math.abs(t-p.next)<90000))await call('unplan',p.id);planned=null;return r}
+async function extraMore(c,v,a){
+ const set=(k,x)=>{store.set(k,x);draw()};
+ if(c=='shopadd'){const e=$('#shopitem'),t=e.value.trim();if(t){e.value='';set('shop',[...list('shop'),{t}].slice(-30))}return true}
+ if(c=='shopdone'){const l=list('shop');l[v].done=!l[v].done;set('shop',l);return true}
+ if(c=='shopdel'){const l=list('shop');l.splice(+v,1);set('shop',l);return true}
+ if(c=='leave'){const d=new Date().toDateString(),x=store.get('leave',{}),on=x.d==d?x.on:[];set('leave',{d,on:on.includes(v)?on.filter(n=>n!=v):[...on,v]});return true}
+ if(c=='wk'){const w=store.get('week2',{});w[v]=!w[v];set('week2',w);return true}
+ if(c=='wkclear'){ask('Tablo temizlensin mi?','Bu haftanın işaretleri silinecek.','Temizle',()=>set('week2',{}));return true}
+ if(c=='star'){set('stars',Math.max(0,store.get('stars',0)+ +v));return true}
+ if(c=='favadd'){const n=$('#favname').value.trim(),u=$('#favurl').value.trim();if(!n||!/^https?:\/\/\S{3,}$/.test(u)){ask('Eksik','Bir ad ve https:// ile başlayan adres yaz.');return true}set('favs',[...list('favs'),{n,u}].slice(-12));return true}
+ if(c=='favclear'){set('favs',[]);return true}
+ if(c=='favapp'){const l=list('favapps'),p=(data.apps.find(x=>x.id==v)||{}).name||v;set('favapps',l.some(x=>x.id==v)?l.filter(x=>x.id!=v):[...l,{id:v,n:p}].slice(-8));return true}
+ if(c=='shake'){shaking=!shaking;window.removeEventListener('devicemotion',onShake);if(shaking)window.addEventListener('devicemotion',onShake);draw();return true}
+ if(c=='shareno'){sharedText='';sharedImage=false;await call('shared','drop');draw();return true}
+ if(c=='backup'){const keys=['name','theme','size','accent','shop','favs','favapps','tvs','from','dinner','stars','week2','city','simple','freq','sos'],o={};keys.forEach(k=>{const x=store.get(k,null);if(x!==null)o[k]=x});await call('share','TVBC1:'+JSON.stringify(o));return true}
+ if(c=='restore'){const t=$('#restore').value.trim();let o=null;try{if(t.startsWith('TVBC1:'))o=JSON.parse(t.slice(6))}catch(e){}if(!o){ask('Yedek okunamadı','Paylaştığın yazının tamamını yapıştır.');return true}
+  const good=['name','theme','size','accent','shop','favs','favapps','tvs','from','dinner','stars','week2','city','simple','freq','sos'];good.forEach(k=>{if(k in o)store.set(k,o[k])});apply();draw();ask('Geri yüklendi','Ayarların geri geldi.');return true}
+ if(c=='shortcut'){const r=await call('shortcut');if(!fail(r))ask(r.ok?'Onayla':'Olmadı',r.ok?'Telefon sorarsa “Ekle”ye bas.':'Bu telefon kısayol eklemeye izin vermiyor.');return true}
+ if(c=='voice'){const r=await call('listen');if(!r.text){if(r.ok===false)ask('Ses tanıma yok','Bu telefonda konuşma tanıma bulunamadı.');return true}const w=parseVoice(r.text);
+  if(!w)ask('Anlayamadım',esc(r.text));else if(w.startsWith('say!'))ask('TV’ye gönderilsin mi?',esc(w.slice(4)),'Gönder',async()=>needTv(await quick(w.slice(4),'big'),()=>{}));else if(w=='key:power')ask('TV kapatılsın mı?',esc(r.text),'Kapat',()=>act(w));else await act(w);return true}
+ const tv=['sharego','morning','morningday','dinner','replies2','heart','lastyear','arrow','shopshow','guest','quiz','eyes','bed','teeth','word','starshow','beforeset','beforenow','stopkids','times','resume','appsave','appback','appwatch','security','move','fav'];
+ if(!tv.includes(c))return false;
+ if(!connected()){ask('TV seçilmedi','Önce TV’nin IP adresini yaz.');return true}
+ const ok=(r,t,m)=>{if(r.need){needTv(r,()=>act(a));return false}if(fail(r))return false;ask(r.ok?t:'Olmadı',r.ok?m:'TV bunu kabul etmedi.');return r.ok};
+ const day=new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'});
+ const morning=()=>'Günaydın! '+day+(boardText.trim()?'\n'+boardText.trim():'')+'\nGüzel bir gün olsun.';
+ if(c=='sharego'){const link=(sharedText.match(/https?:\/\/\S+/)||[])[0];let r;if(sharedImage)r=await call('shared','image');else if(link)r=await call('openlink',link);else r=await quick(sharedText.slice(0,300),'big');if(ok(r,'Gönderildi','TV’ye bak.')){sharedText='';sharedImage=false;draw()}}
+ if(c=='morning')ok(await quick(morning().slice(0,300),'full'),'Gönderildi','Sabah kartı TV’de.');
+ if(c=='morningday')ok(await call('plan',`${nextAt(480)}|day|${b64(('Günaydın! '+(boardText.trim()||'Güzel bir gün olsun.')).slice(0,300))}||1`),'Kuruldu','Her sabah 08:00’de. Metin bugünkü panodan alınır.');
+ if(c=='dinner'){const l=dinner.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,4);if(l.length<2){ask('En az iki yemek yaz','Her satıra bir tane.');return true}ok(await quick('Akşam ne yiyelim?\n'+l.join('\n'),'big','vote'),'Soruldu','Cevap için “Cevaba bak”a bas.')}
+ if(c=='heart')ok(await quick('Çizimi beğendin mi?\n❤ Bayıldım\nÇok güzel','corner','vote'),'Soruldu','Cevap için Gönder → Cevapları göster.');
+ if(c=='replies2'){await loadReplies();const r=(replies||[])[0];ask(r?esc(ANSWER[r.what]||r.what):'Henüz cevap yok',r?esc(r.text):'Biraz sonra tekrar bak.')}
+ if(c=='lastyear'){const r=await call('lastyear');if(r.perm)ask('İzin ver','Telefon fotoğraf izni soracak. İzin verip tekrar “Göster”e bas.');else if(r.none)ask('Fotoğraf yok','Eski yıllarda bugün çekilmiş fotoğraf bulamadım.');else ok(r,'Gönderildi','Eski fotoğraflar TV’de.')}
+ if(c=='arrow')needTv(await quick(v,'big'),()=>act(a));
+ if(c=='shopshow'){const l=list('shop').filter(x=>!x.done).map(x=>'• '+x.t).join('\n');ok(await call('board',b64(l||'Liste boş')+'|1'),'Gönderildi','Liste TV’de.')}
+ if(c=='guest'){if(v=='on'){const r=await call('board','|0');if(r.need){needTv(r,()=>act(a));return true}await call('dismiss');await call('frame','off');ok(r,'Misafir modu','Pano ve fotoğraflar gizlendi.')}else ok(await call('board',(boardText.trim()?b64(boardText.trim()):'')+'|0'),'Geri geldi','Pano geri yüklendi. Fotoğraf çerçevesini istersen yeniden aç.')}
+ if(c=='quiz'){await call('key','pause|');const x=2+rnd(8),y=2+rnd(8),o=mix([x*y,x*y+x,x*y-y+1===x*y?x*y+1:x*y-y+1]);ok(await quick(`${x} × ${y} kaç eder?\n`+[...new Set(o)].join('\n'),'big','vote'),'Soruldu',`Doğru cevap: ${x*y}.`)}
+ if(c=='eyes'){let r;for(const m of [30,60,90,120]){r=await remindIn(m,'Göz molası: uzağa bak, biraz yürü.');if(!r.ok)break}ok(r,'Kuruldu','İki saat boyunca her 30 dakikada bir.')}
+ if(c=='bed'){let r;for(const [m,t] of [[1,'Uyku vaktine 30 dakika var.'],[20,'Uyku vaktine 10 dakika var.'],[30,'Uyku vakti! İyi geceler.']]){r=await remindIn(m,t);if(!r.ok)break}ok(r,'Geri sayım başladı','TV’de 30 ve 10 dakika kala, sonra uyku vaktinde yazacak.')}
+ if(c=='stopkids'){const r=await call('planned');if(!fail(r)){await loadPlanned();for(const p of (planned||[]))if(p.rep=='once'&&/^(Göz molası|Uyku vakt)/.test(p.text))await call('unplan',p.id);planned=null;ask('İptal edildi','Göz molası ve uyku geri sayımı durdu.')}}
+ if(c=='times'){ok(await quick(`${v} ler tablosu\n`+[1,2,3,4,5].map(i=>`${v}×${i}=${v*i}    ${v}×${i+5}=${v*(i+5)}`).join('\n'),'full'),'Gönderildi','Tablo TV’de.')}
+ if(c=='resume'){const r=await call('key','play|');if(!fail(r))ask('Devam','Film devam ediyor.')}
+ if(c=='appsave'){const r=await call('appsout');if(!fail(r))ask(r.count?'Yedeklendi':'Uygulama yok',r.count?r.count+' uygulama telefona kopyalandı.':'Yedeklenecek uygulama bulamadım.')}
+ if(c=='appback'){ask('Uygulamalar geri yüklensin mi?','Yedeklediğin uygulamalar bu TV’ye kurulacak.','Yükle',async()=>{const r=await call('appsin');if(!fail(r))ask(r.good?'Bitti':'Yedek yok',r.good?r.good+' uygulama kuruldu.':'Önce “Uygulamaları yedekle”ye bas.')})}
+ if(c=='teeth')ok(await remindIn(2,'Aferin! 2 dakika doldu, dişler tertemiz.'),'Başladı','Fırçalamaya başla.');
+ if(c=='word'){const w=WORDS[Math.floor(Date.now()/86400000)%WORDS.length];ok(await quick(`Günün kelimesi\n${w[0]} = ${w[1]}`,'big'),'Gönderildi',w[0]+' = '+w[1])}
+ if(c=='starshow')ok(await quick('Aferin! '+'★'.repeat(Math.max(1,Math.min(10,store.get('stars',0)))),'big'),'Gönderildi','Yıldızlar TV’de.');
+ if(c=='beforeset'||c=='beforenow'){const r=await call('tvinfo');if(!fail(r)){tvinfo=r;if(c=='beforeset')store.set('before',{free:r.diskFree});draw()}}
+ if(c=='appwatch'){if(!await scan())return true;const mine=data.apps.filter(x=>!x.safe),key='seen'+Native.host(),old=store.get(key,null);store.set(key,mine.map(x=>x.id));newApps={added:old?mine.filter(x=>!old.includes(x.id)).map(x=>x.name):[],big:[...data.apps].sort((p,q)=>q.size-p.size).slice(0,3)};draw()}
+ if(c=='security'){const r=await call('security');if(!fail(r)&&r.ok){const n=s=>[...new Set((s||'').split(/[:\n]/).filter(Boolean).map(x=>x.replace('ComponentInfo{','').split('/')[0]))].join(', ');secure=[['Erişilebilirlik yetkisi',n(r.access)],['Cihaz yöneticisi',n(r.admin)],['Bildirimleri okuyan',n(r.notify)]];draw()}}
+ if(c=='move')ask('Uygulamalar taşınsın mı?','Birkaç dakika sürebilir. Uygulama açık kalsın.','Taşı',async()=>{const from=Native.host();const out=await call('appsout');if(fail(out))return;if(!out.count){ask('Uygulama yok','Taşınacak uygulama bulamadım.');return}await call('host',v);const r=await call('appsin');await call('host',from);if(!fail(r))ask('Bitti',`${r.good} uygulama kuruldu${r.bad?', '+r.bad+' tanesi kurulamadı':''}.`)});
+ if(c=='fav'){const x=list('favs')[v];ok(await call('openlink',x.u),'Açıldı',esc(x.n))}
+ return true}
+async function needTv(r,again){if(fail(r)||r.cancel)return;if(r.need)return ask('TV’ye kurulsun mu?','Tam ekran gösterebilmek için Voxora TV Box’ın bu sürümü TV’de de olmalı. Telefon şimdi TV’ye kurabilir.','Kur',async()=>{const x=await call('install');if(fail(x))return;if(!x.ok)return ask('Kurulamadı','TV kurulumu kabul etmedi.');ask('Kuruldu','Uygulama TV’ye kuruldu.','Şimdi gönder',again)});if(!r.ok)return ask('Gönderilemedi','TV bunu kabul etmedi.');ask('Gönderildi','TV ekranına bak.')}
+async function act(a){const i=a.indexOf(':'),c=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
+ if(busy&&c!='go'&&c!='key')return;
+ if(page=='home'){const u=store.get('uses',{});u[a]=(u[a]||0)+1;store.set('uses',u)}
+ if(c=='go')return go(v);
+ if(await extra(c,v,a))return;if(c=='scan')return scan();
+ if(c=='problem'){problem=v;return draw()}
+ if(c=='say'){const e=$('main .card');const t=(e?e.innerText:$('main').innerText).replace(/Sesli oku|Yaptım, sonraki|Geri adım/g,'');if(!(window.Native&&Native.speak&&Native.speak(t)))ask('Ses yok','Bu cihazda Türkçe sesli okuma hazır değil.');return}
+ if(c=='discover'){const r=await call('discover');if(fail(r))return;found=r.found;if(found.length==1)return act('pickhost:'+found[0]);return draw()}
+ if(c=='pickhost'){await call('host',v);data=null;fileList=null;tvinfo=null;shot=null;found=null;if(await scan())saveTv();return draw()}
+ if(c=='reboot')return danger('TV yeniden başlatılsın mı?','Açık olan her şey kapanır. Açılışta ağ hata ayıklama kapanırsa tekrar açman gerekebilir.',async()=>{const r=await call('reboot');if(!fail(r)){data=null;fileList=null;draw()}});
+ if(c=='dupes'){const r=await call('dupes');if(fail(r))return;dupes=r.files;dupes.forEach(d=>{if(!fileList.some(q=>q.path==d.path))fileList.push(d)});return draw()}
+ if(c=='selextra'){sel.clear();dupes.filter(d=>d.extra).forEach(d=>sel.add(d.path));return draw()}
+ if(c=='see'){const f=fileList[v],r=await call('preview',f.path);if(fail(r))return;if(!r.ok)return ask('Gösterilemiyor','Fotoğraf 4 MB’tan büyük olabilir.');return ask(esc(f.path.split('/').pop()),`<img class="shot" alt="" src="data:image/${ext(f.path)=='jpg'?'jpeg':ext(f.path)};base64,${r.data.replace(/[^A-Za-z0-9+/=]/g,'')}">`)}
+ if(c=='help'){step=+v;return go('guide')}
+ if(c=='step'){step+=+v;return draw()}
+ if(c=='want'){tab=v=='media'?'video':'junk';await go('clean');if(!fileList)await loadFiles();return}
+ if(c=='fullip'){fullIp=!fullIp;if(!fullIp&&!Native.host().startsWith('192.168.1.'))await call('host','192.168.1.0');return draw()}
+ if(c=='connect'){const el=$('#ip'),t=el.value.trim(),h=el.classList.contains('full')?t:'192.168.1.'+t;const p=h.split('.');
+  if(!t||p.length!=4||p.some(x=>!/^\d{1,3}$/.test(x)||+x>255)||!(await call('host',h)).ok)return ask('IP adresi yanlış','Sondaki sayı 1 ile 254 arasında olmalı. Örnek: 37');data=null;fileList=null;tvinfo=null;shot=null;if(await scan())saveTv();return draw()}
+ if(c=='key'){if(window.Native&&Native.buzz)Native.buzz();const t=$('#txt');const r=await call('key',v+'|'+(v=='text'?t.value:''));if(!fail(r)&&!r.ok)ask('Gönderilemedi','Yazıda Türkçe harf olmasın.');return}
+ if(c=='tab'){tab=v;sel.clear();return draw()}
+ if(c=='pick'){const p=fileList[v].path;sel.has(p)?sel.delete(p):sel.add(p);return draw()}
+ if(c=='selall'){fileList.filter(CATS.find(x=>x[0]==tab)[2]).slice(0,200).forEach(f=>sel.add(f.path));return draw()}
+ if(c=='files')return loadFiles();
+ if(c=='delsel'){const chosen=fileList.filter(f=>sel.has(f.path));return danger(`${chosen.length} dosya kalıcı olarak silinsin mi?`,chosen.slice(0,5).map(f=>esc(f.path.split('/').pop())).join('<br>')+(chosen.length>5?`<br>ve ${chosen.length-5} dosya daha`:'')+`<br><b>Toplam ${mb(size(chosen))}</b><br><span class="warn">Geri getirilemez.</span>`,async()=>{let n=0,bytes=0;for(const f of chosen){const r=await call('delete',f.path);if(fail(r))break;if(r.ok){n++;bytes+=f.size;fileList.splice(fileList.indexOf(f),1);if(dupes)dupes=dupes.filter(d=>d.path!=f.path);sel.delete(f.path)}}log(`${n} dosya silindi (${mb(bytes/1024)})`);draw();if(data)await scan();ask('Bitti',`${n} dosya silindi, ${mb(bytes/1024)} yer açıldı.`+(n<chosen.length?` ${chosen.length-n} dosya silinemedi.`:''))})}
+ if(c=='set'){const [k,x]=v.split(':');store.set(k,x);apply();return draw()}
+ if(c=='limit'){const r=await call('limit',v);limit=r.limit;return draw()}
+ if(c=='clearlog')return danger('Raporlar silinsin mi?','Geçmiş temizlik kayıtları silinir.',()=>{store.set('log',[]);draw()});
+ if(c=='trim')return ask('Geçici dosyalar temizlensin mi?','Uygulamaların önbelleği silinir. Hesapların ve dosyaların durur.','Temizle',async()=>{const r=await call('trim');if(fail(r))return;const s=`Boş alan ${mb(r.before)} → ${mb(r.after)}`;log('Önbellek temizlendi. '+s);if(data)await scan();ask('Bitti',s)});
+ if(c=='rm'){const x=data.apps.find(q=>q.id==v);return danger(esc(x.name)+' kaldırılsın mı?',esc(x.why)+'.<br>'+(x.safe?'Sonradan geri yükleyebilirsin.':'<span class="warn">DİKKAT: Bu uygulama ve içindeki bilgiler kalıcı olarak silinir.</span>'),async()=>{const before=data.free,r=await call('remove',v);if(fail(r))return;if(!r.ok)return ask('Kaldırılamadı','Cihaz bu işlemi kabul etmedi.');lastRemoved=x.safe?v:'';await scan();log(`${x.name} kaldırıldı. Boş alan ${mb(before)} → ${mb(data.free)}`)})}
+ if(c=='back'){const r=await call('restore',v);if(fail(r))return;if(!r.ok)return ask('Geri yüklenemedi','Cihaz bu işlemi kabul etmedi.');log(v+' geri yüklendi');if(v==lastRemoved)lastRemoved='';return scan()}
+ if(c=='remote'){const r=await call('remote',v);if(!fail(r)){remote=r;draw()}}}
+document.addEventListener('input',e=>{if(e.target.id=='msg')draft.msg=e.target.value;if(e.target.id=='from')draft.from=e.target.value;if(e.target.id=='myname')store.set('name',e.target.value.trim());if(e.target.id=='anon')draft.anon=e.target.value;if(e.target.id=='link')linkText=e.target.value;if(e.target.id=='evname')evName=e.target.value;if(e.target.id=='sos')store.set('sos',e.target.value);if(e.target.id=='dinner'){dinner=e.target.value;store.set('dinner',dinner)}if(e.target.id=='satip')store.set('satip',e.target.value);if(e.target.id=='board'){boardText=e.target.value;store.set('board',boardText)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)});
+document.addEventListener('keydown',e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];const cur=document.activeElement;
+ const typing=/INPUT|TEXTAREA/.test(cur.tagName);if(e.key=='Enter'){if(typing)return;e.preventDefault();if(!e.repeat&&cur.tagName=='BUTTON'){if(cur.start)cur.start();else cur.click()}return}
+ if(!d)return;stopHold();e.preventDefault();const open=$('#dlg').style.display=='flex';
+ const all=[...document.querySelectorAll($('#role')?'#role button':TV&&!open&&$('#buddy')&&$('#buddy').style.display=='block'?'#buddy button':open?'#dlg button,#dlg input':'#aprev button,#buddy button,nav button,main button,main input,main textarea,.helpfab')];if(!all.includes(cur))return all[0]&&all[0].focus();
+ const a=cur.getBoundingClientRect();let best=null,score=1e9;
+ for(const b of all){if(b===cur)continue;if(!open&&d[1]&&!!b.closest('nav')!==!!cur.closest('nav'))continue;const r=b.getBoundingClientRect();
+  const main=d[0]>0?r.left-a.right:d[0]<0?a.left-r.right:d[1]>0?r.top-a.bottom:a.top-r.bottom;if(main<-2)continue;
+  const gap=d[0]?Math.max(0,r.top-a.bottom,a.top-r.bottom):Math.max(0,r.left-a.right,a.left-r.right);
+  const side=d[0]?Math.abs(r.top-a.top):Math.abs(r.left-a.left);const s=main+gap*4+side*.2;if(s<score){score=s;best=b}}
+ if(best){best.focus();best.scrollIntoView({block:'nearest'})}else if(d[1]&&cur.closest('main'))$('main').scrollTop+=d[1]*120});
+window.goBack=()=>{if(closeBoot())return true;if($('#aprev')){$('#aprev').remove();return true}if($('#role'))return false;if($('#buddy')&&$('#buddy').style.display=='block'){budClose();return true}if($('#dlg').style.display=='flex'){close();return true}
+ if(page=='guide'&&step){step--;draw();return true}if(page!='home'){go('home');return true}return false};
+apply();saveTv();draw();window.afterBoot=first;window.appReady=true;if(!bootOpen())first();
+if(window.Native&&!TV)setTimeout(started,600);
+
+// ---------- which device, screen mode, all features, the living helper ----------
+let ekran=null,scrSel=store.get('scrsel',[]),scrAsk='none',scrStyle='big',scrAloud=false,scrText='',scrRec=false,scrName='',scrIp='192.168.1.',scrCode='';
+const screensList=()=>store.get('screens',[]);
+const WHY={OFF:'Cihaza ulaşamadım. İkisi aynı Wi-Fi’de mi? O cihazda uygulama kurulu ve “Ekran modu” açık mı?',CODE:'Kod yanlış. Ekran cihazındaki 6 rakamı tekrar yaz.',WAIT:'Çok kez yanlış kod girildi. 10 dakika bekle.',PERM:'O cihazda “Diğer uygulamaların üstünde göster” izni verilmemiş. Ekran modu sayfasından ver.',BIG:'Dosya çok büyük.',KIND:'Ekrana yalnız yazı, fotoğraf, ses ve kart gider.',NO:'O cihazdaki uygulama eski. Güncelle.'};
+const chosen=()=>screensList().filter(s=>scrSel.includes(s.ip)).map(s=>s.ip+','+s.code).join(';');
+V.screens=function(){if(TV)return '<h1>Tablet ve telefona gönder</h1><p class="big">Bu sayfa telefonda.</p>';const l=screensList();
+ return `<h1>Tablet ve telefona gönder</h1>`+
+ CARD('1. Ekran ekle',`<p>Önce öbür cihaza bu uygulamayı kur ve “Bu cihaz ekran olsun”u seç. Orada görünen iki şeyi buraya yaz.</p><input id="sname" maxlength="20" value="${esc(scrName)}" placeholder="Adı: Mutfak tableti"><input id="sip" maxlength="15" inputmode="decimal" value="${esc(scrIp)}" placeholder="Adres: 192.168.1.30"><input id="scode" maxlength="6" inputmode="numeric" value="${esc(scrCode)}" placeholder="6 rakamlı kod">${btns([['sadd','Dene ve ekle',1]])}`)+
+ (l.length?CARD('2. Kime gitsin?',`<div class="row">${l.map(s=>opt(scrSel.includes(s.ip),'spick:'+s.ip,(scrSel.includes(s.ip)?'✓ ':'')+esc(s.name))).join('')}</div>${btns([['sall','Hepsi'],['sdel','Seçiliyi sil']])}`)+
+ CARD('3. Yazı gönder',`<textarea id="stext" maxlength="300" placeholder="Buraya yaz">${esc(scrText)}</textarea><div class="row">${[['none','Yalnız göster'],['reply','Cevap iste'],['well','İyi misin?'],['med','İlaç']].map(([k,n])=>opt(scrAsk==k,'sask:'+k,n)).join('')}</div><div class="row">${[['corner','Küçük'],['big','Büyük'],['full','Tam ekran']].map(([k,n])=>opt(scrStyle==k,'sstyle:'+k,n)).join('')}</div>${btns([['saloud',scrAloud?'✓ Sesli okusun':'Sesli okumasın'],['ssend','Gönder',1]])}<small>Cevaplar telefonuna bildirim olarak gelir.</small>`)+
+ CARD('Ekrana kart gönder',`<div class="grid2">${CARDS.map(([k,n])=>`<button class="tile" data-a="scard:${k}">${img(k)}<strong>${n}</strong></button>`).join('')}</div>`)+
+ CARD('Ekrana fotoğraf ve ses',btns([['sphoto','Fotoğraf seç',1],['srec',scrRec?'● Bitir ve gönder':'Sesli mesaj kaydet']])):'')};
+V.screen=function(){if(!ekran)return '<h1>Ekran modu</h1><p>Bakılıyor…</p>';
+ if(!ekran.on)return `<h1>Ekran modu</h1>${CARD('Bu cihaz ekran olsun',`<p>Açınca evdeki başka bir telefon bu cihaza yazı, fotoğraf, ses ve kart gönderebilir.</p>${btns([['son','Ekran modunu aç',1]])}`)}`;
+ return `<h1>Ekran modu açık</h1>${ekran.overlay?'':CARD('Bir izin eksik',`<p class="warn">Kartların görünebilmesi için izin ver.</p>${btns([['sperm','İzin sayfasını aç',1],['scheck','Verdim, kontrol et']])}`)}`+
+ CARD('Gönderen telefona bunları yaz',`<p>Adres</p><p class="scrbig">${esc(ekran.ip||'Wi-Fi yok')}</p><p>Kod</p><p class="scrbig">${esc(ekran.code)}</p><small>Kodu yalnız ailene söyle. Cihaz uyurken kart gecikebilir; pil ayarından bu uygulamaya “kısıtlama yok” ver.</small>`)+btns([['soff','Ekran modunu kapat']])};
+const ALL=[['Mesaj ve resim', [['Yazılı mesaj', 'send'], ['Tarihli mesaj', 'send'], ['Sesli mesaj', 'send'], ['Film üstünde mesaj', 'send'], ['Hazır kutlama kartları', 'send'], ['Fotoğraf, video, müzik, dosya', 'send'], ['Birden çok fotoğraf', 'send'], ['Parmağınla çiz, TV’ye yolla', 'send'], ['TV’den gelen cevaplar', 'send'], ['TV’de nasıl görünsün?', 'send']]], ['Tablet ve ikinci telefon', [['Tablet ve telefona gönder', 'screens'], ['Ekrana kart gönder', 'screens'], ['Ekrana fotoğraf ve ses', 'screens'], ['Bu cihaz ekran olsun', 'screen']]], ['Aile', [['Sabah kartı', 'more'], ['Akşam ne yiyelim?', 'more'], ['Çizim beğenisi', 'more'], ['Geçen yıl bugün', 'more'], ['Kumandada yol göster', 'more'], ['İyi misin? (her gün)', 'ev'], ['İlaç takvimi', 'ev'], ['Aile panosu', 'ev'], ['Aile fotoğraf çerçevesi', 'ev'], ['Bütün TV’lere anons', 'ev']]], ['Ev', [['Alışveriş listesi', 'more'], ['Evden çıkarken', 'more'], ['Misafir modu', 'more'], ['Mutfak sayacı', 'ev'], ['Yemek hazır', 'ev'], ['Unutma diye', 'ev'], ['Ezan vakti hatırlatması', 'ev'], ['Acil bilgi kartı', 'ev'], ['Telefonumu bul', 'ev'], ['TV’den bildirim ve telefon bulucu', 'ev']]], ['Çocuk', [['Soru bil', 'more'], ['Çarpım tablosu', 'more'], ['Göz molası ve uyku', 'more'], ['Günün kelimesi', 'more'], ['Haftalık görev tablosu', 'more'], ['Yıldız ödülü', 'more'], ['Çocuk için TV süresi', 'ev'], ['Ders saati', 'ev'], ['Görev yaptı, süre kazandı', 'ev'], ['Gece ses sınırı', 'ev']]], ['Temizlik ve bakım', [['Gereksizleri temizle', 'clean'], ['Büyük ve kopya dosyalar', 'clean'], ['Silineni geri yükle', 'clean'], ['Öncesi ve sonrası', 'more'], ['Yeni uygulama ve en büyükler', 'more'], ['Güvenlik kontrolü', 'more'], ['Yeni kutuya uygulamaları taşı', 'more'], ['Uygulama yedeği', 'more'], ['Ayar yedeği', 'more'], ['TV doktoru ve puan', 'tv'], ['TV güncellemesi', 'tv'], ['Yeniden başlat', 'tv'], ['İnternet hızı', 'tv'], ['Haftalık rapor', 'tv']]], ['Kumanda ve kolaylık', [['Telefondan kumanda', 'remote'], ['TV ekranını gör', 'remote'], ['TV’de bağlantı aç', 'remote'], ['Uyku zamanlayıcı', 'remote'], ['Yumuşak uyku', 'remote'], ['Sesle komut', 'more'], ['Sık açtığın bağlantılar', 'more'], ['Sık açtığın TV uygulamaları', 'more'], ['Salla, ses kısılsın', 'more'], ['Ana ekrana yardım kısayolu', 'more']]], ['Görünüm ve yardım', [['Tema ve renk', 'settings'], ['Yazı boyutu', 'settings'], ['Sade mod', 'settings'], ['Silme kilidi', 'settings'], ['Canlı yardımcı', 'settings'], ['Sorun çöz', 'ask'], ['İnternet yavaş', 'test'], ['Ses gelmiyor', 'test'], ['Hareketli kart', 'send'], ['Ekranları bul', 'screens'], ['Rehber', 'docs']]]];
+V.all=function(){const tv=['test','home','clean','apps','remote','tv','fix','guide','settings','ev','ask','docs','screen'];
+ return `<h1>Tüm özellikler</h1><input id="find" placeholder="Ara: fotoğraf, ilaç, temizlik">`+ALL.map(([k,l])=>{const items=l.filter(x=>!TV||tv.includes(x[1]));return items.length?`<div class="card cat"><p class="big">${k}</p><div class="row">${items.map(([n,p])=>`<button data-a="jump:${p}|${esc(n)}">${n}</button>`).join('')}</div></div>`:''}).join('')};
+document.addEventListener('input',e=>{const t=e.target,v=t.value;
+ if(t.id=='find'){const q=v.toLocaleLowerCase('tr-TR');document.querySelectorAll('.cat').forEach(c=>{let n=0;c.querySelectorAll('button[data-a^="jump:"]').forEach(b=>{const s=b.textContent.toLocaleLowerCase('tr-TR').includes(q)||c.firstElementChild.textContent.toLocaleLowerCase('tr-TR').includes(q);b.style.display=s?'':'none';if(s)n++});c.style.display=n?'':'none'})}
+ if(t.id=='stext')scrText=v;if(t.id=='sname')scrName=v;if(t.id=='sip')scrIp=v.trim();if(t.id=='scode')scrCode=v.trim()});
+
+// What every box does, in the simplest words.
+const HELP={'Ekranları bul':'Aynı Wi-Fi’deki ekran modu açık cihazları arar. Adına basınca o cihazda kod görünür.','Hareketli kart':'Balonlu, ışıklı kartlar. Yazını yaz, birine bas.','Ekrana hareketli kart':'Balonlu, ışıklı kartı seçtiğin tablete ya da telefona gönderir.','İnternet yavaş':'Sorunun evden mi internet şirketinden mi olduğunu anlamaya çalışır.','Sağlayıcım kim?':'İnternet şirketinin adını gösterir.','Ses gelmiyor':'TV’nin sesini kontrol eder ve deneme sesi çalar.','Canlı yardımcı':'Köşedeki yüzlü soru işaretini açıp kapatırsın, sesini kısarsın.','Sesli mesaj':'Mikrofona bas, konuş, bitince gönder. TV’de sesin duyulur.','TV’nin IP adresi':'TV’nin ağdaki ev numarası. TV’de Ayarlar, Ağ bölümünde yazar.','İnternet hızı':'TV’nin internetinin ne kadar hızlı olduğunu ölçer.','1. Ekran ekle':'Öbür tableti ya da telefonu bir kez tanıtırsın. O cihazdaki adresi ve 6 rakamı yaz, “Dene ve ekle”ye bas.','2. Kime gitsin?':'Adının üstüne bas; başında ✓ olanlara gider.','3. Yazı gönder':'Yazını yaz, istersen cevap iste, “Gönder”e bas. Yazı öbür cihazın ekranında çıkar.','Ekrana kart gönder':'Resme basman yeter; kart seçtiğin cihazlarda açılır.','Ekrana fotoğraf ve ses':'Fotoğraf seçersin ya da konuşup kaydedersin; öbür cihazda görünür ve duyulur.','Bu cihaz ekran olsun':'Bu cihaz TV gibi bekler. Sen başka telefondan gönderirsin.','Bir izin eksik':'Telefon, başka uygulamanın üstüne yazı çizmek için izin ister. Sayfayı aç, izni aç, geri dön.','Gönderen telefona bunları yaz':'Bu iki bilgiyi gönderecek telefona bir kez yazman yeterli.',
+'Acil bilgi kartı':'Kan grubu, ilaçlar ve aranacak kişiyi yazarsın. Gerekince TV’de büyükçe gösterilir.','Aile fotoğraf çerçevesi':'TV boştayken aile fotoğrafları sırayla döner.','Aile panosu':'Buzdolabı notu gibi. Yazdığın not TV’de durur.','Akşam ne yiyelim?':'Yemekleri alt alta yaz. TV’de sorulur, evdeki kumandayla seçer.','Alışveriş listesi':'Ürünü yaz, “Ekle”ye bas. Aldıkça üstüne dokun.','Ana ekrana yardım kısayolu':'Telefonun ana ekranına küçük bir yardım simgesi koyar.','Ayar yedeği':'Ayarlarını yazı olarak kendine gönderirsin. Telefon değişirse yapıştırıp geri alırsın.','Birden çok fotoğraf':'Birkaç fotoğraf seç; TV’de sırayla döner.','Bütün TV’lere anons':'Daha önce bağlandığın bütün TV’lerde aynı anda yazar.','Ders saati':'Seçtiğin saatlerde TV dinlendirilir.','Evde değilken bağlanmak':'Dışarıdan bağlanmak için gereken ek programı anlatır.','Evden çıkarken':'Çıkmadan önce baktıklarına tek tek dokun.','Ezan vakti hatırlatması':'Şehrini seç; vakit gelince TV’de yazar.','Fotoğraf, video, müzik, dosya':'Telefonundan bir şey seçersin, TV’de açılır.','Gece ses sınırı':'Gece sesin fazla açılmasını engeller.','Geçen yıl bugün':'Eski yıllarda bugün çektiğin fotoğrafları TV’de gösterir.','Görev yaptı, süre kazandı':'Çocuk işini yapınca TV süresine ekleme yaparsın.','Göz molası ve uyku':'TV’de zamanı gelince mola ya da uyku yazısı çıkar.','Günün kelimesi':'Her gün bir İngilizce kelime gösterir.','Güvenlik kontrolü':'TV’yi yönetebilen programları listeler. Hiçbir şeyi silmez.','Haftalık görev tablosu':'Yapılan işin kutusuna dokun; ✓ olur.','Haftalık rapor':'Bu hafta neler olduğunu özetler.','Hazır kutlama kartları':'Kartın resmine bas; TV’de açılır.','Kumandada yol göster':'Telefondaki kişiye “şimdi aşağı bas” demek yerine TV’de ok gösterirsin.','Misafir modu':'Aile notlarını ve fotoğraflarını gizler.','Mutfak sayacı':'Süreyi seç; dolunca TV’de yazar.','Parmağınla çiz, TV’ye yolla':'Parmağınla çiz, gönder; resim TV’de görünür.','Paylaştığın şey':'Başka uygulamadan paylaştığın şeyi TV’ye yollar.','Sabah kartı':'Tarih ve aile notunu TV’de gösterir.','Salla, ses kısılsın':'Açıkken telefonu sallarsan TV’nin sesi kısılır.','Sesle komut':'Düğmeye bas ve konuş: “sesi kıs” gibi.','Soru bil':'Film durur, çarpım sorusu çıkar. Bilince filmi sen devam ettirirsin.','Sık açtığın TV uygulamaları':'Sevdiğin uygulamaları seç; tek dokunuşla TV’de açılır.','Sık açtığın bağlantılar':'Sevdiğin kanal sayfasının adresini kaydet; tek dokunuşla aç.','TV ekranını gör':'TV’de şu an ne olduğunu telefona getirir. TV’de “izleniyor” yazar.','TV güncellemesi':'TV’nin kendi güncelleme sayfasını açar.','TV’de bağlantı aç':'İnternet adresini yapıştır; TV’de açılır.','TV’de nasıl görünsün?':'Mesaj köşede mi, büyük mü, tam ekran mı çıksın, onu seçersin.','TV’den bildirim ve telefon bulucu':'TV cevabı telefonuna bildirir; kaybolan telefonu da çaldırır.','TV’den gelen cevaplar':'Sorduğun sorulara verilen cevapları gösterir.','TV’ye uygulama kur':'Telefondaki bir uygulamayı TV’ye de kurar.','Tarihli mesaj':'Gün ve saat seç; mesaj o zaman TV’de çıkar.','Telefona haber':'TV’den telefonuna haber gelir.','Telefonumu bul':'Telefonun çalar; sesi duyup bulursun.','Unutma diye':'Fatura, çöp, ilaç gibi günleri bir kez gir; TV hatırlatır.','Uygulama yedeği':'Kurduğun uygulamaları telefona kopyalar, sonra geri kurar.','Uyku zamanlayıcı':'Süre dolunca TV uykuya geçer.','Yazılı mesaj':'Yazını yaz, “TV’de göster”e bas.','Yemek hazır':'Filmi durdurur ve “Yemek hazır” yazar.','Yeni kutuya uygulamaları taşı':'Eski TV’deki uygulamaları yeni TV’ye kurar.','Yeni uygulama ve en büyükler':'Yeni kurulan ve çok yer tutan uygulamaları gösterir.','Yeniden başlat':'TV’yi kapatıp açar. Takılınca iyi gelir.','Yeri ne kaplıyor?':'TV’de yerin neye gittiğini gösterir.','Yumuşak uyku':'Ses yavaşça kısılır, sonra TV uyur.','Yıldız ödülü':'İyi bir şey yapınca yıldız verirsin.','Çarpım tablosu':'Rakama bas; o tablonun tamamı TV’de görünür.','Çizim beğenisi':'TV’de “beğendin mi?” diye sorar.','Çocuk için TV süresi':'Günlük süreyi seç; dolunca TV dinlenir.','Öncesi ve sonrası':'Temizlikten önce ve sonra boş yeri karşılaştırır.','İlaç takvimi':'İlaç saatlerini gir; TV sorar, cevabı kaydeder.','İyi misin? (her gün)':'Her gün TV’de sorar; cevabı telefonuna gelir.'};
+
+// The tour: [button or box to point at, what to say]
+const PAGE={
+ home:['Burası ana ekran. Ne yapmak istiyorsan resmine bas.',[['.hero','Bu resimlerden birine bas.'],['nav','Alttaki düğmelerle sayfa değiştirirsin.'],['.helpfab','Takılırsan bana bas.']]],
+ send:['Buradan TV’ye yazı, ses ve fotoğraf gönderirsin.',[['#msg','Önce buraya yazını yaz.'],['[data-a="msg"]','Sonra buna bas. Yazın TV’de çıkar.']]],
+ screens:['Burada tablet ya da ikinci telefonu ekran yaparsın.',[['#sip','Ekran cihazındaki adresi yaz.'],['#scode','Altındaki 6 rakamı yaz.'],['[data-a="sadd"]','Buna bas.']]],
+ screen:['Bu cihaz TV gibi bekleyecek.',[['[data-a="son"]','Buna bas ve izni ver.']]],
+ clean:['Burada TV’de yer açarsın. Sistem parçaları korunur.',[['main button','Önce taramayı başlat. Silmeden önce hep sorarım.']]],
+ remote:['Burası kumanda. TV’nin kumandası gibi.',[['main button','Bir düğmeye bas; TV hemen yapar.']]],
+ ev:['Burada hatırlatmalar ve aile işleri var.',[['main button','Bir tanesini seç; adım adım sorar.']]],
+ more:['Burada aile, çocuk ve bakım için ek şeyler var.',[['.card','Her kutu bir iş yapar. Altındaki “Bu ne işe yarar?”a bas.']]],
+ all:['Uygulamada ne varsa burada, grup grup.',[['#find','Aradığını yaz.'],['.cat','Ya da bir gruptan seç; seni oraya götürürüm.']]],
+ settings:['Burada görünümü ve kilidi ayarlarsın.',[['main button','Değiştirmek istediğine bas. Geri almak da kolay.']]]};
+const rest=['Bu sayfayı birlikte gezelim.',[['main button','Bir düğmeye bas; silinecek bir şey varsa önce sorarım.']]];
+let bud={open:false,tour:-1,seen:store.get('budseen',{}),last:Date.now(),nag:{},taps:[]};
+const budOn=()=>store.get('buddy','on')=='on',budVoice=()=>store.get('budvoice','on')=='on';
+const say=t=>{if(budVoice()&&window.Native&&Native.speak)try{Native.speak(t)}catch(e){}};
+const bubble=()=>{let b=$('#buddy');if(!b){b=document.createElement('div');b.id='buddy';document.body.appendChild(b)}return b};
+function unglow(){document.querySelectorAll('.glow').forEach(e=>e.classList.remove('glow'))}
+function budClose(){const had=TV&&bud.open;if(had)setTimeout(first,30);bud.open=false;bud.tour=-1;unglow();bubble().style.display='none'}
+function budShow(text,list){const b=bubble();setTimeout(()=>{if(TV&&$('#dlg').style.display!='flex'){const f=b.querySelector('button');if(f)f.focus()}},30);b.innerHTML=`<p>${text}</p><div class="row">${list.map(([a,t,m])=>`<button data-a="${a}"${m?' class="main"':''}>${t}</button>`).join('')}</div>`;b.style.display='block';bud.open=true}
+function budHello(lead){const p=PAGE[page]||rest,t=(lead?lead+' ':'')+p[0];
+ budShow(t,[['bud:tour','Göster',1],['bud:read','Dinle'],['bud:known','Öğrendim'],['bud:problem','Sorunum var'],['bud:mute',budVoice()?'Sesi kapat':'Sesi aç'],['bud:off','Sus']]);say(t+' Göstereyim mi?')}
+function budStep(){unglow();const steps=(PAGE[page]||rest)[1];
+ while(bud.tour<steps.length&&!document.querySelector(steps[bud.tour][0]))bud.tour++;
+ if(bud.tour>=steps.length){budShow('Hepsi bu kadar. Aferin!',[['bud:close','Kapat',1]]);bud.tour=-1;say('Hepsi bu kadar.');return}
+ const [sel,text]=steps[bud.tour],e=document.querySelector(sel);e.classList.add('glow');if(sel!='nav'&&sel!='.helpfab')e.scrollIntoView({block:'center'});
+ budShow(text,[['bud:next',bud.tour<steps.length-1?'Sonraki':'Bitti',1],['bud:close','Kapat']]);say(text)}
+function budIdle(){const now=Date.now();if(!budOn()||bud.open||$('#dlg').style.display=='flex'||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName)||(window.bootOpen&&bootOpen())||$('#role'))return;
+ if(now-bud.last>45000&&!bud.nag[page]&&!bud.seen['k:'+page]){bud.nag[page]=1;budHello('Takıldın mı?')}}
+setInterval(budIdle,5000);
+['touchstart','keydown','input'].forEach(n=>document.addEventListener(n,()=>{bud.last=Date.now()},true));
+document.addEventListener('click',e=>{const now=Date.now();bud.last=now;const b=e.target.closest('main button');if(!b)return;
+ bud.taps=[...bud.taps.filter(x=>now-x[1]<6000),[b.dataset.a,now]];
+ if(budOn()&&!bud.open&&bud.taps.filter(x=>x[0]==b.dataset.a).length>=4&&!/^(key|star|wk):/.test(b.dataset.a)&&page!='remote'){bud.taps=[];budHello('Aynı yere birkaç kez bastın.')}},true);
+function decorate(){
+ document.querySelectorAll('main .card').forEach(c=>{const h=c.querySelector('.big');if(!h||!HELP[h.textContent]||c.querySelector('.what'))return;const q=document.createElement('button');q.className='what';q.dataset.a='what:'+h.textContent;q.textContent='? Bu ne işe yarar';c.appendChild(q)});
+ if(page=='settings'&&!$('#budset'))$('main').insertAdjacentHTML('beforeend',`<div id="budset">${CARD('Canlı yardımcı',btns([['bud:on',budOn()?'✓ Yardımcı açık':'Yardımcıyı aç',budOn()],['bud:mute',budVoice()?'✓ Sesli':'Sessiz'],['bud:forget','Baştan öğret'],['role','Bu cihaz ne? (yeniden sor)'],['go:screen','Bu cihaz ekran olsun']]))}</div>`);
+ $('.helpfab').classList.toggle('asleep',!budOn())}
+const drawPlain=draw;draw=function(){drawPlain();decorate()};
+const goPlain=go;go=async function(p){budClose();bud.last=Date.now();await goPlain(p);
+ if(p=='screen'){ekran=await call('screenstate');draw()}
+ if(budOn()&&!bud.seen[p]&&PAGE[p]&&page==p&&!$('#role')){bud.seen[p]=1;store.set('budseen',bud.seen);budHello()}};
+function askRole(){budClose();if($('#role'))return;const d=document.createElement('div');d.id='role';const b=(k,t,s,m)=>`<button data-a="iam:${k}"${m?' class="main"':''}><strong>${t}</strong><small>${s}</small></button>`;
+ d.innerHTML=`<div><h1>Bu cihaz ne?</h1>`+(TV?`<p>Bunun bir televizyon olduğunu algıladım.</p>`+b('tv','Televizyon','Kumandayla kullan',1):b('phone','Telefonum','Buradan TV’ye ve ekranlara gönderirim',1)+b('tablet','Tabletim','Buradan gönderirim')+b('screen','Ekran olsun','Tablet ya da eski telefon: TV gibi mesaj alır'))+`</div>`;
+ document.body.appendChild(d);d.querySelector('button').focus();say('Bu cihaz ne? Telefon mu, tablet mi, ekran mı olacak?')}
+async function extraBud(c,v){
+ if(c=='bud'){if(v=='open'){if(bud.open)budClose();else budHello()}else if(v=='tour'){bud.tour=0;budStep()}else if(v=='next'){bud.tour++;budStep()}else if(v=='close')budClose();
+  else if(v=='read')say((PAGE[page]||rest)[0]+' '+(PAGE[page]||rest)[1].map(x=>x[1]).join(' '));
+  else if(v=='known'){bud.seen['k:'+page]=1;store.set('budseen',bud.seen);budClose()}
+  else if(v=='problem'){budClose();await act('help?:')}
+  else if(v=='mute'){store.set('budvoice',budVoice()?'off':'on');if(page=='settings')draw();else budHello()}
+  else if(v=='off'){store.set('buddy','off');budClose();decorate();ask('Sustum','Ayarlar sayfasından yeniden açabilirsin.')}
+  else if(v=='on'){store.set('buddy',budOn()?'off':'on');draw()}
+  else if(v=='forget'){bud.seen={};bud.nag={};store.set('budseen',{});ask('Tamam','Her sayfayı yeniden anlatacağım.')}return true}
+ if(c=='what'){say(HELP[v]);ask(esc(v),esc(HELP[v]));return true}
+ if(c=='role'){askRole();return true}
+ if(c=='iam'){store.set('role',v);const d=$('#role');if(d)d.remove();if(v=='screen'){await go('screen');await act('son')}else await go('home');return true}
+ if(c=='jump'){const [p,n]=v.split('|');await go(p);const h=[...document.querySelectorAll('main .big,main h2,main strong')].find(e=>e.textContent==n);if(h){const k=h.closest('.card')||h.closest('button')||h;k.scrollIntoView({block:'center'});k.classList.add('glow');setTimeout(()=>k.classList.remove('glow'),2500)}return true}
+ if(c=='son'||c=='soff'){ekran=await call('screenmode',c=='son'?'on':'off');draw();if(c=='son'&&!ekran.overlay)await call('screenperm');return true}
+ if(c=='sperm'){await call('screenperm');return true}
+ if(c=='scheck'){ekran=await call('screenstate');draw();return true}
+ if(c=='spick'){scrSel=scrSel.includes(v)?scrSel.filter(x=>x!=v):[...scrSel,v];store.set('scrsel',scrSel);draw();return true}
+ if(c=='sall'){scrSel=screensList().map(s=>s.ip);store.set('scrsel',scrSel);draw();return true}
+ if(c=='sdel'){if(!chosen()){ask('Seçim yok','Önce silinecek cihazı seç.');return true}ask('Silinsin mi?','Seçili cihazlar listeden kalkacak.','Sil',()=>{store.set('screens',screensList().filter(s=>!scrSel.includes(s.ip)));scrSel=[];store.set('scrsel',[]);draw()});return true}
+ if(c=='sask'){scrAsk=v;draw();return true}
+ if(c=='sstyle'){scrStyle=v;draw();return true}
+ if(c=='saloud'){scrAloud=!scrAloud;draw();return true}
+ const done=r=>{if(r.cancel)return;if(r.ok)ask('Gönderildi',(r.total||1)+' ekrana gitti.');else ask('Gönderilemedi',(r.good?r.good+' ekrana gitti, biri olmadı. ':'')+(WHY[r.why]||'Tekrar dene.'))};
+ const send=(to,kind,style,askk,aloud,text,from,card)=>call('screensend',[to,kind,style,askk,aloud?1:0,text,from,card].join('|'));
+ if(c=='sadd'){if(!/^[0-9.]{7,15}$/.test(scrIp)||!/^[0-9]{6}$/.test(scrCode)){ask('Eksik bilgi','Adresi (örnek 192.168.1.30) ve 6 rakamlı kodu yaz.');return true}
+  const r=await send(scrIp+','+scrCode,'test','big','none',false,'','','');if(r.ok){store.set('screens',[...screensList().filter(s=>s.ip!=scrIp),{ip:scrIp,code:scrCode,name:scrName||'Ekran'}].slice(-8));scrSel=[...scrSel.filter(x=>x!=scrIp),scrIp];store.set('scrsel',scrSel);scrName='';scrCode='';draw();ask('Eklendi','Artık ona gönderebilirsin.')}else done(r);return true}
+ if(['ssend','scard','sphoto','srec'].includes(c)){const to=chosen();if(!to){ask('Kime gitsin?','Önce en az bir cihaz seç.');return true}const from=draft.from?b64(draft.from):'';
+  if(c=='ssend'){const t=scrText.trim();if(!t){ask('Yazı boş','Önce bir şey yaz.');return true}done(await send(to,'message',scrStyle,scrAsk,scrAloud,b64(t),from,''))}
+  if(c=='scard')done(await send(to,'photo','full','none',false,'',from,v));
+  if(c=='sphoto'){await call('screentarget',[to,scrStyle,from].join('|'));const r=await call('pick','photo');await call('screentarget','');if(r.ok!==undefined&&!r.cancel)done(r)}
+  if(c=='srec'){if(!scrRec){const r=await call('rec','start');if(r.ok){scrRec=true;draw()}else ask('Kayıt açılamadı','Mikrofon iznini verip tekrar dene.')}else{scrRec=false;draw();await call('screentarget',[to,scrStyle,from].join('|'));const r=await call('rec','send');await call('screentarget','');done(r)}}
+  return true}
+ return false}
+// ---------- moving cards, finding screens, tests, new versions ----------
+const ANIMS=[['party','Kutlama'],['balloon','Doğum günü'],['love','Sevgi'],['fire','Yeni yıl'],['road','Dikkat ışıkları'],['alert','Acil ışıkları'],['type','Mesaj yazılıyor']];
+let animText=store.get('animtext',''),found2s=null,net=null,snd=null,prov='';
+const animCard=(cmd,title)=>CARD(title,`<p>Yazını yaz, birine bas.</p><input class="atext" maxlength="90" value="${esc(animText)}" placeholder="Yazı (örnek: İyi ki varsın)"><div class="row">${ANIMS.map(([k,n])=>`<button data-a="${cmd}:${k}">${n}</button>`).join('')}</div>${btns([['aview','Önce telefonda gör']])}`);
+function preview(k){let d=$('#aprev');if(d)d.remove();d=document.createElement('div');d.id='aprev';
+ d.innerHTML=`<iframe src="anim.html#${k}|${animText?b64(animText):''}|${draft.from?b64(draft.from):''}"></iframe><div class="row">${ANIMS.map(([a,n])=>opt(a==k,'aview:'+a,n)).join('')}<button class="main" data-a="aclose">Kapat</button></div>`;document.body.appendChild(d)}
+const sendPlain=V.send;V.send=function(){return sendPlain()+(TV?'':animCard('atv','Hareketli kart'))};
+const screensPlain=V.screens;V.screens=function(){if(TV)return screensPlain();
+ const f=found2s;let top=CARD('Ekranları bul',`<p>Öbür cihazda “Ekran modu” açıkken buna bas.</p>${btns([['sfind','Otomatik bul',1]])}`+
+  (f?f.found.length?`<div class="row">${f.found.map(x=>`<button data-a="sfound:${x.ip}|${esc(x.name)}">${esc(x.name)} · .${x.ip.split('.').pop()}</button>`).join('')}</div>`:
+  `<p class="warn">Ekran bulamadım.</p><p>Bu telefonun adresi: <b>${esc(f.ip||'Wi-Fi’ye bağlı değil')}</b></p><p>Kontrol et:</p><ol><li>Öbür cihazda “Ekran modu açık” yazıyor mu?</li><li>Oradaki adres de ${esc((f.ip||'192.168.1.x').replace(/[0-9]+$/,''))} ile mi başlıyor? Değilse aynı Wi-Fi’de değil.</li><li>İki cihazda da uygulama 7.1 mi?</li><li>Misafir Wi-Fi’si cihazları birbirinden gizler.</li></ol>`:''));
+ return screensPlain().replace('</h1>','</h1>'+top)+(screensList().length?animCard('asc','Ekrana hareketli kart'):'')};
+V.test=function(){const t=n=>n==null?'ölçülemedi':n.loss>=100?'cevap yok':n.ms+' ms'+(n.loss?' (kayıp %'+n.loss+')':'');
+ const block=(name,x)=>`<h2>${name}</h2>`+[['Modeme ulaşma',t(x.gw)],['İnternete ulaşma',t(x.net)],['Adres çözme (DNS)',x.dns?'çalışıyor':'çalışmıyor'],['Wi-Fi gücü',x.rssi?(x.rssi>-60?'iyi':x.rssi>-72?'orta':'zayıf')+' ('+x.rssi+')':'—'],...(x.mbps?[['İndirme hızı',x.mbps+' Mbit']]:[])].map(([k,v])=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`).join('');
+ return `<h1>Test et</h1>`+CARD('İnternet yavaş',`<p>Sorun evde mi, sağlayıcıda mı bakarım. Yarım dakika sürer.</p>${btns([['netrun','Testi başlat',1]])}`+
+  (net?`<p class="big">${esc(net.title)}</p><p>${esc(net.todo)}</p>${net.phone?block('Bu telefon',net.phone):''}${net.tv?block('TV',net.tv):''}`:''))+
+  CARD('Sağlayıcım kim?',`<p>Bu düğme dış IP adresini ipinfo.io sitesine sorar.</p>${btns([['provider','Göster']])}${prov}`)+
+  CARD('Ses gelmiyor',`<p>TV’nin ses ayarlarına bakar, sonra deneme sesi çalar.</p>${btns([['sndrun','Sesi test et',1]])}`+
+  (snd?`<div class="kv"><span>Ses seviyesi</span><b>${snd.volume<0?'okunamadı':snd.volume+' / '+snd.max}</b></div><div class="kv"><span>Sessizde mi?</span><b>${snd.muted?'EVET':'hayır'}</b></div><div class="kv"><span>Ses nereye gidiyor</span><b>${esc(outName(snd.out))}</b></div><p class="big">${esc(soundSays(snd))}</p>${btns([['key:volup','Sesi aç'],['key:mute','Sessizi aç/kapat'],['sndplay','Deneme sesi çal',1],['heard:1','Duydum'],['heard:0','Duymadım']])}`:''))};
+const outName=o=>/bt_|a2dp|bluetooth/i.test(o)?'Bluetooth cihazı':/hdmi/i.test(o)?'HDMI (televizyon ya da ses sistemi)':/speaker/i.test(o)?'Cihazın hoparlörü':o||'bilinmiyor';
+const soundSays=s=>s.muted?'TV sessize alınmış. “Sessizi aç/kapat”a bas.':s.volume>=0&&s.volume<=s.max*.15?'Ses çok kısık. “Sesi aç”a bas.':/bt_|a2dp/i.test(s.out)?'Ses bir Bluetooth cihazına gidiyor. Onu kapat ya da sesini aç.':'Ayarlarda sorun görünmüyor. Deneme sesini çal.';
+function verdict(x){const bad=n=>n&&n.loss>=100,p=x.phone,t=x.tv,d=t&&t.ok?t:p;
+ if(!d)return ['Ölçemedim','Cihazın Wi-Fi’ye bağlı olduğundan emin ol.'];
+ const who=d===t?'TV':'Telefon';
+ if(!d.gateway||bad(d.gw)&&bad(d.net))return [who+' modeme ulaşamıyor','Sorun evde: Wi-Fi’yi kapat aç, modemi fişten çekip 30 saniye bekle.'];
+ if(bad(d.net))return ['Modem internete çıkamıyor','Büyük ihtimalle sorun sağlayıcıda ya da modem hattında. Modemi yeniden başlat; düzelmezse sağlayıcını ara ve bu sonucu söyle.'];
+ if(!d.dns)return ['Adres çözme çalışmıyor','Modemi yeniden başlat. Devam ederse sağlayıcına “DNS çalışmıyor” de.'];
+ if(d.rssi&&d.rssi<=-72||d.gw&&(d.gw.loss>0||d.gw.ms>30))return ['Sorun evde: Wi-Fi zayıf','Modemi yaklaştır, duvar arkasından çıkar; mümkünse TV’ye kablo tak.'];
+ if(p&&p.mbps&&p.mbps<8||d.net.ms>120||d.net.loss>0)return ['Hat yavaş: sağlayıcı tarafı olabilir','Ev bağlantın iyi görünüyor. Paketinin hızıyla karşılaştır, gerekirse sağlayıcını ara.'];
+ return ['İnternet normal görünüyor','Yavaşlık tek bir uygulamadaysa sorun o uygulamanın sunucusunda olabilir.']}
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('atext')){animText=e.target.value;store.set('animtext',animText)}});
+async function extraNew(c,v){
+ if(c=='upcheck'&&v!='1'&&($('#dlg').style.display=='flex'||$('#role')))return true;
+ if(c=='aview'){preview(v||'party');return true}
+ if(c=='aclose'){const d=$('#aprev');if(d)d.remove();return true}
+ if(c=='atv'){if(!connected()){ask('TV seçilmedi','Önce TV’nin IP adresini yaz.');return true}const r=await call('anim',v+'|'+b64(animText||' '));if(r.need){needTv(r,()=>act('atv:'+v));return true}if(!fail(r))ask(r.ok?'Gönderildi':'Olmadı',r.ok?'Kart TV’de.':'TV bunu kabul etmedi.');return true}
+ if(c=='asc'){const to=chosen();if(!to){ask('Kime gitsin?','Önce en az bir cihaz seç.');return true}const r=await call('screensend',[to,'message','a_'+v,'none',0,b64(animText||' '),draft.from?b64(draft.from):'',''].join('|'));ask(r.ok?'Gönderildi':'Gönderilemedi',r.ok?'Kart ekranda.':(WHY[r.why]||'Tekrar dene.'));return true}
+ if(c=='sfind'){const r=await call('screenfind');if(!fail(r)){found2s=r;draw()}return true}
+ if(c=='sfound'){const [ip,name]=v.split('|');scrIp=ip;scrName=name;draw();await call('screenhello',ip);const e=$('#scode');if(e){e.scrollIntoView({block:'center'});e.focus()}ask('Kodu yaz','Öbür cihazın ekranında 6 rakam göründü. Onu “6 rakamlı kod” kutusuna yaz, sonra “Dene ve ekle”ye bas.');return true}
+ if(c=='netrun'){const phone=TV?null:await call('netphone'),x={phone:phone&&phone.ok?phone:null};if(x.phone){const s=await call('speed');if(s&&s.mbps)x.phone.mbps=s.mbps}
+  if(connected()){const t=await call('nettv');if(t&&t.ok)x.tv=t}const [title,todo]=verdict(x);net=Object.assign({title,todo},x);draw();return true}
+ if(c=='provider'){const r=await call('provider');let o=null;try{o=JSON.parse(r.info)}catch(e){}prov=o?`<div class="kv"><span>Sağlayıcı</span><b>${esc(o.org||'?')}</b></div><div class="kv"><span>Dış IP</span><b>${esc(o.ip||'?')}</b></div>`:'<p class="warn">Öğrenemedim.</p>';draw();return true}
+ if(c=='sndrun'){if(!connected()){ask('TV seçilmedi','Önce TV’nin IP adresini yaz.');return true}const r=await call('soundcheck');if(r.need){needTv(r,()=>act(c));return true}if(!fail(r)){snd=r;draw()}return true}
+ if(c=='sndplay'){const r=await call('soundtest');if(r.need){needTv(r,()=>act(c));return true}if(!fail(r))ask('Ses gönderildi','Üç bip sesi duydun mu? “Duydum” ya da “Duymadım”a bas.');return true}
+ if(c=='heard'){if(v=='1')ask('Ses çalışıyor','Sorun büyük ihtimalle açtığın uygulamada ya da videoda. Onu kapatıp yeniden aç.');else ask('Sırayla dene','1. TV’nin kumandasıyla sesi aç.<br>2. HDMI kablosunu çıkarıp tak.<br>3. Bluetooth hoparlör bağlıysa kapat.<br>4. TV Box’ı yeniden başlat.');return true}
+ if(c=='upcheck'){const r=await call('update');if(r.ok&&r.new)ask('Yeni sürüm var: '+esc(r.name),esc(r.notes||'Güncellemek ister misin?'),'Güncelle',async()=>{const i=await call('updateinstall');if(!i.ok)ask('Olmadı','İndiremedim. İnterneti kontrol et.')});else if(v=='1')ask(r.ok?'Güncel':'Güncelleme yeri henüz yok',r.ok?'En yeni sürümü kullanıyorsun.':'Güncellemeler henüz yayına açılmadı.');return true}
+ return false}
+
+if(window.Native&&!store.get('role','')&&!(Native.host&&Native.host()))askRole();
+</script></html>
+
+<script>
+// ---------- 7.2: arama, tek tuşla ayar, cihaz modları, "içinde neler var" ----------
+// Cihazın kendi ayar sayfaları: [kod, ad, ne için, arama sözleri, yalnız telefonda mı]
+const SYS=[
+['overlay','Üstte gösterme izni','Kartların ve mesajların ekranda görünmesi için.','izin ustunde goster kart gorunmuyor ekran modu'],
+['battery','Pil kısıtlaması','Uygulama arkada kapanmasın diye “Kısıtlama yok” seç.','pil batarya kapaniyor gecikiyor bildirim gelmiyor tasarruf',1],
+['notif','Bildirim izni','Cevaplar telefonuna gelsin diye.','bildirim gelmiyor uyari izin',1],
+['app','Uygulama ayarları','Mikrofon izni ve “Kısıtlanmış ayarlar” burada.','mikrofon ses kaydi kisitlanmis gri izin'],
+['unknown','Uygulama yükleme izni','Güncellemenin kurulabilmesi için.','bilinmeyen kaynak apk guncelleme kurulmuyor'],
+['wifi','Wi-Fi ayarları','İki cihaz aynı Wi-Fi’de olmalı.','internet ag baglanmiyor kablosuz'],
+['sound','Ses ayarları','Bu cihazın sesi.','ses gelmiyor kisik'],
+['dev','Geliştirici seçenekleri','TV’de hata ayıklamayı açmak için.','usb hata ayiklama adb gelistirici']];
+const sysBtn=(k,t,m)=>`<button data-a="sys:${k}"${m?' class="main"':''}>${t}</button>`;
+const sysList=()=>SYS.filter(s=>!(TV&&s[4]));
+const DESC={'Film üstünde mesaj':'Film durmadan üstünde mesaj çıkar.','Tablet ve telefona gönder':'Başka tablet ya da telefona yazı, ses, fotoğraf yolla.','Çocuk için TV süresi':'Günlük TV süresine sınır koy.','Gereksizleri temizle':'Çöp ve gereksiz dosyaları bulup siler; önce sorar.','Büyük ve kopya dosyalar':'Çok yer tutan ve iki kere duran dosyalar.','Silineni geri yükle':'Kaldırdığın sistem uygulamasını geri getirir.','TV doktoru ve puan':'TV’nin durumuna bakar, puan verir.','Telefondan kumanda':'Telefonun TV kumandası olur.','Tema ve renk':'Uygulamanın rengini değiştir.','Yazı boyutu':'Yazıları büyüt ya da küçült.','Sade mod':'Yaşlılar için dört büyük düğme.','Silme kilidi':'Silmek için 4 rakamlı şifre sorar.','Sorun çöz':'Ne olduğunu seç, adım adım bakayım.','Rehber':'Her özelliğin adım adım anlatımı.'};
+// Aynı adlı başlık yoksa hangi başlığa ya da düğmeye gidileceği
+const GOTO={'Film üstünde mesaj':'TV’de nasıl görünsün?','Gereksizleri temizle':'[data-a="tab:junk"],[data-a="files"],main button','Büyük ve kopya dosyalar':'[data-a="tab:dupe"],[data-a="files"],main button','Silineni geri yükle':'[data-a^="restore"],[data-a="files"],main button','Ekrana kart gönder':'[data-a^="scard:"],#sip','Ekrana fotoğraf ve ses':'[data-a="sphoto"],#sip','Tema ve renk':'Tema','Yazı boyutu':'Yazı boyutu','Sade mod':'Büyükler için sade mod','Silme kilidi':'Silme kilidi','TV doktoru ve puan':'[data-a="diag:doctor"],[data-a="go:fix"]','Yeniden başlat':'[data-a="reboot"]','İnternet hızı':'[data-a="speed"]','Telefondan kumanda':'.rc','Uyku zamanlayıcı':'Uyku zamanlayıcı','Tablet ve telefona gönder':'1. Ekran ekle','Ekranları bul':'Ekranları bul','Sorun çöz':'.list','Rehber':'.doc','Çocuk için TV süresi':'Çocuk için TV süresi'};
+const EXTRA_WORDS={'Yazılı mesaj':'yazi gonder','Sesli mesaj':'mikrofon konus kayit','Fotoğraf, video, müzik, dosya':'resim sarki apk','Tablet ve telefona gönder':'baglan ikinci cihaz','Bu cihaz ekran olsun':'tablet modu alici baglan kod','Telefondan kumanda':'kumanda tus','Gereksizleri temizle':'yer ac sil cop doldu','İnternet yavaş':'baglanti donuyor wifi modem','Ses gelmiyor':'sessiz hoparlor','İlaç takvimi':'hap saglik','TV güncellemesi':'yeni surum','Telefonumu bul':'kayip cal'};
+const plain=t=>String(t).toLocaleLowerCase('tr-TR').replace(/[çğıöşüâî]/g,c=>({'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','â':'a','î':'i'}[c]));
+const TVPAGES=['test','home','clean','apps','remote','tv','fix','guide','settings','ev','ask','docs','screen'];
+const groups=()=>ALL.map(([g,l])=>[g,l.filter(x=>!TV||TVPAGES.includes(x[1]))]).filter(x=>x[1].length);
+const about=n=>DESC[n]||HELP[n]||'';
+// Listedeki her özellik gerçekten durduğu sayfaya gitsin; TV'de olmayanlar TV listesine girmesin
+const MOVE={'İyi misin? (her gün)':'send','İlaç takvimi':'send','Aile panosu':'send','Aile fotoğraf çerçevesi':'send','Ezan vakti hatırlatması':'tv','TV’den bildirim ve telefon bulucu':'tv','Telefonumu bul':'tv','Çocuk için TV süresi':'tv','Ders saati':'tv','Gece ses sınırı':'tv','TV ekranını gör':'tv','TV’de bağlantı aç':'ev','Uyku zamanlayıcı':'tv','Yumuşak uyku':'ev','TV doktoru ve puan':'ask'};
+const NOTV=['İyi misin? (her gün)','İlaç takvimi','Aile panosu','Aile fotoğraf çerçevesi','Bütün TV’lere anons','Mutfak sayacı','Yemek hazır','Unutma diye','Ezan vakti hatırlatması','Acil bilgi kartı','TV’den bildirim ve telefon bulucu','Çocuk için TV süresi','Ders saati','Görev yaptı, süre kazandı','Gece ses sınırı','Haftalık rapor','TV ekranını gör','TV’de bağlantı aç','Yumuşak uyku','Sade mod'];
+ALL.forEach(g=>{if(TV)g[1]=g[1].filter(x=>!NOTV.includes(x[0]));g[1].forEach(x=>{if(MOVE[x[0]])x[1]=MOVE[x[0]]})});
+if(!TV)GOTO['Telefonumu bul']='TV’den bildirim ve telefon bulucu';else GOTO['Telefondan kumanda']='Telefon kumandası';
+const count=()=>groups().reduce((t,g)=>t+g[1].length,0);
+let query='';
+function results(){const words=plain(query).split(/\s+/).filter(Boolean);
+ if(!words.length)return `<p class="dim">Bir şey yaz ya da birine bas.</p><div class="row">${['mesaj','temizle','ses','internet','tablet','çocuk','izin','ilaç'].map(w=>`<button data-a="qset:${w}">${w}</button>`).join('')}</div>`;
+ const hit=text=>{const s=plain(text);return words.every(w=>s.includes(w))};
+ // adında geçenler önce gelir
+ const all=[];groups().forEach(([g,l])=>l.forEach(([n,p])=>{if(hit([n,g,about(n),EXTRA_WORDS[n]||''].join(' ')))all.push([hit(n)?0:1,`<button class="item found" data-a="jump:${p}|${esc(n)}"><span>${esc(n)}<small>${esc(about(n))}</small></span><em>Git ›</em></button>`])}));
+ sysList().forEach(([k,n,d,w])=>{if(hit([n,d,w,'ayar'].join(' ')))all.push([hit(n)?0:1,`<button class="item found" data-a="sys:${k}"><span>${n}<small>Bu cihazın ayarı. ${d}</small></span><em>Aç ›</em></button>`])});
+ return all.length?all.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(''):'<p class="warn">Bulamadım.</p><p>Başka bir kelime dene. Örnek: ses, fotoğraf, temizlik.</p>'}
+V.search=()=>`<h1>Ara</h1><input id="q" maxlength="40" autocomplete="off" placeholder="Ne arıyorsun?" value="${esc(query)}"><div id="res">${results()}</div>`;
+V.inside=()=>`<h1>İçinde neler var?</h1><p class="big">${count()} özellik var. Bir gruba bas, açılsın.</p>`+groups().map(([g,l],i)=>`<button class="item group" data-a="open72:${i}"><span>${g}<small>${l.length} özellik</small></span><em>${opened==i?'▲':'▼'}</em></button>`+(opened==i?`<div class="card">${l.map(([n,p])=>`<div class="feat"><p><b>${n}</b></p><p class="dim">${about(n)}</p><div class="row"><button data-a="jump:${p}|${esc(n)}">Göster</button></div></div>`).join('')}</div>`:'')).join('');
+let opened=-1;
+const mode=()=>TV?'tv':store.get('mode',store.get('role','phone')=='tablet'?'tablet':'phone');
+const modeBar=()=>TV?'':`<div class="modes">${[['phone','Telefon'],['tablet','Tablet'],['box','TV Box']].map(([k,n])=>`<button data-a="mode:${k}"${mode()==k?' class="main"':''}>${n}</button>`).join('')}</div>`;
+const searchBar='<button class="searchbar" data-a="go:search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg>Ne arıyorsun?</button>';
+const insideCard=()=>`<button class="insidecard" data-a="go:inside"><strong>İçinde neler var?</strong><small>${count()} özellik, tek tek anlatımlı</small></button>`;
+const clock=()=>new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+const today=()=>new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'});
+const padKey=(k,t,c)=>`<button data-a="key:${k}" class="${c||''}">${t}</button>`;
+function boxHome(){const h=Native.host();return `<div class="boxhead">${img('media')}<div><h1>TV Box modu</h1><p>${h?'Bağlı TV: '+esc(h):'TV seçilmedi'}</p></div></div>${h?'':ipBox()}
+<div class="pad">${padKey('power','Aç / Kapat')}${padKey('up','▲','arrow')}${padKey('home','Ana ekran')}${padKey('left','◀','arrow')}${padKey('ok','TAMAM','main')}${padKey('right','▶','arrow')}${padKey('back','Geri')}${padKey('down','▼','arrow')}${padKey('mute','Sessiz')}${padKey('voldown','Ses −')}${padKey('play','Oynat / Dur')}${padKey('volup','Ses +')}</div>
+<div class="hero">${tile('go:send','send','TV’ye gönder','Mesaj, fotoğraf, ses')}${tile('want:space','clean','Yer açmak','Temizlik')}${tile('go:apps','apps','Uygulamalar','Aç, durdur, sil')}${tile('go:tv','chip','TV’m','Bilgi ve hız')}${tile('go:remote','remote','Bütün kumanda','Yazı yazma ve diğerleri')}${tile('go:test','speed','Test et','İnternet, ses')}</div>`}
+function tabletHome(){return `<div class="clock"><b id="clock">${clock()}</b><span>${today()}</span></div><div class="hero wide">${tile('go:screen','media','Ekran modu','Bu tablete mesaj gelsin')}${tile('go:screens','voice','Başka ekrana gönder','Tablet ve telefon')}${tile('go:send','send','TV’ye gönder','Mesaj, fotoğraf, ses')}${tile('go:remote','remote','Kumanda','TV’yi yönet')}${tile('go:ev','cyear','Ev ve aile','Takvim, sayaç')}${tile('go:all','tools','Tüm özellikler','Grup grup liste')}</div>`}
+setInterval(()=>{const c=$('#clock');if(c)c.textContent=clock()},15000);
+const homePlain=V.home;V.home=function(){
+ const simple=!TV&&store.get('simple','off')=='on';if(simple)return homePlain();
+ const top=searchBar+modeBar();
+ if(mode()=='box')return top+boxHome()+insideCard();
+ if(mode()=='tablet')return top+tabletHome()+insideCard();
+ return top+homePlain()+insideCard()};
+const drawMid=draw;draw=function(){drawMid();
+ document.documentElement.classList.toggle('tabletmode',mode()=='tablet');
+ $('.findfab').style.display=page=='search'||page=='home'?'none':'';
+ // gereken ayara tek tuşla
+ if(page=='screen'&&ekran&&ekran.on&&!$('#quickset'))$('main').insertAdjacentHTML('beforeend',`<div id="quickset">${CARD('Tek tuşla ayar',`<p>Kart görünmüyor ya da geç geliyorsa bas, ayar açılsın.</p><div class="row">${sysList().filter(s=>['overlay','battery','notif','wifi','app'].includes(s[0])).map(s=>sysBtn(s[0],s[1])).join('')}</div>`)}</div>`);
+ if(page=='screens'&&!TV&&!$('#quickset'))$('main').insertAdjacentHTML('beforeend',`<div id="quickset">${CARD('Bağlanamıyor musun?',`<p>Bu telefonda bakılacak yerler:</p><div class="row">${sysBtn('wifi','Wi-Fi ayarını aç')}${sysBtn('notif','Bildirim iznini aç')}</div>`)}</div>`);
+ if(page=='settings'&&!$('#sysset'))$('main').insertAdjacentHTML('beforeend',`<div id="sysset">${CARD('Bu cihazın ayarları',`<p>Bas, doğru sayfa açılsın.</p><div class="row">${sysList().map(s=>sysBtn(s[0],s[1])).join('')}</div>`)}</div>`)};
+document.addEventListener('input',e=>{if(e.target.id=='q'){query=e.target.value;$('#res').innerHTML=results()}});
+PAGE.search=['Aradığını buraya yaz.',[['#q','Örnek: ses ya da temizlik.']]];
+PAGE.inside=['Uygulamada ne varsa burada.',[['.group','Bir gruba bas.']]];
+async function extra72(c,v){
+ if(c=='sys'){const r=await call('sys',v);if(!r.ok)ask('Açılamadı','Bu cihaz o sayfayı açmıyor. Android ayarlarından elle bul.');return true}
+ if(c=='mode'){store.set('mode',v);draw();$('main').scrollTop=0;return true}
+ if(c=='open72'){opened=opened==+v?-1:+v;draw();return true}
+ if(c=='qset'){query=v;draw();return true}
+ if(c=='jump'){const [p,n]=v.split('|');if(p=='screen'&&TV)return false;await go(p);const g=GOTO[n]||n;
+  const h=/^([.\[#]|main )/.test(g)?g.split(',').reduce((f,q)=>f||document.querySelector(q.startsWith('main')?q:'main '+q),null):[...document.querySelectorAll('main .big,main h1,main h2,main strong,main label')].find(e=>e.textContent==g);
+  if(h){const k=h.closest('.card')||h.closest('button')||h;k.scrollIntoView({block:'center'});k.classList.add('glow');setTimeout(()=>k.classList.remove('glow'),2500)}return true}
+ if(c=='iam'&&v!='screen'){store.set('mode',v=='tablet'?'tablet':'phone')}
+ return false}
+document.body.insertAdjacentHTML('beforeend','<button class="findfab" data-a="go:search" aria-label="Ara"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg></button>');
+if(TV)$('.findfab').classList.add('tvfab');
+draw();
+</script>
+<style>
+.searchbar{display:flex;align-items:center;width:100%;margin:0 0 10px;padding:14px 16px;border-radius:30px;border:2px solid var(--acc);text-align:left;font-size:1.05em}
+.searchbar svg,.findfab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;flex:none}.searchbar svg{margin-right:10px}
+.findfab{position:fixed;right:72px;top:10px;width:50px;height:50px;border-radius:50%;padding:0;margin:0;z-index:4;display:flex;align-items:center;justify-content:center;background:#17223f;color:#fff;border:2px solid var(--acc);box-shadow:0 6px 20px #000}
+.phone h1{padding-right:62px}
+#q{width:100%;margin-bottom:10px;font-size:1.2em}
+.item.found,.item.group{margin:0 0 8px;text-align:left}.item.found small,.item.group small{display:block;opacity:.75;font-weight:400}.item em{margin-left:8px}
+.modes{display:flex;margin:0 0 12px}.modes button{flex:1;margin:0 6px 0 0;min-width:0}.modes button:last-child{margin-right:0}
+.insidecard{display:block;width:100%;margin:14px 0 0;padding:18px;border-radius:20px;border:2px dashed var(--acc);text-align:left}.insidecard strong{display:block;font-size:1.3em}.insidecard small{display:block;opacity:.8}
+.feat{border-bottom:1px solid #ffffff22;padding:8px 0}.feat p{margin:0 0 4px}
+.boxhead{position:relative;border-radius:22px;overflow:hidden;margin:0 0 12px}.boxhead img{display:block;width:100%;height:150px;object-fit:cover;filter:brightness(.55)}.boxhead>div{position:absolute;left:16px;bottom:10px;right:16px;color:#fff;text-shadow:0 2px 8px #000}.boxhead h1,.boxhead p{margin:0;padding:0}
+.pad{display:grid;grid-template-columns:1fr 1fr 1fr;grid-gap:8px;margin:0 0 14px}.pad button{margin:0;min-height:58px;min-width:0;border-radius:18px;font-weight:700}.pad .arrow{font-size:1.5em}
+.clock{text-align:center;margin:4px 0 14px}.clock b{display:block;font-size:4.2em;line-height:1.1}.clock span{font-size:1.2em;opacity:.85}
+.tabletmode .hero.wide .tile img{height:170px}.tabletmode .hero.wide strong{font-size:1.3em}
+@media (min-width:600px){.phone.tabletmode .hero.wide{display:grid;grid-template-columns:1fr 1fr 1fr;grid-gap:12px}.phone.tabletmode .hero.wide .tile{width:auto;margin:0}}
+</style>
