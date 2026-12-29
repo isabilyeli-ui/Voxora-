@@ -1773,30 +1773,43 @@ public class VxPlayerActivity extends Activity {
         player.setTrackSelectionParameters(b.build());
         yazi((yaziMi ? "Altyazi: " : "Ses dili: ") + (n < 0 ? "kapali" : ad.get(n)), 2500);
     }
+    private TextView hbB;
+    private void altBosluk(boolean v) { try { float f = v ? .14f : .08f; if (pv.getSubtitleView() != null) pv.getSubtitleView().setBottomPaddingFraction(f); if (altV != null) altV.setBottomPaddingFraction(f); } catch (Throwable e) { } }
+    private void hbYaz() { boolean v = getSharedPreferences("vx", 0).getBoolean("hbfilm", false); hbB.setText(v ? "Altta haber: A\u00e7\u0131k" : "Altta haber: Kapal\u0131"); }
+    private void hbBKur(FrameLayout root, float dp) {
+        if (live) return;
+        hbB = new TextView(this); hbB.setTextSize(14); hbB.setTextColor(Color.WHITE); hbB.setFocusable(true); hbB.setClickable(true);
+        hbB.setPadding((int) (16 * dp), (int) (9 * dp), (int) (16 * dp), (int) (9 * dp));
+        final GradientDrawable g = new GradientDrawable(); g.setCornerRadius(30 * dp); g.setColor(0x99000000); g.setStroke((int) dp, 0x66FFFFFF); hbB.setBackground(g);
+        hbB.setOnFocusChangeListener(new View.OnFocusChangeListener() { @Override public void onFocusChange(View v, boolean f) { g.setColor(f ? 0xFFFFFFFF : 0x99000000); hbB.setTextColor(f ? 0xFF0B0F1C : Color.WHITE); } });
+        hbB.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { android.content.SharedPreferences s = getSharedPreferences("vx", 0); s.edit().putBoolean("hbfilm", !s.getBoolean("hbfilm", false)).apply(); hbYaz(); hbKur(); } });
+        hbYaz(); hbB.setVisibility(View.GONE);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); lp.topMargin = (int) (14 * dp); lp.rightMargin = (int) (18 * dp); root.addView(hbB, lp);
+    }
     void hbKur() {
         try {
             final FrameLayout r = (FrameLayout) pv.getParent();
             if (hbAnim != null) { hbAnim.cancel(); hbAnim = null; }
             if (hbDon != null) { title.removeCallbacks(hbDon); hbDon = null; }
             if (hbv != null) { r.removeView(hbv); hbv = null; }
-            if (HB == null) return;
+            if (HB == null || live || !getSharedPreferences("vx", 0).getBoolean("hbfilm", false)) { altBosluk(false); return; }
             org.json.JSONObject o = new org.json.JSONObject(HB);
             final org.json.JSONArray l = o.optJSONArray("l");
-            if (!o.optBoolean("on") || l == null || l.length() == 0) return;
+            if (l == null || l.length() == 0) return;
             final float dp = getResources().getDisplayMetrics().density;
             int renk = 0xFFC8102E; try { String s = o.optString("renk"); if (s.length() == 7) renk = Color.parseColor(s); else if ("ikikat".equals(o.optString("tema"))) renk = 0xFF13357A; else if ("neon".equals(o.optString("tema"))) renk = 0xFF6D28D9; } catch (Exception e) { }
             int say = Math.max(40, Math.min(100, o.optInt("say", 100)));
             int alfa = (255 * say / 100) << 24;
             hbv = new android.widget.LinearLayout(this); hbv.setOrientation(android.widget.LinearLayout.VERTICAL);
             final TextView ust = new TextView(this); ust.setTextColor(Color.WHITE); ust.setTextSize(20); ust.setTypeface(android.graphics.Typeface.DEFAULT_BOLD); ust.setSingleLine(true); ust.setEllipsize(android.text.TextUtils.TruncateAt.END); ust.setPadding((int) (20 * dp), (int) (8 * dp), (int) (20 * dp), (int) (8 * dp)); ust.setBackgroundColor(alfa | (renk & 0xFFFFFF));
-            hbv.addView(ust, new android.widget.LinearLayout.LayoutParams(-1, -2));
+            ust.setVisibility(View.GONE); hbv.addView(ust, new android.widget.LinearLayout.LayoutParams(-1, -2));
             android.widget.FrameLayout alt = new android.widget.FrameLayout(this); alt.setBackgroundColor(alfa | 0x0B0F1C); alt.setClipChildren(true);
             StringBuilder t = new StringBuilder(); for (int i = 0; i < l.length() && i < 12; i++) t.append(l.getString(i)).append("      \u25c6      ");
             final TextView m = new TextView(this); m.setText(t.toString()); m.setTextColor(Color.WHITE); m.setTextSize(17); m.setSingleLine(true); m.setGravity(Gravity.CENTER_VERTICAL);
             final int en = (int) m.getPaint().measureText(t.toString()) + (int) (40 * dp), h = (int) (36 * dp), W = getResources().getDisplayMetrics().widthPixels;
             alt.addView(m, new android.widget.FrameLayout.LayoutParams(en, h));
             hbv.addView(alt, new android.widget.LinearLayout.LayoutParams(-1, h));
-            r.addView(hbv, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
+            r.addView(hbv, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)); altBosluk(true); if (hbB != null && hbB.getVisibility() == View.VISIBLE) hbv.setVisibility(View.INVISIBLE);
             hbAnim = android.animation.ObjectAnimator.ofFloat(m, "translationX", (float) W, (float) -en); hbAnim.setDuration((long) ((W + en) / (90 * dp) * 1000)); hbAnim.setRepeatCount(-1); hbAnim.setInterpolator(new android.view.animation.LinearInterpolator()); hbAnim.start();
             hbDon = new Runnable() { @Override public void run() { ust.setText("\u25cf  " + l.optString(hbSira)); hbSira = hbSira + 1 >= l.length() ? 0 : hbSira + 1; title.postDelayed(this, 7000); } };
             hbSira = 0; hbDon.run();
@@ -2146,11 +2159,12 @@ public class VxPlayerActivity extends Activity {
         setContentView(root);
         hideBars();
         pv.setControllerVisibilityListener(new PlayerView.ControllerVisibilityListener() {
-            @Override public void onVisibilityChanged(int v) { title.setVisibility(v); if (v != View.VISIBLE) hideBars(); }
+            @Override public void onVisibilityChanged(int v) { title.setVisibility(v); if (hbB != null) hbB.setVisibility(v); if (hbv != null) hbv.setVisibility(v == View.VISIBLE ? View.INVISIBLE : View.VISIBLE); if (v != View.VISIBLE) hideBars(); }
         });
         ekKur(root, dp);
         perdeKur(root, dp);
         if (live) listeKur(root, dp);
+        hbBKur(root, dp);
         hbKur();
         if (android.os.Build.VERSION.SDK_INT >= 28) { WindowManager.LayoutParams wl = getWindow().getAttributes(); wl.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES; getWindow().setAttributes(wl); }
         if (live) pv.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL);
@@ -2523,6 +2537,17 @@ public class VxPlayerActivity extends Activity {
         int c = ev.getKeyCode();
         if (c == android.view.KeyEvent.KEYCODE_BACK || c == android.view.KeyEvent.KEYCODE_VOLUME_UP || c == android.view.KeyEvent.KEYCODE_VOLUME_DOWN || c == android.view.KeyEvent.KEYCODE_VOLUME_MUTE) return super.dispatchKeyEvent(ev);
         if (live) return ltus(ev) || super.dispatchKeyEvent(ev);
+        if (hbB != null) {
+            boolean ok = c == android.view.KeyEvent.KEYCODE_DPAD_CENTER || c == android.view.KeyEvent.KEYCODE_ENTER;
+            if (hbB.hasFocus()) {
+                if (ok) { if (ev.getAction() == android.view.KeyEvent.ACTION_UP) hbB.performClick(); return true; }
+                if (c == android.view.KeyEvent.KEYCODE_DPAD_DOWN) { if (ev.getAction() == android.view.KeyEvent.ACTION_DOWN) { hbB.clearFocus(); pv.requestFocus(); } return true; }
+                if (c == android.view.KeyEvent.KEYCODE_DPAD_UP || c == android.view.KeyEvent.KEYCODE_DPAD_LEFT || c == android.view.KeyEvent.KEYCODE_DPAD_RIGHT) return true;
+            } else if (c == android.view.KeyEvent.KEYCODE_DPAD_UP && !pv.isControllerFullyVisible()) {
+                if (ev.getAction() == android.view.KeyEvent.ACTION_DOWN) { pv.showController(); hbB.setVisibility(View.VISIBLE); hbB.requestFocus(); }
+                return true;
+            }
+        }
         if ((c == android.view.KeyEvent.KEYCODE_DPAD_CENTER || c == android.view.KeyEvent.KEYCODE_ENTER) && atB != null && (atB.getVisibility() == View.VISIBLE || okU) && !pv.isControllerFullyVisible()) {
             if (ev.getAction() == android.view.KeyEvent.ACTION_DOWN) { if (ev.getRepeatCount() == 0) okU = true; else if (okU && ev.getEventTime() - ev.getDownTime() > 650) { okU = false; hep(); } }
             else if (okU) { okU = false; atla(); }
@@ -2724,6 +2749,8 @@ public class MainActivity extends BridgeActivity {
                 @android.webkit.JavascriptInterface public void atvTus(String ip, int t) { atv().tus(ip, t); }
                 @android.webkit.JavascriptInterface public void atvUyg(String ip, String ad) { atv().uyg(ip, ad); }
                 @android.webkit.JavascriptInterface public void sesDinle() { runOnUiThread(new Runnable() { @Override public void run() { try { android.content.Intent i = new android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH); i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM); i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "tr-TR"); i.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Televizyona ne diyeyim?"); startActivityForResult(i, 7431); } catch (Exception e) { android.widget.Toast.makeText(MainActivity.this, "Bu telefonda sesli komut yok", android.widget.Toast.LENGTH_LONG).show(); } } }); }
+                @android.webkit.JavascriptInterface public void hbFilm(final boolean b) { getSharedPreferences("vx", 0).edit().putBoolean("hbfilm", b).apply(); }
+                @android.webkit.JavascriptInterface public boolean hbFilmOku() { return getSharedPreferences("vx", 0).getBoolean("hbfilm", false); }
                 @android.webkit.JavascriptInterface public void hbBant(final String j) { runOnUiThread(new Runnable() { @Override public void run() { try { VxPlayerActivity.HB = j; if (VxPlayerActivity.acik != null) VxPlayerActivity.acik.hbKur(); } catch (Exception e) { } } }); }
                 @android.webkit.JavascriptInterface public String appSimge(String ad) { try { String p = "yt".equals(ad) ? "com.google.android.youtube" : "nf".equals(ad) ? "com.netflix.mediaclient" : null; if (p == null) return ""; android.graphics.drawable.Drawable d = getPackageManager().getApplicationIcon(p); android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888); android.graphics.Canvas c = new android.graphics.Canvas(b); d.setBounds(0, 0, 96, 96); d.draw(c); java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o); return "data:image/png;base64," + android.util.Base64.encodeToString(o.toByteArray(), android.util.Base64.NO_WRAP); } catch (Exception e) { return ""; } }
                 @android.webkit.JavascriptInterface public void sus() { runOnUiThread(new Runnable() { @Override public void run() { try { sesBekleyen = null; if (ses != null) ses.stop(); } catch (Exception e) { } } }); }
