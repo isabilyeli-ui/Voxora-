@@ -3049,12 +3049,14 @@ public class MainActivity extends BridgeActivity {
             android.database.Cursor p = r.query(PP, new String[]{"_id", "channel_id"}, null, null, null);
             if (p != null) { try { while (p.moveToNext()) if (p.getLong(1) == id) r.delete(android.content.ContentUris.withAppendedId(PP, p.getLong(0)), null, null); } finally { p.close(); } }
             String[][] K = {
-                {"live", "Canl\u0131 TV", "1762541693135-fb989de961e1"}, {"film", "Filmler", "1578166658131-b4dd7490b85e"}, {"dizi", "Diziler", "1648221350871-e3ae3c8d0f58"},
-                {"radyo", "M\u00fczik ve radyo", "1692188071339-2825a8a997f1"}, {"pod", "Podcast", "1562537218-26057ef20502"}, {"dunya", "D\u00fcnya", "1506744038136-46273834b3fb"}};
+                {"live", "Canl\u0131 TV"}, {"film", "Filmler"}, {"dizi", "Diziler"},
+                {"radyo", "M\u00fczik ve radyo"}, {"pod", "Podcast"}, {"dunya", "D\u00fcnya"}, {"tvbox", "TV Box Clear"}};
+            boolean tvb = false; try { Class.forName(getPackageName() + ".tvb.TvbActivity"); tvb = true; } catch (Throwable e) { }
             for (int i = 0; i < K.length; i++) {
+                if (!tvb && "tvbox".equals(K[i][0])) continue;
                 android.content.ContentValues v = new android.content.ContentValues();
                 v.put("channel_id", id); v.put("type", 6); v.put("title", K[i][1]); v.put("short_description", "Voxora"); v.put("internal_provider_id", K[i][0]); v.put("weight", K.length - i);
-                v.put("poster_art_uri", "https://images.unsplash.com/photo-" + K[i][2] + "?w=640&h=360&fit=crop&auto=format&q=72"); v.put("poster_art_aspect_ratio", 0);
+                v.put("poster_art_uri", "https://raw.githubusercontent.com/isabilyeli-ui/Voxora-/main/tvimg/" + K[i][0] + ".jpg"); v.put("poster_art_aspect_ratio", 0);
                 v.put("intent_uri", kartIntent(K[i][0]));
                 r.insert(PP, v);
             }
