@@ -56,6 +56,7 @@ button{font-family:inherit;color:#fff;cursor:pointer;border:0}
 .kutu .btn.ana{background:#2fae63}
 .kutu input{background:#fff;color:#111;border:0;border-radius:10px;padding:7px 10px;width:150px;font:700 13px system-ui}
 .kutu p{font:600 10.5px/1.4 system-ui;color:#cfc7ea;margin:6px 0}
+#pk .kutu{width:430px}#kkod{display:flex;gap:14px;align-items:center;text-align:left;margin-bottom:8px}#kkod[hidden]{display:none}#qr{width:150px;height:150px;flex:none;background:#fff;border-radius:12px;padding:8px}#qr svg{width:100%;height:100%;display:block}#kimler{color:#ffd36b}
 </style></head><body>
 <div id="s">
 <svg id="bg" width="800" height="360"></svg>
@@ -100,9 +101,9 @@ button{font-family:inherit;color:#fff;cursor:pointer;border:0}
 <div class="sat" style="justify-content:center"><button id="az">−</button><em id="vart" style="font-size:20px;min-width:130px"></em><button id="cok">+</button></div>
 <p id="tavan"></p><button class="btn" data-kapat>Vazgeç</button> <button class="btn" id="max">En fazla</button> <button class="btn ana" id="onay">Bahis koy</button></div></div>
 <div class="panel" id="pk"><div class="kutu"><h3>Masaya oyuncu ekle</h3>
-<p><input id="isim" maxlength="10" placeholder="Oyuncu adı"></p>
-<p>Arkadaşın kendi telefonundan katılsın özelliği henüz yok; eklenen oyuncuyu uygulama oynatır.</p>
-<button class="btn" data-kapat>Kapat</button> <button class="btn ana devam" id="otur">Masaya oturt</button><p id="dolu"></p></div></div>
+<div id="kkod" hidden><div id="qr"></div><div><b>Telefonla katıl</b><p>Telefon aynı Wi‑Fi’da olsun. Kamerayla karekodu okut, adını yaz.</p><p id="kimler"></p></div></div>
+<p id="yok">Telefondan katılma, Voxora’nın TV Box ve Android uygulamasında, Wi‑Fi’a bağlıyken çalışır.</p>
+<button class="btn" data-kapat>Kapat</button> <button class="btn" id="otur">Bilgisayar oyuncusu ekle</button><p id="dolu"></p></div></div>
 <canvas id="cv" width="800" height="360"></canvas>
 </div>
 <script>
@@ -180,7 +181,7 @@ function kumandaSec(){var y=['bahsis','ayar','ses','arti'].map($);y.forEach(func
 async function tur(ilk){var bekleyen=[],i=ilk,artirma=0;function oyn(p){return p.oyunda}
 for(var n=0;n<8;n++){var j=SIRA[(SIRA.indexOf(ilk)+n)%8];if(P[j]&&P[j].oyunda)bekleyen.push(j)}
 while(bekleyen.length){if(P.filter(oyn).length<2)return;i=bekleyen.shift();var p=P[i],fark=cur-p.bet,h,m=0;if(!p.oyunda)continue;if(p.bet>=tavan)continue;p.el.classList.add('sira');
-if(i===0){var c=await insan(p);h=c[0];m=c[1]}else{await bekle(550);var r=Math.random(),ust=enfazla();if(artirma<2&&ust>0&&r>.88){h='art';m=Math.min(ust,BB()*(1+Math.random()*3|0))}else if(fark>0&&r<.12+Math.min(.45,fark/(BB()*14)))h='pas';else h='gor'}
+if(i===0){var c=await insan(p);h=c[0];m=c[1]}else if(p.uzak){var c=await uzakSira(p);h=c[0];m=Math.max(0,Math.min(c[1],enfazla()))}else{await bekle(550);var r=Math.random(),ust=enfazla();if(artirma<2&&ust>0&&r>.88){h='art';m=Math.min(ust,BB()*(1+Math.random()*3|0))}else if(fark>0&&r<.12+Math.min(.45,fark/(BB()*14)))h='pas';else h='gor'}
 p.el.classList.remove('sira');
 if(h==='pas'){p.oyunda=false;p.el.classList.add('pas');p.bh.textContent='PAS';p.kart.forEach(function(c){c.el.style.opacity=.25})}
 else if(h==='art'&&m>0){artirma++;cur+=m;koy(p,cur-p.bet,'⬆');bekleyen=[];var q=i;for(var n=0;n<8;n++){q=sonraki(q,oyn);if(q===i)break;bekleyen.push(q)}konus((i?p.ad+' artırdı: ':'Artırdınız: ')+tl(m))}
@@ -224,10 +225,23 @@ $('bah').onclick=function(){artis=BB();artYaz();$('pb').classList.add('ac')};
 $('az').onclick=function(){artis-=BB();artYaz()};$('cok').onclick=function(){artis+=BB();artYaz()};$('max').onclick=function(){artis=enfazla();artYaz()};
 $('onay').onclick=function(){kapat();if(devam)devam('art',artis)};
 $('pas').onclick=function(){if(devam)devam('pas')};$('bop').onclick=function(){if(devam)devam('gor')};
-$('arti').onclick=function(){$('dolu').textContent=P.length>=8?'Masa dolu (8 kişi).':'';$('otur').disabled=P.length>=8;$('pk').classList.add('ac')};
-$('otur').onclick=function(){if(P.length>=8)return;var n=P.length,ad=$('isim').value.trim()||'Oyuncu '+(n+1);ekle(ad,portre(YENI[(n-5)%3]),['#8a5a12','#6b3fa0','#3d7a3d'][n-5]||'#555');yaz();$('isim').value='';kapat();konus(ad+' masaya oturdu, sonraki elde oynar.')};
+$('arti').onclick=function(){masaAc();$('dolu').textContent=P.length>=8?'Masa dolu (8 kişi).':'';$('otur').disabled=P.length>=8;$('pk').classList.add('ac')};
+$('otur').onclick=function(){if(P.length>=8)return;var n=P.length,ad='Oyuncu '+(n+1);ekle(ad,portre(YENI[(n-5)%3]),['#8a5a12','#6b3fa0','#3d7a3d'][n-5]||'#555');yaz();kapat();konus(ad+' masaya oturdu, sonraki elde oynayacak.')};
 $('bahsis').onclick=function(){if(P[0].para<BB())return;P[0].para-=BB();yaz();cipAt([400,285],[400,70],3);konus('Teşekkür ederim! 💛')};
 $('ses').onclick=function(){sesli=!sesli;this.textContent=sesli?'🔊':'🔇'};
+/* ---- telefondan katilma: karekod, ayni Wi-Fi ---- */
+var KOPRU=window.VxTv&&window.VxTv.masaAc?window.VxTv:null,UZAK={},SN=0;
+function masaAc(){var u='',q=null;try{u=KOPRU?KOPRU.masaAc():'';q=parent.vxQr}catch(e){}
+if(u&&q){$('qr').innerHTML=q(u)||'';$('kkod').hidden=false;$('yok').hidden=true}else{$('kkod').hidden=true;$('yok').hidden=false}kimler()}
+function kimler(){var a=Object.keys(UZAK).map(function(k){return UZAK[k].ad});$('kimler').textContent=a.length?'Masada: '+a.join(', '):''}
+function uzakSira(p){return new Promise(function(r){var n=++SN,bitti=function(h,m){if(p.sor!==bitti)return;p.sor=null;clearTimeout(t);r([h,m])},sure=p.gec?10000:40000,t=setTimeout(function(){p.gec=true;bitti(cur-p.bet>0?'pas':'gor',0)},sure);p.sor=bitti;p.tur=n;$('msg').textContent=p.ad+' oynuyor (telefonda)';uzakYaz()})}
+function uzakYaz(){if(!KOPRU)return;var kv=function(c){return[c.v,c.s]};Object.keys(UZAK).forEach(function(id){var p=UZAK[id],fark=Math.max(0,cur-(p.bet||0)),m=p.sor?enfazla():0,msg=$('kaz').textContent?$('kaz').textContent:!(p.kart&&p.kart.length)?'Sonraki elde oynayacaksınız.':p.oyunda===false?'Pas geçtiniz. Yeni eli bekleyin.':'Sıra diğer oyuncularda.';
+try{KOPRU.masaD(id,JSON.stringify({para:tl(p.para),pot:tl(pot),k:(p.kart||[]).map(kv),o:orta.map(kv),s:!!p.sor,n:p.tur||0,fark:fark,farkY:tl(fark),min:BB(),max:m,msg:msg}))}catch(e){}})}
+window.vxMasa=function(t){var a=String(t).split('\t'),id=a[1],p=UZAK[id];
+if(a[0]==='k'){if(!p){if(P.length>=8)return;var n=P.length,ad=String(a[2]||'Misafir').replace(/[<>&"'`]/g,'').slice(0,10);ekle(ad,portre(YENI[(n-5+3)%3]),['#8a5a12','#6b3fa0','#3d7a3d'][n-5]||'#555');p=UZAK[id]=P[P.length-1];p.uzak=id;yaz();kimler();if($('pk').classList.contains('ac'))kapat();konus(ad+' telefondan katıldı, sonraki elde oynayacak.')}uzakYaz()}
+else if(a[0]==='h'&&p&&p.sor){p.gec=false;p.sor(a[2],+a[3]||0)}};
+setInterval(uzakYaz,500);
+addEventListener('pagehide',function(){try{KOPRU&&KOPRU.masaKapat()}catch(e){}});
 /* dik ekranda yatay gosterim */
 function boy(){var W=innerWidth,H=innerHeight,dik=H>W,z=dik?Math.min(H/800,W/360):Math.min(W/800,H/360);S.style.transform='translate(-50%,-50%) '+(dik?'rotate(90deg) ':'')+'scale('+z+')'}
 addEventListener('resize',boy);boy();yaz();oyna();
