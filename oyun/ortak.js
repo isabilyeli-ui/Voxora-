@@ -9,7 +9,7 @@ function bip(f,s,t,v){if(!ses)return;try{ac=ac||new(W.AudioContext||W.webkitAudi
 function boy(){var k=Math.min(innerWidth/960,innerHeight/540),p=Math.min(W.devicePixelRatio||1,1280/(960*k));c.style.width=960*k+'px';c.style.height=540*k+'px';c.width=Math.round(960*k*p);c.height=Math.round(540*k*p);g.setTransform(k*p,0,0,k*p,0,0)}
 function perde(baslik,yazi,dugmeler){var p=$('perde');p.innerHTML='<div><h1></h1><p></p><div class="d"></div></div>';p.querySelector('h1').textContent=baslik;p.querySelector('p').textContent=yazi;
  dugmeler.forEach(function(d,i){var b=D.createElement('button');b.type='button';b.textContent=d[0];if(!i)b.className='devam';b.onclick=function(){b.blur();d[1]()};p.querySelector('.d').appendChild(b)});p.style.display='grid'}
-function basla(n){sev=n;if(n===1)puan=0;$('perde').style.display='none';tut={};o.kur(n);durum='oyun';son=performance.now()}
+function basla(n){sev=n;if(n===1)puan=0;$('perde').style.display='none';tut={};API.tut=tut;o.kur(n);durum='oyun';son=performance.now()}
 function menu(){durum='menu';var e=oku(),d=[['Başla',function(){basla(1)}]];if(e>1)d.unshift(['Seviye '+e+' ile devam',function(){basla(e)}]);perde(o.ad,o.nasil,d)}
 var API={g:null,bip:bip,tut:tut,
  puan:function(n){puan+=n},seviye:function(){return sev},
