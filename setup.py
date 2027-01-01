@@ -219,8 +219,6 @@ def play_patch(res):
         print("UYARI: play anahtari yok, AAB imzasiz cikacak (Play'e yuklenemez)")
     g = re.sub(r"versionCode\s+\d+", "versionCode %d" % (int(os.environ.get("GITHUB_RUN_NUMBER", "1")) + 100), g, count=1)
     g = re.sub(r'versionName\s+"[^"]*"', 'versionName "%d"' % (int(os.environ.get("GITHUB_RUN_NUMBER", "1"))), g, count=1)
-    g, n = re.subn(r"(\n\s*defaultConfig\s*\{\n)", lambda m: m.group(1) + "        ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' }\n", g, count=1)
-    assert n == 1
     open(gp, "w", encoding="utf-8").write(g)
 
 def project():
@@ -3491,6 +3489,8 @@ public class ScreenKeeperPlugin extends Plugin {
             g = re.sub(r"(buildTypes\s*\{\n)", lambda m: m.group(1) + "        debug {\n            signingConfig signingConfigs.voxora\n        }\n", g, count=1)
             vc = int(os.environ.get("GITHUB_RUN_NUMBER", "1")) + 100
             g = re.sub(r"versionCode\s+\d+", "versionCode %d" % vc, g, count=1)
+            g, n = re.subn(r"(\n\s*defaultConfig\s*\{\n)", lambda m: m.group(1) + "        ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' }\n", g, count=1)
+            assert n == 1
             open(gp, "w", encoding="utf-8").write(g)
         print("imza ayarlandi:", "signingConfigs.voxora" in open(gp, encoding="utf-8").read())
     except Exception as e:
