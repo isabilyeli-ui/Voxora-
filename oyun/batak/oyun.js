@@ -25,20 +25,20 @@ function sonrakiIhale(){var kalan=O.filter(function(p){return!p.pas});
  if(alan>=0&&kalan.length<=1){sira=alan;faz='koz';soyle(O[alan].ad+' ihaleyi '+ihale+' ile aldı');hazirla();return}
  if(!kalan.length){alan=dagitan;ihale=4;sira=alan;faz='koz';soyle('Herkes pas: '+O[alan].ad+' 4 ile oynuyor');hazirla();return}
  do{sira=(sira+1)%4}while(O[sira].pas);hazirla()}
-function ver(p,n){if(n){if(n<=ihale||n<5||n>13)return;ihale=n;alan=sira;soyle(p.ad+': '+n);if(n===13){O.forEach(function(x){if(x!==p)x.pas=true})}}else{p.pas=true;soyle(p.ad+': pas')}A.bip(n?520:260,.08);sonrakiIhale()}
-function kozSec(k){koz=k;faz='oyun';soyle('Koz: '+TAD[k]);A.bip(880,.15);hazirla()}
+function ver(p,n){if(n){if(n<=ihale||n<5||n>13)return;if(n>=8){var r9=O.filter(function(x){return x.bot&&x!==p})[0];if(r9)K.laf(r9.ad,'ihale')}ihale=n;alan=sira;soyle(p.ad+': '+n);if(n===13){O.forEach(function(x){if(x!==p)x.pas=true})}}else{p.pas=true;if(p.bot)K.laf(p.ad,'pas',.3);soyle(p.ad+': pas')}A.bip(n?520:260,.08);sonrakiIhale()}
+function kozSec(k){koz=k;if(O[sira].bot)K.laf(O[sira].ad,'koz',.6);faz='oyun';soyle('Koz: '+TAD[k]);A.bip(880,.15);hazirla()}
 function at(p,c){var i=p.el.indexOf(c);if(i<0||dur>0||!uygun(p,c))return false;p.el.splice(i,1);masa.push({c:c,s:sira});if(tur(c)===koz)kirik=true;A.bip(440+dg(c)*25,.07,'triangle');
  if(masa.length<4){sira=(sira+1)%4;hazirla()}else{dur=1.6;var w=masa[kazananKart()].s;soyle(O[w].ad+' eli aldı',1.5);yolla()}return true}
-function elBitti(){var w=masa[kazananKart()].s;O[w].aldi++;masa=[];
+function elBitti(){var w=masa[kazananKart()].s;O[w].aldi++;masa=[];if(O[w].bot)K.laf(O[w].ad,'el',.25);
  if(O[w].el.length){sira=w;hazirla();return}
  var m=O[alan],tuttu=m.aldi>=ihale;O.forEach(function(p,i){p.fark=i===alan?(tuttu?p.aldi:-ihale):(p.aldi?p.aldi:-ihale);p.puan+=p.fark});
- faz='sonuc';sonuc=m.ad+(tuttu?' ihaleyi tuttu! ('+m.aldi+'/'+ihale+')':' battı! ('+m.aldi+'/'+ihale+')');dur=7;if(tuttu)K.patlat(480,200,80,340);A.bip(tuttu?1047:200,.35,'triangle',.12);yolla()}
+ faz='sonuc';sonuc=m.ad+(tuttu?' ihaleyi tuttu! ('+m.aldi+'/'+ihale+')':' battı! ('+m.aldi+'/'+ihale+')');dur=7;var r8=O.filter(function(x,i){return x.bot&&i!==alan})[0];if(!tuttu&&r8)K.laf(r8.ad,'batti');if(tuttu)K.patlat(480,200,80,340);A.bip(tuttu?1047:200,.35,'triangle',.12);yolla()}
 function sonrakiEl(){if(el<ELSAY){dagit();return}var s=O.slice().sort(function(a,b){return b.puan-a.puan})[0];faz='bitti';bitis=5;sonuc=s.ad;K.patlat(480,260,100,400);yolla()}
 /* bot oyunu */
 function botKart(p){var u=uygunlar(p).sort(function(a,b){return dg(a)-dg(b)||(tur(a)===koz)-(tur(b)===koz)});if(!masa.length){var as=u.filter(function(c){return dg(c)===12&&tur(c)!==koz})[0];if(as!==undefined)return as;if(sira===alan){var k=u.filter(function(c){return tur(c)===koz});if(k.length>2)return k[k.length-1]}return u[0]}
  var b=masa[kazananKart()].c,alir=u.filter(function(c){return tur(c)===tur(b)?dg(c)>dg(b):tur(c)===koz});return alir.length?(masa.length===3?alir[0]:alir[alir.length-1]):u[0]}
 function kendi(p){if(faz==='ihale'){var n=tahmin(p.el),i=Math.max(5,ihale+1);ver(p,!p.tv&&p.bot&&n>=i&&i<=n?i:0)}else if(faz==='koz')kozSec(eniyiKoz(p.el));else at(p,botKart(p))}
-function yolla(){if(!KOP)return;Object.keys(UZAK).forEach(function(id){var p=O.filter(function(x){return x.id===id})[0],d={tip:'batak',msg:bekle?'Masadasınız. Oyun televizyondan başlatılacak.':!p?'Masa dolu, sıradaki oyunda katılacaksınız.':faz==='sonuc'||faz==='bitti'?(faz==='bitti'?'Kazanan: ':'')+sonuc:olayT>0?olay:''};
+function yolla(){if(!KOP)return;Object.keys(UZAK).forEach(function(id){var p=O.filter(function(x){return x.id===id})[0],d={tip:'batak',msg:bekle?'Masadasınız. Oyun televizyondan başlatılacak.':!p?'Masa dolu, sıradaki oyunda katılacaksınız.':faz==='sonuc'||faz==='bitti'?(faz==='bitti'?'Kazanan: ':'')+sonuc:K.lafAl()||(olayT>0?olay:'')};
  if(p&&!bekle){var s=O[sira]===p&&dur<=0&&(faz==='ihale'||faz==='koz'||faz==='oyun');d.f=faz;d.el=p.el;d.s=s;d.sn=Math.ceil(sure);d.k=koz;d.ih=ihale;d.al=alan>=0?O[alan].ad:'';d.m=masa.map(function(x){return[O[x.s].ad,x.c]});d.n=O.map(function(x,i){return[x.ad,x.aldi,x.puan,i===sira?1:0]});if(s&&faz==='oyun'){var u=uygunlar(p);d.uy=p.el.map(function(c){return u.indexOf(c)>=0?1:0})}}
  try{KOP.masaD(id,JSON.stringify(d))}catch(e){}})}
 window.vxMasa=function(m){var a=String(m).split('\t'),id=a[1];
@@ -62,12 +62,12 @@ function ilerle(dt){olayT=Math.max(0,olayT-dt);yT-=dt;if(yT<=0){yT=1;yolla()}
  if(faz==='bitti'){bitis-=dt;if(Math.random()<dt*3)K.patlat(120+Math.random()*720,90+Math.random()*240,55,300);if(bitis<=0&&bitis>-90){bitis=-99;A.bitir(sonuc==='Siz'?'Maçı kazandınız!':sonuc+' maçı kazandı!','Yeni maç için Tekrar oyna.')}return}
  if(qrAc)return;
  if(dur>0){dur-=dt;if(dur<=0){if(faz==='sonuc')sonrakiEl();else if(masa.length===4)elBitti()}return}
- var p=O[sira];if(p.bot){botT-=dt;if(botT<=0)kendi(p);return}
+ var p=O[sira],bk=O.filter(function(x){return x.bot})[0];K.bekle(dt,!p.bot,bk?bk.ad:'Masadaki');if(p.bot){botT-=dt;if(botT<=0)kendi(p);return}
  sure-=dt;var sessiz=p.id&&KOP&&KOP.masaYas&&KOP.masaYas(p.id)>=8;if(sure<=0||sessiz&&sure<38){soyle(p.ad+' için otomatik oynandı');kendi(p)}}
 function kart(g,c,x,y,w,soluk){var h=w*1.45,t=tur(c),r=t===1||t===2?'#d0143c':'#14121c';g.save();g.shadowColor='#0009';g.shadowBlur=8;g.shadowOffsetY=4;K.kutu(g,x,y,w,h,w*.12,'#fffaf2');g.restore();
  K.yazi(g,DEG[dg(c)],x+w*.24,y+h*.15,w*.3,r,'center',1);K.yazi(g,SIM[t]+'\uFE0E',x+w*.24,y+h*.34,w*.26,r,'center',1);K.yazi(g,SIM[t]+'\uFE0E',x+w*.58,y+h*.66,w*.6,r,'center',1);if(soluk)K.kutu(g,x,y,w,h,w*.12,'#00000080')}
 var YER=[[480,262],[628,204],[480,146],[332,204]];
-function ciz(g){var zg=g.createRadialGradient(480,240,40,480,270,600);zg.addColorStop(0,'#1f9a5e');zg.addColorStop(.6,'#0a5a34');zg.addColorStop(1,'#03190e');g.fillStyle=zg;g.fillRect(0,0,960,540);
+function ciz(g){K.masa(g,'1634442747349-3a969d4432df','rgba(11,90,54,.95)');
  K.kutu(g,0,0,960,44,0,'#000000a0');K.yazi(g,'BATAK',22,23,22,'#ffd36b','left',1);
  if(bekle){var ad=Object.keys(UZAK).map(function(i){return UZAK[i]});qrCiz(g,'Aynı Wi‑Fi’da karekodu okutun. En fazla 4 kişi.');K.yazi(g,ad.length?'Masada: '+ad.join(', '):'Oyuncu bekleniyor…',480,446,20,'#ffd36b');K.yazi(g,'Hazır olunca OK (boş yerlere bilgisayar oturur)',480,486,17,'#fff');return}
  K.yazi(g,'El '+el+' / '+ELSAY,480,23,18,'#fff');K.yazi(g,koz>=0?'Koz: '+SIM[koz]+'\uFE0E '+TAD[koz]+' · İhale '+ihale+' ('+O[alan].ad+')':alan>=0?'İhale: '+ihale+' ('+O[alan].ad+')':'',938,23,18,'#ffd36b','right');
@@ -84,7 +84,7 @@ function ciz(g){var zg=g.createRadialGradient(480,240,40,480,270,600);zg.addColo
  if(ben&&bende&&faz==='oyun')K.yazi(g,'◀ ▶ kart seçin, OK atın · '+Math.ceil(sure),480,526,15,'#fff');
  if(faz==='sonuc'||faz==='bitti'){K.kutu(g,200,110,560,300,26,'rgba(10,14,34,.96)');g.strokeStyle='#ffd36b';g.lineWidth=4;g.stroke();K.yazi(g,faz==='bitti'?'KAZANAN: '+sonuc:sonuc,480,152,faz==='bitti'?32:24,'#ffd36b','center',1);
   O.slice().sort(function(a,b){return b.puan-a.puan}).forEach(function(p,i){var y=206+i*46;K.kutu(g,240,y-18,480,38,10,i?'#ffffff12':'#ffffff2a');K.yazi(g,p.ad,262,y+1,19,'#fff','left',1);K.yazi(g,(p.fark>0?'+':'')+p.fark,600,y+1,18,p.fark>0?'#7be08a':'#ff8a8a','right');K.yazi(g,String(p.puan),698,y+1,22,'#ffd36b','right',1)})}
- K.solen(g);if(qrAc)qrCiz(g,'Yeni oyuncular sıradaki maçta oturur. Kapatmak için OK.')}
+ K.cay(g,904,108,32);if(faz==='oyun'||faz==='ihale'||faz==='koz')K.lafCiz(g,480,86);K.solen(g);if(qrAc)qrCiz(g,'Yeni oyuncular sıradaki maçta oturur. Kapatmak için OK.')}
 function qrCiz(g,alt){g.fillStyle='#05070cee';g.fillRect(0,44,960,496);K.kutu(g,350,76,260,260,18,'#fff');if(qrAc&&K.tamam(qrAc))g.drawImage(qrAc,366,92,228,228);else K.yazi(g,'Karekod yok',480,206,20,'#333');K.yazi(g,'Telefonla katılın',480,368,28,'#fff','center',1);K.yazi(g,alt,480,402,17,'#b9c2d8')}
 VXO({id:'batak',ad:'Batak',nasil:'İhaleli batak, 5 el. En az 5 ile ihale alın, kozu seçin, söylediğiniz kadar el toplayın. Renge uymak ve mümkünse yükseltmek zorunludur; hiç el alamayan ihale kadar eksi yazar.',modlar:[['Kumandayla oyna',function(){telMod=false}],['Telefonlarla oyna',function(){telMod=true}]],kur:kur,tus:tus,ilerle:ilerle,ciz:ciz});
 })();
