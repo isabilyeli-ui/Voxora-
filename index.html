@@ -1603,18 +1603,18 @@ window.vxSine=function(it,acil,temizle){
       it.classList.add("out"); setTimeout(function(){ it.remove(); },450); }
     function tus(e){ if(/^(Escape|Enter|Backspace|GoBack|BrowserBack| )$/.test(e.key)){ e.preventDefault(); e.stopImmediatePropagation(); gec(); } }
     /* birden cok profil varsa "Kim izliyor?" videonun ustune gelir; secince Voxora acilir */
-    function sor(){ if(sordu||bitti) return sordu; var var_=false; try{ var_=!!(W.vxKimSor&&W.vxKimSor()); }catch(e){}
-      if(!var_) return false; sordu=true; clearTimeout(z); D.removeEventListener("keydown",tus,true); it.onclick=null; sk.hidden=true; it.classList.add("kim");
+    function sor(){ if(sordu||bitti) return sordu; it.dataset.bitti="1"; var var_=false; try{ var_=!!(W.vxKimSor&&W.vxKimSor()); }catch(e){}
+      if(!var_) return false; sordu=true; clearTimeout(z); D.removeEventListener("keydown",tus,true); it.onclick=null; sk.hidden=true; try{ v.pause(); }catch(e){} it.classList.add("kim");
       y=setInterval(function(){ if(!D.getElementById("xPrf")) kapat(); },150); return true; }
     function gec(){ if(!sor()) kapat(); }
-    v.addEventListener("timeupdate",function(){ if(v.currentTime>=3.3) sor(); });
+    
     v.onended=function(){ if(!sor()) z=setTimeout(kapat,250); };
     v.onerror=gec;
     v.src="logo/acilis.mp4";
     var p=v.play(); if(p&&p.catch) p.catch(function(){ v.muted=true; v.play().catch(gec); });
     D.addEventListener("keydown",tus,true); it.onclick=gec; sk.onclick=function(e){ e.stopPropagation(); gec(); };
     W.vxAcilGec=gec; W.vxAcilT0=Date.now();
-    tam(true); z=setTimeout(gec,8000);
+    tam(true); z=setTimeout(gec,16000);
     return true;
   };
 })();
@@ -1624,11 +1624,11 @@ window.vxSine=function(it,acil,temizle){
 #intro.vx5.kim{z-index:2299!important}
 #intro.vx5 video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:1!important;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
 @media (orientation:portrait){#intro.vx5 video{transform:scale(1.55)}}
-#intro.vx5.kim video{height:50%!important;transform:none!important}
-#xPrf.ustte{background:linear-gradient(180deg,transparent 30%,rgba(5,7,12,.82) 55%,#05070c 80%);animation:vxGel .6s both}
+#intro.vx5.kim video{filter:brightness(.28) blur(5px);transition:filter .6s}
+#xPrf.ustte{background:transparent;animation:vxGel .6s both}
 #xPrf.ustte .xim{display:none}
-#xPrf.ustte h1{top:53vh;font-size:6vh}
-#xPrf.ustte .ps{top:64vh}
+
+
 @keyframes vxGel{from{opacity:0}to{opacity:1}}
 .vx-mk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;box-sizing:border-box}
 .vx-mk img{max-width:80%;object-fit:contain;min-height:0}
@@ -1651,10 +1651,10 @@ window.vxTablet=function(){ try{ const m=(JSON.parse(localStorage.getItem("dr-se
   setInterval(tick,300);
 })();
 </script>
-<script>window.VX_VER="105";window.VX_NEWS=["<b>Yeni açılış:</b> Ekran kırılıyor, kanatlı Voxora logosu geliyor; “Kim izliyor?” videonun üstünde.","<b>Resimli klasörler:</b> Belgesel, sinema, diziler, spor, çocuk ve haber tek tıkla."];</script>
+<script>window.VX_VER="106";window.VX_NEWS=["<b>Yeni açılış:</b> Baştan sona oynar; “Kim izliyor?” video bitince gelir."];</script>
 <script>
 (function(){var it=document.getElementById("intro");if(!it)return;
- var seen=false,upd=false,VV="105";try{seen=sessionStorage.getItem("vx-intro")==="1";upd=localStorage.getItem("vx-intro-ver")!==VV;}catch(e){}
+ var seen=false,upd=false,VV="106";try{seen=sessionStorage.getItem("vx-intro")==="1";upd=localStorage.getItem("vx-intro-ver")!==VV;}catch(e){}
  var mm=1;try{var s0=localStorage.getItem("vx-introm");mm=s0===null||+s0===10?1:+s0;}catch(e){}
  if(mm===0)seen=true;
  else if(!seen&&!upd){try{var nn=+(localStorage.getItem("vx-n")||0);localStorage.setItem("vx-n",String(nn+1));if(nn%mm!==0){sessionStorage.setItem("vx-intro","1");seen=true;}}catch(e){}}
@@ -10511,7 +10511,7 @@ window.vxSC = [["1576740858825-9f207efc968f", "İstanbul"], ["1609518845149-9cf0
   function profGo(id) { if (id === PC || !PR.length) { sessionStorage.setItem("tvpok", "1"); return false; } try { const o = {}; PK.forEach(k => { const v = localStorage.getItem(k); if (v != null) o[k] = v; }); localStorage.setItem("tvp:" + PC, JSON.stringify(o)); const n = JSON.parse(localStorage.getItem("tvp:" + id) || "{}"); PK.forEach(k => localStorage.removeItem(k)); Object.keys(n).forEach(k => { if (PK.includes(k)) localStorage.setItem(k, n[k]); }); localStorage.removeItem("tvp:" + id); save("tvprof", id); const p = PR.find(x => x.id === id); kid.on = !!(p && p.kid); kidSv(); sessionStorage.setItem("tvpok", "1"); sessionStorage.setItem("vx-intro", "1"); if (playingR()) { try { wantPlay = false; audio.pause(); } catch (e) {} } location.reload(); return true; } catch (e) { toast("Profil değiştirilemedi, TV’nin hafızası dolu olabilir."); return false; } }
   function profAdd() { askT("Profilin adı", "", t => { t = t.trim().slice(0, 16); if (!t) return; pickL(t + " kimin için?", [["Yetişkin", "Her şey açık"], ["Çocuk", "Yalnız çocuk içeriği, çıkmak şifre ister"]], i => { const add = () => { if (!PR.length) { PR.push({ id: "p0", n: "Ana profil", c: 0 }); PC = "p0"; save("tvprof", PC); } PR.push({ id: "p" + Date.now(), n: t, c: PR.length % 8, an: window.vxAnF(PR, i === 1), kid: i === 1 }); save("tvprofs", PR); profOpen(); }; if (i === 1 && !X.pin.has()) X.pin.ask(add); else add(); }); }); }
   function anPick(p) { const w = D.createElement("div"); w.id = "xNd"; w.innerHTML = '<div class="s"><h2>' + E(p.n) + ' için bir arkadaş seç</h2><div class="g an8">' + window.vxAN.map(a => '<button type="button" data-an="' + a[0] + '">' + img(window.vxAnU({ an: a[0] }, 0, 420)) + "<b>" + a[1] + "</b></button>").join("") + "</div></div>"; D.body.appendChild(w); w.addEventListener("click", e => { const b = e.target.closest("[data-an]"); if (!b) return; p.an = b.dataset.an; if (!PR.length) PR = [p]; save("tvprofs", PR); w.remove(); mark(null); profOpen(); }); setTimeout(() => ensure(w), 40); }
-  window.vxKimSor = () => { if (!(PR.length > 1 && sessionStorage.getItem("tvpok") !== "1")) return false; if (kid.on) kidOpen(); profOpen(true); sessionStorage.setItem("tvpok", "1"); const w = D.getElementById("xPrf"); if (w && D.getElementById("intro")) w.classList.add("ustte"); return true; };
+  window.vxKimSor = () => { const ac = D.getElementById("intro"); if (ac && ac.classList.contains("vx5") && !ac.dataset.bitti) return false; if (!(PR.length > 1 && sessionStorage.getItem("tvpok") !== "1")) return false; if (kid.on) kidOpen(); profOpen(true); sessionStorage.setItem("tvpok", "1"); const w = D.getElementById("xPrf"); if (w && D.getElementById("intro")) w.classList.add("ustte"); return true; };
   function profOpen(start) { const o = $("#xPrf"); if (o) o.remove(); const w = D.createElement("div"), P = PR.length ? PR : [{ id: PC, n: "Ana profil", c: 0 }]; w.id = "xPrf"; w.innerHTML = '<div class="xim">' + img(sc(28, 1280, 720)) + "</div><h1>Kim izliyor?</h1><div class=\"ps\">" + P.map(p => '<button type="button" data-p="' + p.id + '"><i class="an"><img alt="" src="' + E(window.vxAnU(p)) + '"></i><b>' + E(p.n) + "</b>" + (p.kid ? "<small>Çocuk</small>" : p.id === PC && !start ? "<small>Şu an</small>" : "") + "</button>").join("") + (P.length < 6 ? '<button type="button" data-n><i class="an ad"><s>+</s></i><b>Yeni profil</b></button>' : "") + "</div>" + (start ? "" : "<p>Adını ya da resmini değiştirmek için OK’a uzun bas</p>"); D.body.appendChild(w); const bye = () => { w.remove(); mark(null); draw(true); };
     w._okl = x => { const p = PR.find(q => q.id === x.dataset.p); if (!p || start) return; pickL(p.n, [["Adını değiştir"], ["Resmini değiştir"], ["Sil", "Favorileri ve geçmişi de silinir"]], i => { if (i === 1) { anPick(p); return; } if (!i) askT("Profilin adı", p.n, t => { if (t.trim()) { p.n = t.trim().slice(0, 16); save("tvprofs", PR); profOpen(); } }); else if (p.id === PC) toast("Kullandığın profil silinemez. Önce başka profile geç."); else { PR = PR.filter(q => q !== p); try { localStorage.removeItem("tvp:" + p.id); } catch (e) {} if (PR.length === 1 && PR[0].id === PC && PC === "p0") PR = []; save("tvprofs", PR); profOpen(); } }); };
     w.addEventListener("click", e => { if (e.target.closest("[data-n]")) { profAdd(); return; } const b = e.target.closest("[data-p]"); if (!b) return; if (!profGo(b.dataset.p)) bye(); }); w._x = () => sessionStorage.setItem("tvpok", "1"); setTimeout(() => w.isConnected && mark($('[data-p="' + PC + '"]', w) || $("button", w)), 60); }
@@ -12761,7 +12761,7 @@ html.vxhnoff #xTv .hn{opacity:0;visibility:hidden;transition:opacity 1s,visibili
     try { var X = window.vxHubX; if (X && X.isXt && X.isXt()) { var p = await bekle(X.ping(), 9500); if (p && p.ok) { if (p.exp) { var g = Math.ceil((p.exp - Date.now()) / 864e5); m.push(g > 0 ? "IPTV aboneliğin " + g + " gün sonra bitiyor (" + new Date(p.exp).toLocaleDateString(window.VXLOC?window.VXLOC():"tr") + ")" : "IPTV aboneliğinin süresi dolmuş"); } if (p.max) m.push("Bağlantı hakkın " + p.act + " / " + p.max); } } } catch (e) {}
     kay(m.map(function(x){ try { var y = trLookup(x); return y == null ? x : y; } catch (e) { return x; } }).join("   •   "), { k: "h9" });
   }
-  setTimeout(function(){ try { hosgeldin(); } catch (e) {} }, 9000);
+  
 
   /* gezinirken ara sıra: bulunduğun yere göre yol göster */
   var YOL = {
