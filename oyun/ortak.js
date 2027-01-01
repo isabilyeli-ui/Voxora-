@@ -24,8 +24,8 @@ function dokunma(tip,e){if(durum!=='oyun')return;var q=nokta(e);e.preventDefault
 function perde(baslik,yazi,dugmeler){var p=$('perde');p.innerHTML='<div><h1></h1><p></p><div class="d"></div></div>';p.querySelector('h1').textContent=baslik;p.querySelector('p').textContent=yazi;
  dugmeler.forEach(function(d,i){var b=D.createElement('button');b.type='button';b.textContent=d[0];if(!i)b.className='devam';b.onclick=function(){b.blur();d[1]()};p.querySelector('.d').appendChild(b)});p.style.display='grid';boy()}
 function basla(n){sev=n;parca=[];if(n===1)puan=0;$('perde').style.display='none';tut={};API.tut=tut;o.kur(n);durum='oyun';son=performance.now()}
-function menu(){durum='menu';var e=oku(),d=[['Başla',function(){basla(1)}]];if(e>1)d.unshift(['Seviye '+e+' ile devam',function(){basla(e)}]);perde(o.ad,o.nasil,d)}
-var API={g:null,bip:bip,tut:tut,patla:patla,salla:function(n){sars=Math.max(sars,n)},
+function menu(){durum='menu';var e=oku(),d=o.modlar?o.modlar.map(function(m){return [m[0],function(){if(m[1])m[1]();basla(e)}]}):[['Başla',function(){basla(1)}]];if(!o.modlar&&e>1)d.unshift(['Seviye '+e+' ile devam',function(){basla(e)}]);perde(o.ad,o.nasil,d)}
+var API={g:null,bitir:function(baslik,yazi){if(durum!=='oyun')return;durum='bitti';bip(660,.12);setTimeout(function(){bip(990,.25)},140);setTimeout(function(){perde(baslik,yazi||'',[['Tekrar oyna',function(){basla(sev)}],['Ana ekran',menu]])},900)},bip:bip,tut:tut,patla:patla,salla:function(n){sars=Math.max(sars,n)},
  puan:function(n){puan+=n},seviye:function(){return sev},
  kazan:function(yazi){if(durum!=='oyun')return;durum='bitti';yaz(sev+1);bip(660,.12);setTimeout(function(){bip(880,.12)},110);setTimeout(function(){bip(1175,.25)},220);
   setTimeout(function(){perde('Seviye '+sev+' tamam!',yazi||'Sıradaki seviye biraz daha zor.',[['Sıradaki seviye',function(){basla(sev+1)}],['Ana ekran',menu]])},500)},
