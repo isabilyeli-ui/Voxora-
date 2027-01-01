@@ -13,4 +13,9 @@ K.karistir=function(a){for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0
 var son={};
 /* basili tutulan yon tusu: saniyede ~7 kez tekrarlar */
 K.tekrar=function(uzun,f){var z=performance.now();['sol','sag','ust','alt'].forEach(function(k){if(uzun[k]&&z-(son[k]||0)>140){son[k]=z;f(k)}})};
+/* pikselli solen: K.patlat ile firlat, her karede K.solen(g) ciz */
+var KONF=[],zk=0,PIX=['#ffd36b','#ff5d8f','#5fd0ff','#7be08a','#c79bff','#fff','#ff9f43'];
+K.patlat=function(x,y,n,hiz){for(var k=0;k<n&&KONF.length<360;k++){var a=Math.random()*6.283,v=(.3+Math.random())*hiz;KONF.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-hiz*.5,o:1.6+Math.random(),b:5+((Math.random()*3)|0)*3,c:PIX[(Math.random()*PIX.length)|0]})}};
+K.solen=function(g){var z=performance.now(),d=Math.min(.05,(z-(zk||z))/1000);zk=z;
+ for(var k=KONF.length-1;k>=0;k--){var p=KONF[k];p.o-=d;if(p.o<=0||p.y>560){KONF.splice(k,1);continue}p.vy+=420*d;p.vx*=.985;p.x+=p.vx*d;p.y+=p.vy*d;g.globalAlpha=Math.min(1,p.o);g.fillStyle=p.c;g.fillRect(p.x-p.b/2|0,p.y-p.b/2|0,p.b,p.b)}g.globalAlpha=1};
 })();
