@@ -97,15 +97,13 @@ function ciz(g){K.zemin(g,'1652634213812-f0deeb1de78e',.62);
   s.f.forEach(function(x){halka(x,x===f?'#1de9b6':'#1de9b655')});var isaret=function(p,ana){if(p===0){g.strokeStyle=ana?'#ffd000':'#ffd00077';g.lineWidth=4;g.strokeRect(832,sira===0?320:64,56,200);return}var c=B[sira][p],q=yer(sira,p,Math.min(c,4));g.strokeStyle=ana?'#ffd000':'#ffd00077';g.lineWidth=ana?5:3;g.setLineDash([7,5]);g.beginPath();g.arc(q[0],q[1],20,0,7);g.stroke();g.setLineDash([])};
   hedefler(s.l,f).forEach(function(t){isaret(t,tut&&t===secT)})}
  if(ucus){var u=ucus.t;pul(g,ucus.a[0]+(ucus.b[0]-ucus.a[0])*u,ucus.a[1]+(ucus.b[1]-ucus.a[1])*u-Math.sin(u*3.14)*70,ucus.k,19+Math.sin(u*3.14)*5)}
- /* secili puldan hedefe ok */
- if(s&&s.f.length){var sf=s.f.indexOf(secF)>=0?secF:s.f[0],ts=hedefler(s.l,sf),ht=tut?secT:ts[0],a0=nokta(sf),a1=nokta(ht),mx=(a0[0]+a1[0])/2,my=Math.min(a0[1],a1[1])-80;if(a0[1]<200&&a1[1]<200)my=Math.max(a0[1],a1[1])+80;
-  if(tut||ts.length===1){g.save();g.strokeStyle='#ffd000';g.lineWidth=5;g.setLineDash([12,9]);g.lineDashOffset=-performance.now()/40;g.beginPath();g.moveTo(a0[0],a0[1]);g.quadraticCurveTo(mx,my,a1[0],a1[1]);g.stroke();g.restore();var zz=Math.sin(performance.now()/150)*5,ust=a1[1]>290;g.fillStyle='#ffd000';g.beginPath();var ty=a1[1]+(ust?-26:26)+(ust?zz:-zz);g.moveTo(a1[0],ty);g.lineTo(a1[0]-14,ty+(ust?-18:18));g.lineTo(a1[0]+14,ty+(ust?-18:18));g.fill();K.kutu(g,a1[0]-34,ty+(ust?-40:20),68,20,10,'#ffd000');K.yazi(g,'BURAYA',a1[0],ty+(ust?-29:31),12,'#1c1200','center',1)}}
+ if(zarDugme()){var bx=sira===0?SOL+478:SOL+148;K.kutu(g,bx-84,262,168,54,27,'#ffd36b');K.yazi(g,'ZAR AT',bx,290,24,'#1c1200','center',1)}
  /* sol panel: oyuncular ve kahvehane ahalisi */
  O.forEach(function(p,i){var y=i===0?456:102,on=sira===i&&faz!=='bitti';K.kutu(g,10,y-34,140,68,12,on?'#ffd36b':'#000000b0');pul(g,30,y-10,i,11);K.yazi(g,p.ad,92,y-10,p.ad.length>10?13:16,on?'#1c1200':'#fff','center',1);var pip=0;for(var j=1;j<=25;j++)pip+=B[i][j]*j;K.yazi(g,'Sayım '+pip,80,y+18,13,on?'#1c1200':'#d9c9a5')});
  var r=O[1];if(r.bot){K.koltuk(r.ad,80,186,290,150);K.yuz(g,r.ad,80,186,42,sira===1&&faz!=='bitti')}else K.koltuk(r.ad,80,102,290,120);
  K.koltuk(O[0].ad,80,456,290,470);if(seyirci){K.koltuk(seyirci,80,354,290,380);K.yuz(g,seyirci,80,354,38)}
  if(zar.length){var kl=kalan.slice(),cift=zar[0]===zar[1],cx=sira===0?SOL+478:SOL+148;[0,1].forEach(function(i){var v=zar[i],kul;if(cift)kul=!kalan.length;else{kul=kl.indexOf(v)<0;if(!kul)kl.splice(kl.indexOf(v),1)}zarCiz(g,cx-34+i*68,289,v,kul&&zarT>=1,i)});if(cift&&kalan.length&&zarT>=1){K.kutu(g,cx+64,276,44,26,13,'#000000c0');K.yazi(g,'×'+kalan.length,cx+86,290,17,'#ffd36b','center',1)}}
- var p=O[sira],mes=faz==='at'?(p.tv?'OK: zar at':p.id?p.ad+' telefondan atıyor':''):faz==='oyna'&&p.tv?(tut?'Nereye? Oklar · OK · Geri: vazgeç':'Pul seçin: oklar · OK'):'';
+ var p=O[sira],mes=faz==='at'?(p.tv?(DOK?'Zarı atın':'OK: zar at'):p.id?p.ad+' telefondan atıyor':''):faz==='oyna'&&p.tv?(tut?(DOK?'Yeşil yere dokunun':'Nereye? Oklar · OK · Geri: vazgeç'):(DOK?'Pula dokunun':'Pul seçin: oklar · OK')):'';
  if(olayT>0&&faz!=='bitti')mes=olay;
  if(mes){g.font='900 17px system-ui,sans-serif';var mw=Math.max(240,(g.measureText?g.measureText(mes).width:300)+40);K.kutu(g,510-mw/2,7,mw,32,16,olayT>0?'#7a1f12':'#00000099');K.yazi(g,mes,510,24,16,'#ffd36b','center',1)}
  if(faz==='bitti'){K.kutu(g,220,190,520,150,30,'rgba(12,16,40,.95)');g.strokeStyle='#ffd36b';g.lineWidth=5;g.stroke();K.yazi(g,mars?'MARS!':'KAZANAN',480,238,44,'#ffd36b','center',1);K.yazi(g,O[kazanan].ad,480,298,34,'#fff')}
@@ -121,5 +119,19 @@ function tahta(g){var x0=SOL-16,y0=UST-14,w=GEN+60,h=ALT-UST+28;g.save();g.shado
  for(var n=1;n<=24;n++){var x=px(n),alt=n<=12,b=alt?ALT:UST,t=alt?ALT-180:UST+180,yon=alt?-1:1;g.fillStyle=n%2?'#7c241c':'#2e1a0d';g.beginPath();g.moveTo(x-22,b);g.lineTo(x+22,b);g.lineTo(x,t);g.fill();g.strokeStyle='#f1dfb4';g.lineWidth=1.5;g.beginPath();g.moveTo(x-16,b);g.lineTo(x,t-yon*30);g.lineTo(x+16,b);g.stroke();sedef(g,x,t+yon*8,5)}
  [150,428].forEach(function(my){K.kutu(g,SOL+300,my,24,44,4,'#b8892f');g.fillStyle='#5c4310';g.beginPath();g.arc(SOL+312,my+11,3,0,7);g.arc(SOL+312,my+33,3,0,7);g.fill()})}
 function qrCiz(g,alt){g.fillStyle='#05070cee';g.fillRect(0,44,960,496);K.kutu(g,350,76,260,260,18,'#fff');if(qrAc&&K.tamam(qrAc))g.drawImage(qrAc,366,92,228,228);else K.yazi(g,'Karekod yok',480,206,20,'#333');K.yazi(g,'Telefonla katılın',480,368,28,'#fff','center',1);K.yazi(g,alt,480,402,17,'#b9c2d8')}
-VXO({id:'tavla',kahve:1,geri:geri,devam:devam,yarim:function(){return K.yarim('tavla')},ad:'Tavla',nasil:'Zarları atın, pullarınızı kendi evinize getirip toplayın. Tek kalan rakip pulu kırabilirsiniz. Kumandayla pulu seçip OK’e basın.',modlar:[['Bilgisayara karşı',function(){tip=0}],['İki kişi, kumandayla',function(){tip=1}],['Telefonlarla',function(){tip=2}]],kur:kur,tus:tus,ilerle:ilerle,ciz:ciz});
+/* parmakla oynama: pula dokun, sonra hedefe dokun; ya da surukle */
+var DOK=(navigator.maxTouchPoints||0)>0,onceSecili=false;
+function dokNokta(x,y){if(x>=820&&x<=900&&y>44)return 0;if(y<UST-20||y>ALT+20)return -1;if(x>=SOL+298&&x<=SOL+342)return 25;for(var n=1;n<=24;n++)if(Math.abs(x-px(n))<=24&&(y>289)===(n<=12))return sira===0?n:25-n;return -1}
+function zarDugme(){var p=O[sira];return !bekle&&!qrAc&&faz==='at'&&p&&p.tv}
+function dokun(tip,x,y){
+ if(bekle){if(tip==='birak'){qrAc=null;basla()}return}
+ if(qrAc){if(tip==='birak')qrAc=null;return}
+ if(mqr&&O[1].bot&&x>=820&&y>=200&&y<=300&&faz!=='oyna'){if(tip==='birak')baglan();return}
+ var p=O[sira];if(!p||!p.tv||faz==='bitti')return;
+ if(faz==='at'){if(tip==='birak')zarAt();return}
+ if(faz!=='oyna'||zarT<1)return;
+ var s=secenek(),t=dokNokta(x,y),hd=tut?hedefler(s.l,secF):[];
+ if(tip==='bas'){onceSecili=tut&&t===secF;if(s.f.indexOf(t)>=0&&hd.indexOf(t)<0){secF=t;tut=true;secT=hedefler(s.l,t)[0]}}
+ else if(tip==='birak'){if(tut&&hd.indexOf(t)>=0&&t!==secF){tut=false;elle(secF,t)}else if(tut&&onceSecili&&t===secF){var tl=hedefler(s.l,secF);if(tl.length===1){tut=false;elle(secF,tl[0])}else tut=false}else if(t<0)tut=false;onceSecili=false}}
+VXO({dokun:dokun,id:'tavla',kahve:1,geri:geri,devam:devam,yarim:function(){return K.yarim('tavla')},ad:'Tavla',nasil:'Zarları atın, pullarınızı kendi evinize getirip toplayın. Tek kalan rakip pulu kırabilirsiniz. Kumandayla pulu seçip OK’e basın.',modlar:[['Bilgisayara karşı',function(){tip=0}],['İki kişi, kumandayla',function(){tip=1}],['Telefonlarla',function(){tip=2}]],kur:kur,tus:tus,ilerle:ilerle,ciz:ciz});
 })();

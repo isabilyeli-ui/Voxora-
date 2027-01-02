@@ -82,7 +82,7 @@ function ciz(g){K.masa(g,'1634442747349-3a969d4432df','rgba(11,90,54,.95)');
  var ben=O.filter(function(p){return p.tv})[0],sirada=O[sira],bende=ben&&sirada===ben&&dur<=0;
  if(ben){var n=ben.el.length,ys=n>7?Math.ceil(n/2):n;ben.el.forEach(function(c,i){var sat=i<ys?0:1,say=sat?n-ys:ys,x=480-(say*70-6)/2+(i-sat*ys)*70,yy=(n>ys?(sat?430:338):420),se=bende&&faz==='oyun'&&i===sec;if(se)yy-=12;kart(g,c,x,yy,64,bende&&faz==='oyun'&&!uygun(ben,c));if(se){g.strokeStyle='#ffd36b';g.lineWidth=5;g.strokeRect(x-2,yy-2,68,97)}})}
  else K.yazi(g,'Kartlarınız telefonunuzda · ▲: karekod',480,440,20,'#d8e6dc');
- if(faz==='ihale'||faz==='koz'){if(bende&&faz==='ihale'){var l=secenek(),bw=Math.min(74,536/l.length),x0=480-bw*l.length/2;K.yazi(g,'İhaleniz? (◀ ▶ seçin, OK)',480,180,19,'#fff','center',1);l.forEach(function(n,i){var s=i===isec%l.length;K.kutu(g,x0+i*bw+3,s?196:202,bw-6,48,10,s?'#ffd36b':'#00000090');K.yazi(g,n?String(n):'Pas',x0+i*bw+bw/2,s?221:227,19,s?'#1c1200':'#fff','center',1)})}
+ if(faz==='ihale'||faz==='koz'){if(bende&&faz==='ihale'){var l=secenek(),bw=Math.min(74,536/l.length),x0=480-bw*l.length/2;K.yazi(g,DOK?'İhaleniz? Birine dokunun':'İhaleniz? (◀ ▶ seçin, OK)',480,180,19,'#fff','center',1);l.forEach(function(n,i){var s=i===isec%l.length;K.kutu(g,x0+i*bw+3,s?196:202,bw-6,48,10,s?'#ffd36b':'#00000090');K.yazi(g,n?String(n):'Pas',x0+i*bw+bw/2,s?221:227,19,s?'#1c1200':'#fff','center',1)})}
   else if(bende){K.yazi(g,'Kozu seçin',480,180,22,'#fff','center',1);SIM.forEach(function(s,i){var on=i===isec;K.kutu(g,300+i*92,on?196:204,80,80,16,on?'#fffaf2':'#00000090');K.yazi(g,s+'\uFE0E',340+i*92,on?238:246,46,i===1||i===2?'#ff4d6d':on?'#14121c':'#fff')})}
   else K.yazi(g,sirada.ad+(faz==='koz'?' koz seçiyor…':' düşünüyor…'),480,212,24,'#fff','center',1)}
  if(olayT>0&&faz!=='sonuc'&&faz!=='bitti')K.yazi(g,olay,480,326,19,'#ffd36b','center',1);
@@ -91,5 +91,19 @@ function ciz(g){K.masa(g,'1634442747349-3a969d4432df','rgba(11,90,54,.95)');
   O.slice().sort(function(a,b){return b.puan-a.puan}).forEach(function(p,i){var y=206+i*46;K.kutu(g,240,y-18,480,38,10,i?'#ffffff12':'#ffffff2a');K.yazi(g,p.ad,262,y+1,19,'#fff','left',1);K.yazi(g,(p.fark>0?'+':'')+p.fark,600,y+1,18,p.fark>0?'#7be08a':'#ff8a8a','right');K.yazi(g,String(p.puan),698,y+1,22,'#ffd36b','right',1)})}
  if(mqr&&!qrAc&&O.some(function(x){return x.bot}))K.miniQr(g,mqr,848,330);K.solen(g);K.sahne(g);if(qrAc)qrCiz(g,'Yeni oyuncular sıradaki maçta oturur. Kapatmak için OK.')}
 function qrCiz(g,alt){g.fillStyle='#05070cee';g.fillRect(0,44,960,496);K.kutu(g,350,76,260,260,18,'#fff');if(qrAc&&K.tamam(qrAc))g.drawImage(qrAc,366,92,228,228);else K.yazi(g,'Karekod yok',480,206,20,'#333');K.yazi(g,'Telefonla katılın',480,368,28,'#fff','center',1);K.yazi(g,alt,480,402,17,'#b9c2d8')}
-VXO({id:'batak',kahve:1,geri:geri,devam:devam,yarim:function(){return K.yarim('batak')},ad:'Batak',nasil:'İhaleli batak, 5 el. En az 5 ile ihale alın, kozu seçin, söylediğiniz kadar el toplayın. Renge uymak ve mümkünse yükseltmek zorunludur; hiç el alamayan ihale kadar eksi yazar.',modlar:[['Kumandayla oyna',function(){telMod=false}],['Telefonlarla oyna',function(){telMod=true}]],kur:kur,tus:tus,ilerle:ilerle,ciz:ciz});
+/* parmakla oynama */
+var DOK=(navigator.maxTouchPoints||0)>0;
+function dokun(tip,x,y){
+ if(tip!=='birak')return;
+ if(bekle){qrAc=null;basla();return}
+ if(qrAc){qrAc=null;return}
+ if(faz==='sonuc'){dur=.01;return}
+ var me=O.filter(function(q){return q.tv})[0];if(!me){baglan();return}
+ var p=O[sira],bende=p===me&&dur<=0;if(faz==='bitti')return;
+ if(bende&&faz==='ihale'){var l=secenek(),bw=Math.min(74,536/l.length),x0=480-bw*l.length/2,i=Math.floor((x-x0)/bw);if(y>=188&&y<=262&&i>=0&&i<l.length)ver(p,l[i]);return}
+ if(bende&&faz==='koz'){var k=Math.floor((x-300)/92);if(y>=188&&y<=292&&k>=0&&k<4)kozSec(k);return}
+ var n=me.el.length,ys=n>7?Math.ceil(n/2):n;
+ for(var c=n-1;c>=0;c--){var sat=c<ys?0:1,say=sat?n-ys:ys,tx=480-(say*70-6)/2+(c-sat*ys)*70,ty=n>ys?(sat?430:338):420;
+  if(x>=tx-3&&x<=tx+67&&y>=ty-14&&y<=ty+92){if(bende&&faz==='oyun'){if(sec===c){if(!at(me,me.el[c])){soyle('Bu kartı atamazsınız: renge uyun, mümkünse yükseltin',2.5);A.bip(160,.15,'sawtooth')}}else{sec=c;if(uygun(me,me.el[c]))soyle('Atmak için karta tekrar dokunun',2)}}return}}}
+VXO({dokun:dokun,id:'batak',kahve:1,geri:geri,devam:devam,yarim:function(){return K.yarim('batak')},ad:'Batak',nasil:'İhaleli batak, 5 el. En az 5 ile ihale alın, kozu seçin, söylediğiniz kadar el toplayın. Renge uymak ve mümkünse yükseltmek zorunludur; hiç el alamayan ihale kadar eksi yazar.',modlar:[['Kumandayla oyna',function(){telMod=false}],['Telefonlarla oyna',function(){telMod=true}]],kur:kur,tus:tus,ilerle:ilerle,ciz:ciz});
 })();
