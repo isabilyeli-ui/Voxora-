@@ -101,5 +101,20 @@ function ciz(g){K.masa(g,'1551992534-4b76b66cb9f3','rgba(9,70,78,.95)');
  if(bittiMi){var p=kazanan>=0?O[kazanan]:null;K.kutu(g,30,190,900,170,24,'rgba(10,14,34,.96)');g.strokeStyle='#ffd36b';g.lineWidth=4;g.stroke();K.yazi(g,p?(p.tv?'OKEY! KAZANDINIZ':p.ad.toUpperCase()+' BİTTİ!'):'TAŞLAR BİTTİ',480,226,34,'#ffd36b','center',1);if(p){var el=p.el,w2=Math.min(52,860/el.length-4),x2=480-(el.length*(w2+4)-4)/2;el.forEach(function(t,i){tas(g,t,x2+i*(w2+4),262,w2)})}}
  if(mqr&&!qrAc&&!bekle)K.miniQr(g,mqr,852,372);K.solen(g);K.sahne(g);if(qrAc)qrCiz(g,'Yeni oyuncular sıradaki elde oturur. Kapatmak için OK.')}
 function qrCiz(g,alt){g.fillStyle='#05070cee';g.fillRect(0,44,960,496);K.kutu(g,350,76,260,260,18,'#fff');if(qrAc&&K.tamam(qrAc))g.drawImage(qrAc,366,92,228,228);else K.yazi(g,'Karekod yok',480,206,20,'#333');K.yazi(g,'Telefonla katılın',480,368,28,'#fff','center',1);K.yazi(g,alt,480,402,17,'#b9c2d8')}
-VXO({id:'okey',kahve:1,geri:geri,devam:devam,yarim:function(){return K.yarim('okey')},ad:'Okey',nasil:'Aynı renkte sıralı (en az 3) ya da aynı sayıda farklı renkli (3-4) perler yapın; ya da 7 çift. Taş çekin, birini atın. El tamamlanınca oyun kendiliğinden biter.',modlar:[['Kumandayla oyna',function(){telMod=false}],['Telefonlarla oyna',function(){telMod=true}]],kur:kur,tus:tus,ilerle:ilerle,ciz:ciz});
+/* parmakla oynama: tasa dokun sec, tekrar dokun ya da yukari surukle at; surukleyerek diz */
+var DOK=(navigator.maxTouchPoints||0)>0,surT=-1,surX=0,surY=0,surOnce=false;
+function tasYeri(p,x,y){var n=p.el.length,yr=Math.ceil(n/2),w=46;for(var i=n-1;i>=0;i--){var sat=i<yr?0:1,say=sat?n-yr:yr,tx=480-(say*(w+8)-8)/2+(i-sat*yr)*(w+8),ty=sat?449:373;if(x>=tx-4&&x<=tx+w+4&&y>=ty-12&&y<=ty+68)return i}return -1}
+function dokun(tip,x,y){
+ if(bekle){if(tip==='birak'){qrAc=null;basla()}return}
+ if(qrAc){if(tip==='birak')qrAc=null;return}
+ var p=O.filter(function(q){return q.tv})[0];if(!p||bittiMi){if(tip==='birak'&&!p)baglan();return}
+ var benim=O[sira]===p,i=tasYeri(p,x,y);
+ if(tip==='bas'){surT=i>=0?p.el[i]:-1;surX=x;surY=y;surOnce=i>=0&&sec===i&&tut===i;if(i>=0){sec=i;tut=i}return}
+ if(tip!=='birak')return;
+ if(surT>=0){var k=p.el.indexOf(surT),git=Math.abs(x-surX)+Math.abs(y-surY)>26;surT=-1;if(k<0)return;
+  if(git){if(y<310&&benim&&cekti){tut=-1;at(p,p.el[k]);return}var j=tasYeri(p,x,y);if(j<0)j=y>440?p.el.length-1:k;var t=p.el.splice(k,1)[0];p.el.splice(j,0,t);sec=j;tut=-1;return}
+  if(surOnce&&benim&&cekti){tut=-1;at(p,p.el[k])}else{sec=k;tut=k;if(benim&&cekti)soyle('Atmak için taşa tekrar dokunun',2)}return}
+ if(y>=314&&y<=356){if(x>=420&&x<550){if(benim&&!cekti)cek(p,false)}else if(x>=270&&x<400){if(benim&&!cekti)cek(p,true)}else if(x>=570&&x<700)diz(p);return}
+ if(x>=385&&x<=475&&y>=140&&y<=262&&benim&&!cekti)cek(p,false)}
+VXO({dokun:dokun,id:'okey',kahve:1,geri:geri,devam:devam,yarim:function(){return K.yarim('okey')},ad:'Okey',nasil:'Aynı renkte sıralı (en az 3) ya da aynı sayıda farklı renkli (3-4) perler yapın; ya da 7 çift. Taş çekin, birini atın. El tamamlanınca oyun kendiliğinden biter.',modlar:[['Kumandayla oyna',function(){telMod=false}],['Telefonlarla oyna',function(){telMod=true}]],kur:kur,tus:tus,ilerle:ilerle,ciz:ciz});
 })();

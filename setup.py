@@ -479,7 +479,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:8px 14px calc(10px 
 <div class=k><b>Fotoğraf göster</b><p>Seçtiklerin küçültülüp TV’ye kopyalanır, slayt olur. Ev ağından dışarı çıkmaz.</p><label class="a p">Fotoğraf seç<input id=ff type=file accept="image/*" multiple hidden></label><p id=fn style="margin:10px 0 0"></p></div>
 <div class=k><b>Birlikte seçelim</b><p>TV’de “Birlikte seçelim” açıkken filmleri buradan oyla.</p><button id=so style="width:100%">Oylamaya katıl</button></div>
 <div class=k><b>Bil bakalım</b><p>TV’de oyun açıkken cevabını buradan ver.</p><input type=text id=ad maxlength=14 placeholder="Adın" style="margin-bottom:10px"><div class=r><button data-a=1 style="background:#8e2f45">1</button><button data-a=2 style="background:#2b5a8f">2</button><button data-a=3 style="background:#8a6421">3</button><button data-a=4 style="background:#2c7a57">4</button></div></div>
-<div class=k><b>Telefondaki Voxora’yı aktar</b><p>Favorilerin ve IPTV listelerin TV’ye kopyalanır. Telefondan silinmez. Telefonda Voxora kurulu olmalı.</p><a class=a id=v>TV’ye aktar</a></div></main>
+<div class=k><b>Kur ve güncelle</b><p>TV Box’taki Voxora’yı buradan güncelle. Tablete ya da başka telefona kurmak için indirme sayfasını aç.</p><button data-o="a:upd" style="width:100%;margin-bottom:10px">TV Box’ı güncelle</button><a class=a href="https://voxora-app.github.io/indir/" target=_blank>Tablete / telefona kur</a></div>\n<div class=k><b>Telefondaki Voxora’yı aktar</b><p>Favorilerin ve IPTV listelerin TV’ye kopyalanır. Telefondan silinmez. Telefonda Voxora kurulu olmalı.</p><a class=a id=v>TV’ye aktar</a></div></main>
 <nav><div><button data-t=0 class=on><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="4"/><circle cx="12" cy="8" r="2"/><path d="M12 14v3"/></svg>Kumanda</button><button data-t=1><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>Ara</button><button data-t=2><svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="16" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="6" rx="2"/></svg>Keşfet</button><button data-t=3><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Paylaş</button></div></nav>
 <div id=dl hidden><div></div></div>
 <div id=sec hidden><b id=sb style="font:800 23px Georgia,serif;text-align:center"></b><div id=sp style="flex:1;min-height:0;width:100%;border-radius:26px;background:#131a2d center/contain no-repeat"></div><span id=sm style="opacity:.75;font-size:14px;text-align:center"></span><div id=sy style="display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%"><button id=s0>Geç</button><button id=s1 class=p>Beğendim</button></div><button id=sx class=sm>Kapat</button></div>
@@ -1908,7 +1908,7 @@ public class VxPlayerActivity extends Activity {
     private String lad() { int k = bul(MU, LU[li]); return ((k >= 0 ? k : li) + 1) + "   " + LN[li]; }
     private final Runnable lac = new Runnable() { @Override public void run() { lt = 0; den = 0; hazirT = 0; gecmis = ""; soruldu = false; oto = 0; sayfaN = 0; yol = IYI; istek++; alt = false; yd = 0; bildirilen = ""; isle(); lyukle(); } };
     private final Runnable lsay = new Runnable() { @Override public void run() { try { int k = Integer.parseInt(num) - 1; num = ""; if (MU != null && MU.length > 0) { if (k >= 0 && k < MU.length) git(MU[k], MN[k]); else yazi((k + 1) + "   \u00b7   Kanallar\u0131m listende " + MU.length + " kanal var", 3000); } else if (k >= 0 && k < LU.length) { li = k; yazi(lad(), 4000); lac.run(); } else yazi(lad(), 2500); } catch (Exception e) { num = ""; } } };
-    private void lgec(int d) { li = (li + d + LU.length) % LU.length; yazi(lad(), 4000); perdeAc(); istek++; title.removeCallbacks(takil); title.removeCallbacks(lac); if (player != null) player.stop(); kopar(); gecT = android.os.SystemClock.uptimeMillis(); title.postDelayed(lac, tekHat() ? 250 : 380); }
+    private void lgec(int d) { li = (li + d + LU.length) % LU.length; yazi(lad(), 4000); perdeAc(); istek++; title.removeCallbacks(takil); title.removeCallbacks(lac); if (player != null) player.stop(); kopar(); gecT = android.os.SystemClock.uptimeMillis(); title.postDelayed(lac, tekHat() ? 250 : 220); }
     // ---- kanal gecis perdesi: sinyal veren Voxora V + durum yazisi ----
     static class SinyalV extends View {
         private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
@@ -2004,7 +2004,7 @@ public class VxPlayerActivity extends Activity {
     }
     private void perdeKapat() {
         if (perde == null || perde.getVisibility() != View.VISIBLE) return;
-        try { perde.animate().cancel(); perde.animate().alpha(0f).setDuration(380).withEndAction(new Runnable() { @Override public void run() { perde.setVisibility(View.GONE); } }).start(); } catch (Exception e) { }
+        try { perde.animate().cancel(); perde.animate().alpha(0f).setDuration(120).withEndAction(new Runnable() { @Override public void run() { perde.setVisibility(View.GONE); } }).start(); } catch (Exception e) { }
     }
     private void lyukle() {
         if (player == null || isFinishing()) return;
@@ -2260,7 +2260,7 @@ public class VxPlayerActivity extends Activity {
         } };
         DefaultRenderersFactory rf = new DefaultRenderersFactory(this).setEnableDecoderFallback(true);
         player = new ExoPlayer.Builder(this, rf)
-            .setLoadControl(new androidx.media3.exoplayer.DefaultLoadControl.Builder().setBufferDurationsMs(15000, 50000, 900, 2000).build())
+            .setLoadControl(new androidx.media3.exoplayer.DefaultLoadControl.Builder().setBufferDurationsMs(15000, 50000, 600, 2000).build())
             .setMediaSourceFactory(new DefaultMediaSourceFactory(this).setDataSourceFactory(kf).setLoadErrorHandlingPolicy(live && tekHat() ? new androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy(0) : new androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy()))
             .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .build();
